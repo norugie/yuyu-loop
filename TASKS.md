@@ -1,6 +1,6 @@
 # TASKS — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
 
 How to use this file:
 - Work on **one task at a time**, top to bottom, following the loop in `CLAUDE.md`.
@@ -52,9 +52,13 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 - **Verify:** the migration runs on an empty database, a test shows that a duplicate check-in is refused, and the health route answers 503 when the database is stopped.
 
 ### 2.4 Design foundation
-- [ ] shadcn/ui set up with the tokens in `DESIGN.md`, the light and dark switch, and a sample page.
+- [x] shadcn/ui set up with the tokens in `DESIGN.md`, the light and dark switch, and a sample page.
 - Covers: AC5.5
 - **Verify:** Youmu approves the sample page in both modes. It has no gradients or glass, and passes AA contrast.
+
+### 2.4a Code health
+- [x] Feature folders, one shared definition for what the client and server agree on, and types that rule out nonsense. Automatic checks for folder rules, import cycles, long files, complex functions, unused code and copied blocks, and a "Code health" section in `CLAUDE.md`.
+- **Verify:** `npm run check` fails for each kind of problem when one is added on purpose. The page looks and behaves the same as before.
 
 ### 2.5 First slice: add a daily habit and tick it off
 - [ ] Add a daily habit, see it on the dashboard, mark it done, undo it, and see a line from the Yuyu placeholder.

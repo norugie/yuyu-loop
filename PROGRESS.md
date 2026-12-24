@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - Phase: 2 (skeleton and first working slice)
-- Next task: 2.4 design foundation, waiting for Youmu to approve the sample page
+- Next task: 2.5 first slice: add a daily habit and tick it off
 
 ## Log
 
@@ -14,6 +14,11 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 2.4a, code health)
+- **Done:** Code moved into feature folders. The health answer has one definition in `shared/`. A habit's status is separate from saving it. `npm run check` now also finds folder rule breaks, import cycles, long files, complex functions, unused code and copied blocks. Each check was tried with a problem added on purpose. Task 2.4 is approved.
+- **Broke (and why):** Nothing.
+- **Next:** Task 2.5. It puts its request and answer definitions in `shared/`.
 
 ### 2026-12-24 (task 2.4, Yuyu as a sticker)
 - **Done:** Yuyu stands on the page as a sticker with a white outline, and talks in a speech bubble. The outline follows any picture with a transparent background. AC8.3 now shows a goal's unit only when its title doesn't include it (not built yet, the goal card is a sample).

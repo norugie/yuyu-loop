@@ -1,6 +1,6 @@
 # ARCHITECTURE — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
 
 Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The logs, metrics and traces rows were added after that.
 
@@ -19,6 +19,8 @@ Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The lo
 | Validation | Zod *(proposed)* | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
 | Tests | Vitest + Supertest *(proposed)* | Vitest shares Vite's setup. Supertest calls the real Express app |
 | Format and lint | Biome *(proposed)* | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
+| Unused code | knip 6.58 | Finds files, exports and packages that nothing uses |
+| Copy-paste | jscpd 5.4 | Finds copied blocks of about 50 tokens or more |
 | Logs | Pino *(proposed)* | Writes one JSON object per line, so logs can be searched by field |
 | Metrics and dashboards | Prometheus + Grafana OSS *(proposed, Phase 4)* | Free, widely used, and both run on Windows without Docker |
 | Traces | OpenTelemetry *(proposed, Phase 4)* | An open standard, so the code isn't tied to one tool |
@@ -42,6 +44,8 @@ Pure functions -- 5. work out due habits, streaks and rates from the check-ins
 Browser      -- 6. shows the result, and picks Yuyu's line from the character data
 ```
 
+The client and the server share the type of each answer, in `shared/`. If one side changes, the type check fails on the other.
+
 In development, Vite forwards `/api` to Express. In production, Express also serves the built frontend. Both keep the browser on one address, so no cross-origin setup is needed.
 
 ### Data model (first version)
@@ -58,26 +62,34 @@ The database also refuses a blank goal title or habit name, a target number of z
 yuyu-loop/
   client/                 React app
     src/
-      components/         app components
+      features/           one folder per feature: goals, habits, server-status, theme, yuyu
+      components/         what several features use, such as the progress bar
       components/ui/      shadcn/ui components
-      characters/         one data file per character, starting with yuyu.ts
-      lib/                API calls and small helpers
+      App.tsx             puts the features on the page
       index.css           the colors and the font
     public/characters/    character images (placeholder for now)
     public/theme-init.js  applies a saved light or dark choice before the page is drawn
   server/                 Express app
     src/
-      routes/             HTTP only: validate, call, respond
-      habits/             pure rules: due days, streaks, rates
-      db/                 Drizzle schema, connection, migrating, and safe descriptions of database errors
+      features/           one folder per feature: health
+      db/                 Drizzle schema for all tables, connection, migrating, and safe descriptions of database errors
       app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup
       logging.ts          request logs, request ids and error handling
       migrate.ts          run by `npm run db:migrate`
     drizzle/              generated migrations, committed
     tests/                integration tests against a real test database
+  shared/                 definitions both sides use, such as the answer of each route
   .github/workflows/      checks on every PR
 ```
+
+Rules for the folders. Biome checks the first three:
+- **A feature is used only through its `index.ts`,** which exports only what others need. Its other files can change freely.
+- **Shared code never imports a feature.** Everything outside `features/` counts as shared, except the files that put the app together (`App.tsx`, `main.tsx`, `app.ts`, `index.ts`) and the sample data.
+- **The client and the server never import each other.** What both need goes in `shared/`.
+- **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
+- **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
+
 Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`.
 
 ## 4. Key trade-offs
@@ -90,14 +102,17 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 | Integration tests | Real PostgreSQL test database | Mocked database | Mocks would miss broken constraints and migrations |
 | Frontend and backend | One repo, two packages | Two repos | A change to both fits in one PR |
 | Light and dark | One CSS table with `light-dark()` | A second set of colors under a `.dark` class | Each color has both values on one line, and the browser follows the device without any script |
+| Folders | By feature | By kind (`routes/`, `components/`, `lib/`) | One change to habits stays in one folder on each side, instead of four |
 | Login | None while local, required before the VPS | Build it first | There is nothing to protect until the app is reachable, but it must not go online without it |
 
 ## 5. Checks
-Full check command: `npm run check`. It runs Biome, then `tsc` for each workspace, then Vitest, and stops at the first failure. The tests empty the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`. Biome skips Markdown, because these docs are formatted by hand.
+Full check command: `npm run check`. It runs Biome, knip, jscpd, `tsc` for each workspace, then Vitest, and stops at the first failure. The tests empty the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`. Biome skips Markdown, because these docs are formatted by hand.
 
 | Check | Tool | Runs locally | Runs on every PR |
 |---|---|---|---|
 | Format, lint, types | Biome, `tsc` | yes | yes |
+| Folder rules, import cycles, files over 250 lines (not tests), complex functions | Biome | yes | yes |
+| Unused code and packages, copied blocks (not tests) | knip, jscpd | yes | yes |
 | Tests | Vitest, Supertest, a PostgreSQL test database | yes | yes |
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
 
@@ -137,6 +152,7 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 
 ## Sources (checked 2026-12-23)
 - Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.5, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
+- knip 6.58.0 and jscpd 5.4.4: npm registry, checked 2026-12-24
 - Node.js releases: https://nodejs.org/dist/index.json (26.15.1 LTS)
 - PostgreSQL on Windows: https://www.postgresql.org/download/windows/
 - Pino 10.4.0, `prom-client` 15.1.3 and OpenTelemetry for Node 0.303.0: npm registry
