@@ -66,7 +66,9 @@ yuyu-loop/
       routes/             HTTP only: validate, call, respond
       habits/             pure rules: due days, streaks, rates
       db/                 Drizzle schema and connection
+      app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup
+      logging.ts          request logs, request ids and error handling
     drizzle/              generated migrations, committed
     tests/                integration tests against a real test database
   .github/workflows/      checks on every PR
@@ -85,7 +87,7 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 | Login | None while local, required before the VPS | Build it first | There is nothing to protect until the app is reachable, but it must not go online without it |
 
 ## 5. Checks
-Full check command: `npm run check` (TODO: created in task 2.1)
+Full check command: `npm run check`. It runs Biome, then `tsc` for each workspace, then Vitest, and stops at the first failure. Biome skips Markdown, because these docs are formatted by hand.
 
 | Check | Tool | Runs locally | Runs on every PR |
 |---|---|---|---|

@@ -15,6 +15,11 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Next:**
 -->
 
+### 2026-12-23 (task 2.1, project skeleton)
+- **Done:** Workspaces, Express server with a health route and request logs, a plain page that shows whether the server is reachable, 16 tests, `npm run check`, and three GitHub checks (check, secret scan, package scan).
+- **Broke (and why):** Biome 2.6 also formats Markdown and rewrote the docs. They were restored, and `biome.json` now skips Markdown.
+- **Next:** Task 2.2 (Youmu, on GitHub), then 2.3. In 2.3, check what a failed Drizzle query puts in its error message: the server logs that message, and it must not contain habit or goal names (AC15.3).
+
 ### 2026-12-23 (monitoring and observability)
 - **Done:** PR 1 merged, so the docs are approved. Node.js updated and the Taste Skill installed. Monitoring and observability added as a learning goal (G6, F15, E5, Phase 4).
 - **Broke (and why):** Nothing.
