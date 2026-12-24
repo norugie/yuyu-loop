@@ -1,7 +1,13 @@
 import { ProgressBar } from "@/components/progress-bar";
-import type { sampleGoal } from "@/sample-data";
 
-export function GoalCard({ goal }: { goal: typeof sampleGoal }) {
+export interface Goal {
+  title: string;
+  current: number;
+  target: number;
+  targetDate: string;
+}
+
+export function GoalCard({ goal }: { goal: Goal }) {
   const { title, current, target, targetDate } = goal;
   return (
     <section

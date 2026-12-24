@@ -1,1 +1,1 @@
-export { GoalCard } from "./goal-card";
+export { type Goal, GoalCard } from "./goal-card";

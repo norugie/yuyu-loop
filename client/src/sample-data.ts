@@ -1,19 +1,12 @@
 // Made-up data for the sample page in task 2.4. Real data replaces it from
 // task 2.5 on, and then this file goes away.
 
-export type HabitStatus = "open" | "done" | "skipped" | "saving" | "failed";
-
-export interface SampleHabit {
-  id: number;
-  name: string;
-  /** The short text beside the name, and the rest of it for screen readers */
-  progress?: { short: string; rest: string };
-  status: HabitStatus;
-}
+import type { Goal } from "@/features/goals";
+import type { Habit } from "@/features/habits";
 
 export const sampleDate = "Thursday 24 December";
 
-export const sampleHabits: SampleHabit[] = [
+export const sampleHabits: Habit[] = [
   {
     id: 1,
     name: "Stretch before breakfast",
@@ -36,7 +29,8 @@ export const sampleHabits: SampleHabit[] = [
     id: 4,
     name: "Cook something that isn't instant noodles, even if it goes a little wrong",
     progress: { short: "1 of 3", rest: "this week" },
-    status: "failed",
+    status: "open",
+    change: { to: "done", state: "failed" },
   },
   {
     id: 5,
@@ -46,7 +40,7 @@ export const sampleHabits: SampleHabit[] = [
   },
 ];
 
-export const sampleGoal = {
+export const sampleGoal: Goal = {
   title: "Read 24 books",
   current: 5,
   target: 24,

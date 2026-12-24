@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { ProgressBar } from "@/components/progress-bar";
 import { GoalCard } from "@/features/goals";
-import { HabitForm, HabitRow } from "@/features/habits";
+import {
+  type Habit,
+  HabitForm,
+  HabitRow,
+  type HabitStatus,
+} from "@/features/habits";
 import { ServerStatus } from "@/features/server-status";
 import { ThemeSwitch } from "@/features/theme";
 import { YuyuPanel } from "@/features/yuyu";
 import {
-  type HabitStatus,
   sampleDate,
   sampleGoal,
   sampleHabits,
@@ -16,13 +20,17 @@ import {
 export function App() {
   const [habits, setHabits] = useState(sampleHabits);
 
+  const update = (id: number, values: Partial<Habit>) =>
+    setHabits((all) => all.map((h) => (h.id === id ? { ...h, ...values } : h)));
+
   const setStatus = (id: number, status: HabitStatus) =>
-    setHabits((all) => all.map((h) => (h.id === id ? { ...h, status } : h)));
+    update(id, { status, change: undefined });
 
   // Pretends to save, so the "saving" state can be seen.
-  const retry = (id: number) => {
-    setStatus(id, "saving");
-    setTimeout(() => setStatus(id, "done"), 1200);
+  const retry = ({ id, change }: Habit) => {
+    if (!change) return;
+    update(id, { change: { ...change, state: "saving" } });
+    setTimeout(() => setStatus(id, change.to), 1200);
   };
 
   const add = (name: string) =>
@@ -73,7 +81,7 @@ export function App() {
                 key={habit.id}
                 habit={habit}
                 onChange={(status) => setStatus(habit.id, status)}
-                onRetry={() => retry(habit.id)}
+                onRetry={() => retry(habit)}
               />
             ))}
           </ul>
