@@ -1,8 +1,8 @@
 # PRD — YuyuLoop
 
-Status: **draft** · Owner: Youmu · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Owner: Youmu · Last updated: 2026-12-23
 
-Features F1 to F5 are a proposal based on the research in section 8. F8 (goals) was asked for by Youmu; its details are a proposal. Nothing here is approved until Youmu approves it (task 1.2).
+Features F1 to F5 are a proposal based on the research in section 8. F8 (goals) was asked for by Youmu; its details are a proposal. Youmu approved them by merging PR 1. F15 was added after that.
 
 ## 1. Problem
 Youmu wants to stay on top of the things they want to achieve next year and in the years after. YuyuLoop puts the daily steps in one place, shows whether they are happening, and has a character who makes it feel good to keep going.
@@ -18,6 +18,7 @@ Youmu wants to stay on top of the things they want to achieve next year and in t
 - G3. Yuyu encourages and never scolds, including after a missed day.
 - G4. Another character can be added later without rewriting the app.
 - G5. Learning: every feature has testable acceptance criteria, and quality is measured with evals.
+- G6. Learning: Youmu can see what the running app is doing, and can find the cause of a problem from its logs, metrics and traces.
 
 ## 4. Non-goals
 - No LLM. Yuyu's lines are written in advance.
@@ -88,6 +89,21 @@ A goal has an end, such as "read 24 books". A habit repeats, such as "read every
 - **AC8.7** WHEN Youmu deletes a goal, THE app SHALL ask first, and keep its habits and their history. [int]
 - **AC8.8** WHEN a goal is achieved, THE app SHALL show a cheer from Yuyu made for goals. [manual]
 
+### F15. Monitoring and observability
+Monitoring tells you that something is wrong. Observability is being able to work out why, from what the app records about itself.
+
+Built with the first version:
+- **AC15.1** WHEN the API answers a request, THE server SHALL write one structured log line with a request id, method, route, status and duration. [int]
+- **AC15.2** WHEN an unexpected error happens, THE server SHALL log it with the request id, and send the browser that id without the error's internals. [int]
+- **AC15.3** THE logs SHALL NOT contain passwords, request bodies, or habit and goal names. [int]
+- **AC15.4** WHEN the health route is called, THE server SHALL answer 200 if the database responds and 503 if it doesn't. [int]
+
+Built in Phase 4:
+- **AC15.5** THE server SHALL offer metrics for request count, errors and duration per route, and for memory and database connections. [int]
+- **AC15.6** THE monitoring dashboard SHALL show traffic, errors, response time and how full the system is. [manual]
+- **AC15.7** WHEN the app is down or errors stay high for 5 minutes, THE monitoring SHALL raise an alert. [manual]
+- **AC15.8** WHEN Youmu opens the trace of a check-in, THE trace SHALL show the time spent in the request and in each database query. [manual]
+
 ### Later features
 - F6. Login (required before the app goes on the VPS)
 - F7. Export and backup of all data
@@ -105,11 +121,12 @@ A goal has an end, such as "read 24 books". A habit repeats, such as "read every
 | E2 | Checking in is quick | Time from opening the dashboard to one habit marked done, by hand, 5 tries | TODO: suggest under 5 seconds |
 | E3 | Dashboard stays fast as history grows | Load time with 20 habits and 3 years of made-up check-ins | TODO: suggest under 1 second locally |
 | E4 | Yuyu's lines fit the moment and sound like Yuyu | Youmu rates every line for its situation and against the voice guide in `DESIGN.md`: fits, or doesn't | TODO: suggest 90% fit, none scold |
+| E5 | Problems can be found from the outside | Claude breaks the local app without saying how. Youmu finds the cause using only logs, metrics and traces, 3 times | TODO: suggest under 10 minutes each |
 
 ## 7. Open questions
 - Q3. Does the week start on Monday or Sunday? Drafted as Monday.
 - Q4. When a habit's schedule changes, should past streaks be recalculated? Suggested: no, the new schedule applies from that day on. AC1.4 covers only the name until this is decided.
-- Q6. What should the E2, E3 and E4 targets be?
+- Q6. What should the E2, E3, E4 and E5 targets be?
 - Q7. Should checking in on a linked habit move the goal's number? Suggested: not in the first version, because one check-in isn't always one book or one kilometre.
 
 **Answered on 2026-12-23**

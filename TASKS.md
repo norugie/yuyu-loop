@@ -1,6 +1,6 @@
 # TASKS — YuyuLoop
 
-Status: **draft** · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
 
 How to use this file:
 - Work on **one task at a time**, top to bottom, following the loop in `CLAUDE.md`.
@@ -14,7 +14,7 @@ How to use this file:
 ## Phase 0 — Environment
 Youmu runs these by hand on the PC. Everything here is free.
 
-- [ ] 0.1 Update Node.js from 24 to 26 LTS with the installer from https://nodejs.org. npm comes with it.
+- [x] 0.1 Update Node.js from 24 to 26 LTS with the installer from https://nodejs.org. npm comes with it.
   - **Verify:** `node --version` prints `v26` and `npm --version` prints a number.
 - [x] 0.2 Install PostgreSQL 18 from https://www.postgresql.org/download/windows/. The installer includes pgAdmin, a visual database tool. Keep the password you set; it goes in `.env` later.
   - **Verify:** pgAdmin opens and connects to the local server.
@@ -22,23 +22,24 @@ Youmu runs these by hand on the PC. Everything here is free.
   - **Verify:** both appear in pgAdmin's database list.
 - [x] 0.4 Install the GitHub CLI from https://cli.github.com, open a new terminal, and run `gh auth login`.
   - **Verify:** `gh auth status` shows the `norugie` account.
-- [ ] 0.5 Install the Taste Skill in this repo with `npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"`. It includes scripts and a hook, so look through them first.
+- [x] 0.5 Install the Taste Skill in this repo with `npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"`. It includes scripts and a hook, so look through them first.
   - **Verify:** Claude Code lists `design-taste-frontend` in a new session here.
 
 React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project packages. Tasks 2.1 to 2.4 add them.
 
 ## Phase 1 — Project docs
-- [ ] 1.1 `CLAUDE.md` approved
-- [ ] 1.2 `PRD.md` approved, with the open questions answered or put off
-- [ ] 1.3 `ARCHITECTURE.md` approved, including the rows marked *(proposed)*
-- [ ] 1.4 `DESIGN.md` approved
-- [ ] 1.5 `TASKS.md` approved (this file)
+- [x] 1.1 `CLAUDE.md` approved
+- [x] 1.2 `PRD.md` approved, with the open questions answered or put off
+- [x] 1.3 `ARCHITECTURE.md` approved, including the rows marked *(proposed)*
+- [x] 1.4 `DESIGN.md` approved
+- [x] 1.5 `TASKS.md` approved (this file)
 - [x] 1.6 `PROGRESS.md` created
-- [ ] 1.7 Youmu merges the PR that adds the review answers, which approves all the docs
+- [x] 1.7 Youmu merges the PR that adds the review answers, which approves all the docs
 
 ## Phase 2 — Skeleton and first working slice
 ### 2.1 Project skeleton with checks
-- [ ] Two npm workspaces, `client/` and `server/`: a Vite page, an Express `GET /api/health` route, and environment variables checked at startup. Add one real test, `npm run check`, and a GitHub Actions workflow that runs it plus a secret scan and a vulnerable-package scan on every PR.
+- [ ] Two npm workspaces, `client/` and `server/`: a Vite page, an Express `GET /api/health` route, environment variables checked at startup, and structured logs with request ids. Add one real test, `npm run check`, and a GitHub Actions workflow that runs it plus a secret scan and a vulnerable-package scan on every PR.
+- Covers: AC15.1 to AC15.3
 - **Verify:** `npm run check` passes locally. On GitHub, a deliberately broken test turns the PR red, and fixing it turns it green.
 
 ### 2.2 Protect the default branch (Youmu does this on GitHub)
@@ -47,8 +48,8 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 
 ### 2.3 Database and first migration
 - [ ] Drizzle schema for `goals`, `habits` and `check_ins`, the first migration, and a test database for the integration tests, locally and on GitHub.
-- Covers: AC2.5 (the unique rule in the database)
-- **Verify:** the migration runs on an empty database, and a test shows that a duplicate check-in is refused.
+- Covers: AC2.5 (the unique rule in the database), AC15.4
+- **Verify:** the migration runs on an empty database, a test shows that a duplicate check-in is refused, and the health route answers 503 when the database is stopped.
 
 ### 2.4 Design foundation
 - [ ] shadcn/ui set up with the tokens in `DESIGN.md`, the light and dark switch, and a sample page.
@@ -77,9 +78,19 @@ Each one is split further, if needed, when it's next.
 - [ ] 3.8 🧑‍🎓 Speed evals. Covers: E2, E3. **Verify:** the results are recorded in `PROGRESS.md`.
 - [ ] 3.9 Phase review, same as 2.6.
 
+## Phase 4 — Monitoring and observability
+All local and free. It comes before going online, so problems on the VPS can be seen from day one. Each task starts with a short explanation of the idea behind it.
+
+- [ ] 4.1 🧑‍🎓 Metrics: `/metrics` with request, error, duration, memory and database numbers. Covers: AC15.5. **Verify:** make requests and watch the numbers change.
+- [ ] 4.2 🧑‍🎓 Prometheus and a Grafana dashboard. Youmu installs both. Covers: AC15.6. **Verify:** send made-up traffic, with some errors, and see it on the dashboard.
+- [ ] 4.3 Alerts. Covers: AC15.7. **Verify:** stop the app and see the alert start, then clear after a restart.
+- [ ] 4.4 Traces. Covers: AC15.8. **Verify:** slow one query down on purpose and find it in the trace.
+- [ ] 4.5 🧑‍🎓 Find the fault. Covers: E5. **Verify:** three hidden faults found, with times recorded in `PROGRESS.md`.
+- [ ] 4.6 Phase review, same as 2.6.
+
 ---
 
 ## Later (not scheduled)
-- F6 login, F7 backups, HTTPS and VPS deployment, together as the "go online" phase
+- F6 login, F7 backups, HTTPS, VPS deployment, monitoring on the VPS and an outside uptime check, together as the "go online" phase
 - F9 to F14 in `PRD.md`
 - Final Yuyu artwork (Youmu)

@@ -1,8 +1,8 @@
 # ARCHITECTURE — YuyuLoop
 
-Status: **draft** · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
 
-Rows marked *(proposed)* were not chosen by Youmu yet. Approving this file approves them.
+Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The logs, metrics and traces rows were added after that.
 
 ## 1. Stack
 | Part | Choice | Why |
@@ -19,6 +19,9 @@ Rows marked *(proposed)* were not chosen by Youmu yet. Approving this file appro
 | Validation | Zod *(proposed)* | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
 | Tests | Vitest + Supertest *(proposed)* | Vitest shares Vite's setup. Supertest calls the real Express app |
 | Format and lint | Biome *(proposed)* | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
+| Logs | Pino *(proposed)* | Writes one JSON object per line, so logs can be searched by field |
+| Metrics and dashboards | Prometheus + Grafana OSS *(proposed, Phase 4)* | Free, widely used, and both run on Windows without Docker |
+| Traces | OpenTelemetry *(proposed, Phase 4)* | An open standard, so the code isn't tied to one tool |
 
 **Not used, on purpose:** any LLM, paid services, Turborepo (two packages don't need it), Docker (can be reconsidered for the VPS), a global state library.
 
@@ -96,7 +99,26 @@ Full check command: `npm run check` (TODO: created in task 2.1)
 - **Who can do what:** in development the server listens on `localhost` only. Before going online, the app needs a login (F6), HTTPS, and a database user with only the access it needs.
 - **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing.
 
-## 7. Things to confirm while building
+## 7. Observability
+| Signal | Question it answers | Example here |
+|---|---|---|
+| Logs | What happened in this one request? | Check-in failed, request id, status 500, 12 ms |
+| Metrics | How is the app doing over time? | Errors per minute, slowest 5% of requests |
+| Traces | Where did the time go? | 40 ms in total, 35 ms of it in one query |
+
+```
+Express -- log lines ------> terminal (a file or log tool on the VPS)
+        -- /metrics -------> Prometheus --> Grafana dashboard and alerts
+        -- traces ---------> trace viewer (chosen in task 4.4)
+```
+
+- Logs and the health route come first, because they help from the first bug on. Metrics and traces wait until there are real features to watch.
+- `/metrics` must never be reachable from the public internet.
+- Grafana uses port 3000 by default, so the Express server uses another port.
+- On the VPS, one check must run from somewhere else. Monitoring on the same machine goes down with it.
+
+## 8. Things to confirm while building
+- Which metrics library to use: `prom-client` is simple, but its last release was in June 2024. OpenTelemetry can also produce metrics. Decide in task 4.1.
 - shadcn/ui on Radix or Base UI: both are supported, so choose in task 2.4.
 - That shadcn/ui's setup works in `client/` of a plain npm workspace. Its own monorepo template adds Turborepo.
 - That Drizzle Kit and shadcn/ui work with TypeScript 7. If one doesn't, use the newest TypeScript that does and write it down here.
@@ -106,5 +128,8 @@ Full check command: `npm run check` (TODO: created in task 2.1)
 - Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.5, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
 - Node.js releases: https://nodejs.org/dist/index.json (26.15.1 LTS)
 - PostgreSQL on Windows: https://www.postgresql.org/download/windows/
+- Pino 10.4.0, `prom-client` 15.1.3 and OpenTelemetry for Node 0.303.0: npm registry
+- Grafana on Windows: https://grafana.com/docs/grafana/latest/setup-grafana/installation/windows/
+- Prometheus downloads: https://prometheus.io/download/
 - shadcn/ui: https://ui.shadcn.com/docs/installation/vite and https://ui.shadcn.com/docs/monorepo
 - Taste Skill 2.6: https://github.com/Leonxlnx/taste-skill

@@ -1,6 +1,6 @@
 # DESIGN — YuyuLoop
 
-Status: **draft** · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
 
 ## 1. Principles
 - **No gradients and no glass.** Use solid colors. That rules out blurred translucent panels, glows and gradient text too.

@@ -4,7 +4,7 @@ Claude Code loads this file automatically at the start of every session. It hold
 
 ## Project in one paragraph
 
-YuyuLoop is a habit and goal tracker web app with a character, Yuyu, who cheers Youmu on. It is a personal app for staying on top of the things Youmu wants to achieve next year and in the years after. It is developed locally and will be hosted on a VPS once it is ready for production. It is also a learning project for **spec-driven development** and **evals**.
+YuyuLoop is a habit and goal tracker web app with a character, Yuyu, who cheers Youmu on. It is a personal app for staying on top of the things Youmu wants to achieve next year and in the years after. It is developed locally and will be hosted on a VPS once it is ready for production. It is also a learning project for **spec-driven development**, **evals**, and **monitoring and observability**.
 
 ## Notes vault
 
@@ -73,7 +73,7 @@ Claude stages, commits, pushes and opens PRs without asking each time. Youmu rev
 
 Youmu is learning, so:
 
-- **Explain the "why".** For decisions specific to this domain (dates and time zones, streak rules, database schema and migrations, auth, deployment), give a brief plain-language explanation. Assume full-stack web experience, not domain experience.
+- **Explain the "why".** For decisions specific to this domain (dates and time zones, streak rules, database schema and migrations, auth, deployment, monitoring and observability), give a brief plain-language explanation. Assume full-stack web experience, not domain experience.
 - **Let Youmu write some of it.** For evals especially, **ask each time** whether Youmu wants:
   - (a) a skeleton plus a description of what to implement, or
   - (b) the full implementation.
@@ -92,7 +92,7 @@ Youmu is learning, so:
 - Small modules with one job each. Pure functions where possible, so they're easy to unit test.
 - Config comes from environment variables, validated once at startup. Fail fast with a clear message if something is missing.
 - Errors: never crash on one bad input. Log it, skip it, keep going.
-- Logs are short and useful: what happened, which id, how long it took. Never log secrets.
+- Logs are short and useful: what happened, which id, how long it took. Never log secrets, request bodies, or habit and goal names.
 - Tests sit where `ARCHITECTURE.md` says they do.
 - Follow the folder structure in `ARCHITECTURE.md`. Changing it is an architecture change and needs approval.
 - Yuyu's lines follow the voice guide in `DESIGN.md`. UI follows `DESIGN.md`. Use shadcn/ui components before writing new ones.
