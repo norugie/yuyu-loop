@@ -14,3 +14,6 @@ graphify-out/
 .agents/
 .claude/skills/design-taste-frontend
 .claude/settings.local.json
+
+# local previews made by the Taste Skill
+.taste-skill/

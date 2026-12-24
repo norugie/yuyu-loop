@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "@fontsource/alegreya-sans/latin-400.css";
+@import "@fontsource/alegreya-sans/latin-500.css";
+@import "@fontsource/alegreya-sans/latin-500-italic.css";
+@import "@fontsource/alegreya-sans/latin-700.css";
+
+/*
+ * The only place the app's colors are defined: light-dark(light, dark), from
+ * the table in DESIGN.md. colors.test.ts checks their contrast.
+ *
+ * color-scheme decides which of the two is used. "light dark" follows the
+ * device; a choice made in the app sets data-theme (see lib/theme.ts).
+ */
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#f5f2ed, #072a30);
+  --foreground: light-dark(#072a30, #f5f2ed);
+  --card: light-dark(#ffffff, #0e383d);
+  --card-foreground: light-dark(#072a30, #f5f2ed);
+  /* Not on --secondary: too little contrast in light mode */
+  --muted-foreground: light-dark(#4a5f60, #c9c1b4);
+
+  --primary: light-dark(#194b4c, #e5a657);
+  --primary-hover: light-dark(#0f3a3d, #efbd7e);
+  --primary-foreground: light-dark(#f5f2ed, #072a30);
+  --secondary: light-dark(#c9c1b4, #194b4c);
+  --secondary-hover: light-dark(#b9b0a1, #235a5b);
+  --secondary-foreground: light-dark(#072a30, #f5f2ed);
+  /* Only as a fill behind --highlight-foreground, never as text or a thin icon */
+  --highlight: light-dark(#e5a657, #e5a657);
+  --highlight-foreground: light-dark(#072a30, #072a30);
+
+  --input: light-dark(#7d7668, #7f9391);
+  --border: light-dark(#c9c1b4, #194b4c);
+  --ring: light-dark(#194b4c, #e5a657);
+  --destructive: light-dark(#a3342a, #f2a093);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* Turns off Tailwind's own colors, so only the ones above can be used */
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+
+  --font-sans: "Alegreya Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-lg text-foreground;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* A done habit's name is painted over with one flat stroke of the brush. */
+@utility brushed {
+  background-color: var(--highlight);
+  color: var(--highlight-foreground);
+  padding: 0.05em 0.4em 0.1em;
+  margin-inline-start: -0.1em;
+  border-radius: 0.7em 0.15em 0.55em 0.25em;
+  box-decoration-break: clone;
+}
