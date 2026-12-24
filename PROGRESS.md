@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - Phase: 2 (skeleton and first working slice)
-- Next task: 2.2 protect the default branch (Youmu, on GitHub)
+- Next task: 2.4 design foundation
 
 ## Log
 
@@ -14,6 +14,12 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 2.3, database)
+- **Done:** Tables for goals, habits and check-ins, with the first migration applied to `yuyuloop_dev`. The health route answers 503 when the database doesn't respond. Database errors are logged without the values in them. 51 tests, run against a real PostgreSQL here and on GitHub. Task 2.2 is done too: `main` needs a PR and passing checks.
+- **Broke (and why):** Nothing.
+- **Known:** Drizzle Kit brings 4 moderate advisories through an old esbuild. They affect development only, and Youmu accepted them.
+- **Next:** Task 2.4.
 
 ### 2026-12-23 (task 2.1, project skeleton)
 - **Done:** Workspaces, Express server with a health route and request logs, a plain page that shows whether the server is reachable, 16 tests, `npm run check`, and three GitHub checks (check, secret scan, package scan).

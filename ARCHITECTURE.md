@@ -49,6 +49,8 @@ In development, Vite forwards `/api` to Express. In production, Express also ser
 - `habits`: id, goal id (can be empty), name, schedule type, weekdays, weekly target, start date, archived at, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
 - `check_ins`: id, habit id, date, status (`done` or `skipped`), created at. Habit id and date are unique together, which enforces AC2.5.
 
+The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule whose weekdays or weekly target don't fit its type. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). A habit that has check-ins can't be deleted, only archived.
+
 "Missed" is worked out, not stored: it is a past due day without a check-in. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
 
 ## 3. Folder structure
@@ -65,10 +67,11 @@ yuyu-loop/
     src/
       routes/             HTTP only: validate, call, respond
       habits/             pure rules: due days, streaks, rates
-      db/                 Drizzle schema and connection
+      db/                 Drizzle schema, connection, migrating, and safe descriptions of database errors
       app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup
       logging.ts          request logs, request ids and error handling
+      migrate.ts          run by `npm run db:migrate`
     drizzle/              generated migrations, committed
     tests/                integration tests against a real test database
   .github/workflows/      checks on every PR
@@ -87,7 +90,7 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 | Login | None while local, required before the VPS | Build it first | There is nothing to protect until the app is reachable, but it must not go online without it |
 
 ## 5. Checks
-Full check command: `npm run check`. It runs Biome, then `tsc` for each workspace, then Vitest, and stops at the first failure. Biome skips Markdown, because these docs are formatted by hand.
+Full check command: `npm run check`. It runs Biome, then `tsc` for each workspace, then Vitest, and stops at the first failure. The tests empty the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`. Biome skips Markdown, because these docs are formatted by hand.
 
 | Check | Tool | Runs locally | Runs on every PR |
 |---|---|---|---|
@@ -95,8 +98,14 @@ Full check command: `npm run check`. It runs Biome, then `tsc` for each workspac
 | Tests | Vitest, Supertest, a PostgreSQL test database | yes | yes |
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
 
+### Changing the database
+1. Edit `server/src/db/schema.ts`.
+2. `npm run db:generate -- --name what_changed` writes the SQL to `server/drizzle/`. Read it, then commit it.
+3. `npm run db:migrate` applies it to the database in `DATABASE_URL`. The server never does this by itself.
+
 ## 6. Security and data
 - **Sensitive data and where it lives:** habit names and history are personal and live only in PostgreSQL. The database password lives in `.env`. The repo is public, so neither may be committed.
+- **Kept out of the logs:** passwords, database addresses, request bodies, URLs, and habit and goal names. Drizzle and PostgreSQL put saved values in their error messages, so a database error is logged with only its type, code, constraint, table and stack frames.
 - **Untrusted input and where it enters:** every request to `/api`. Zod validates it before anything else runs. React escapes text when showing it.
 - **Who can do what:** in development the server listens on `localhost` only. Before going online, the app needs a login (F6), HTTPS, and a database user with only the access it needs.
 - **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing.
