@@ -48,7 +48,7 @@ it("answers the health route", async () => {
   const { app } = setup();
   const res = await request(app).get("/api/health");
   expect(res.status).toBe(200);
-  expect(res.body).toEqual({ status: "ok" });
+  expect(res.body).toEqual({ status: "broken on purpose" });
 });
 
 it("AC15.1: writes one log line per request with exactly the needed fields", async () => {
