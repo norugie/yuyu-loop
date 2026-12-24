@@ -15,40 +15,90 @@ These rules win if the Taste Skill suggests something else.
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
 | Dashboard | See and finish today's habits | Mark done, skip, undo, add a habit | F2, F4, F5 |
-| Habit form | Add or edit a habit | Save, cancel | F1 |
+| Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
 | Habit details | See the history of one habit | Fill in a past day, edit, archive | F2, F3 |
 | Archived habits | Bring back a habit | Restore | F1 |
+| Goals | See active and achieved goals | Add, edit, update progress, mark achieved, delete | F8 |
 
 ## 3. Visual language
-- Color tokens (light and dark): TODO, chosen by Youmu in task 2.4 from two or three solid-color directions.
+- Light and dark mode are both in the first version (AC5.5).
+- Youmu's four main colors: deep teal `#072a30`, teal `#194b4c`, stone `#c9c1b4`, amber `#e5a657`. The other colors below are supporting shades, open to change in task 2.4.
+
+| Token | Light | Dark |
+|---|---|---|
+| Page background | `#f5f2ed` (pale stone) | `#072a30` |
+| Card | `#ffffff` | `#0e383d` |
+| Text | `#072a30` | `#f5f2ed` |
+| Muted text | `#4a5f60` | `#c9c1b4` |
+| Main button, and its text | `#194b4c`, `#f5f2ed` | `#e5a657`, `#072a30` |
+| Secondary surface, and its text | `#c9c1b4`, `#072a30` | `#194b4c`, `#f5f2ed` |
+| Highlight (Yuyu, done), and its text | `#e5a657`, `#072a30` | `#e5a657`, `#072a30` |
+| Input border | `#7d7668` | `#7f9391` |
+| Divider (decorative) | `#c9c1b4` | `#194b4c` |
+| Error text | `#a3342a` | `#f2a093` |
+
+Contrast was calculated for these pairs on 2026-12-23. Text on its page, card, button or surface is at least 4.5:1, and input borders are at least 3:1. Two rules keep it that way:
+- In light mode, amber is only a fill behind dark text. As text or a thin icon on the pale background it reaches just 1.9:1.
+- In light mode, don't put muted text on the stone surface (3.8:1). Use the normal text color there.
+
 - Type scale and fonts: TODO, free fonts only.
 - Spacing scale: Tailwind's default.
 - Shadows: none or very subtle. Separate areas with space, borders and solid color.
 - Yuyu: a plain placeholder at a fixed size, so the final artwork can replace it without moving the layout.
 
-## 4. Components
+## 4. Yuyu's voice
+Youmu's description:
+
+> Yuyu is very cheerful and friendly. Her playful, good-humoured personality and courtesan-like charm can have a disarming effect. She's a good artist, excelling in wordplay, dance, and calligraphy, so she would often make a lot of remarks that may be related to some poem or food or death or something bizarre. She can sometimes overlook the obvious so people would tend to think she's an airhead or a ditz, but she is actually incredibly smart, cunning and perceptive.
+
+How that turns into lines *(proposed)*:
+- **Short:** one or two sentences, so a line never slows down a check-in.
+- **Mix the subjects:** wordplay, poems, dance, calligraphy, food, death, and the odd bizarre thought.
+- **Airy first, sharp second:** she seems to miss the point, then shows she noticed everything.
+- **Charming means teasing and elegant,** never explicit.
+- **Death is whimsical:** ghosts, falling petals, the afterlife's menu. It is never a threat, never about Youmu coming to harm, and never used in the lines shown after a missed day.
+- **Never scolds** (PRD G3), and never mentions a lost streak (AC4.3).
+- **Original lines only:** no quotes from existing poems, songs, games or shows.
+
+Example lines, to check the tone:
+
+| Moment | Line |
+|---|---|
+| Nothing done yet | "The ink is still wet and the page is still blank. How exciting! Shall we ruin it beautifully?" |
+| Some done | "Two done already? I only counted one. I was watching the dumplings. ...And you, of course." |
+| All done | "All of them! Even the ghosts are clapping. It's very quiet, but it's heartfelt." |
+| Welcome back | "Oh, there you are! I kept your seat warm. And ate your snack. Shall we begin?" |
+| Goal achieved | "You said you would, and then you did. I wrote it down the first time, you know." |
+
+## 5. Components
 Start from shadcn/ui, then restyle with the tokens above.
 
 | Component | Variants | States |
 |---|---|---|
 | Habit row | open, done, skipped | default, hover, focus, saving, failed to save |
-| Yuyu panel | nothing done, some done, all done, nothing due, welcome back | default, image missing |
+| Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing |
 | Today's progress | count and bar | default, nothing due |
+| Goal card | with target number, without, achieved | default, saving, failed to save |
+| Goal form | add, edit | default, focus, field error, saving, failed to save |
+| Theme switch | light, dark, follow device | default, hover, focus |
 | Habit form | add, edit | default, focus, field error, saving, failed to save |
 | Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
 | Dashboard | - | loading, empty, can't reach server |
 
-## 5. Accessibility
+## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
 - Done, skipped and missed differ by icon or text as well as color.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
 - Animations respect the reduced motion setting.
 
-## 6. Responsive behaviour
+## 7. Responsive behaviour
 - From 360 px: one column, with Yuyu in a compact strip above today's habits.
 - From 1024 px: two columns, with habits in the main one and Yuyu and progress beside them.
 
-## 7. Open questions
-- D1. Which colors, and which apps or sites have a look Youmu likes?
-- D2. Light mode, dark mode, or both in the first version?
+## 8. Open questions
 - D3. What will Yuyu's final art be: still images per mood, or animation? This sets the placeholder's size and shape.
+- D4. Do the example lines in section 4 sound like Yuyu?
+
+**Answered on 2026-12-23**
+- D1. Four main colors, in section 3.
+- D2. Both light and dark mode.

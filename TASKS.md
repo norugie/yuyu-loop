@@ -14,13 +14,13 @@ How to use this file:
 ## Phase 0 — Environment
 Youmu runs these by hand on the PC. Everything here is free.
 
-- [ ] 0.1 Install Node.js 26 LTS from https://nodejs.org. npm comes with it.
+- [ ] 0.1 Update Node.js from 24 to 26 LTS with the installer from https://nodejs.org. npm comes with it.
   - **Verify:** `node --version` prints `v26` and `npm --version` prints a number.
-- [ ] 0.2 Install PostgreSQL 18 from https://www.postgresql.org/download/windows/. The installer includes pgAdmin, a visual database tool. Keep the password you set; it goes in `.env` later.
+- [x] 0.2 Install PostgreSQL 18 from https://www.postgresql.org/download/windows/. The installer includes pgAdmin, a visual database tool. Keep the password you set; it goes in `.env` later.
   - **Verify:** pgAdmin opens and connects to the local server.
-- [ ] 0.3 In pgAdmin, create two databases: `yuyuloop_dev` and `yuyuloop_test`.
+- [x] 0.3 In pgAdmin, create two databases: `yuyuloop_dev` and `yuyuloop_test`.
   - **Verify:** both appear in pgAdmin's database list.
-- [ ] 0.4 Install the GitHub CLI from https://cli.github.com, open a new terminal, and run `gh auth login`.
+- [x] 0.4 Install the GitHub CLI from https://cli.github.com, open a new terminal, and run `gh auth login`.
   - **Verify:** `gh auth status` shows the `norugie` account.
 - [ ] 0.5 Install the Taste Skill in this repo with `npx skills add https://github.com/Leonxlnx/taste-skill --skill "design-taste-frontend"`. It includes scripts and a hook, so look through them first.
   - **Verify:** Claude Code lists `design-taste-frontend` in a new session here.
@@ -29,12 +29,12 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 
 ## Phase 1 — Project docs
 - [ ] 1.1 `CLAUDE.md` approved
-- [ ] 1.2 `PRD.md` approved, with Q1 to Q6 answered or put off
+- [ ] 1.2 `PRD.md` approved, with the open questions answered or put off
 - [ ] 1.3 `ARCHITECTURE.md` approved, including the rows marked *(proposed)*
 - [ ] 1.4 `DESIGN.md` approved
 - [ ] 1.5 `TASKS.md` approved (this file)
 - [x] 1.6 `PROGRESS.md` created
-- [ ] 1.7 Youmu says the docs are approved (they were the repo's first commit, so there is no docs PR to merge)
+- [ ] 1.7 Youmu merges the PR that adds the review answers, which approves all the docs
 
 ## Phase 2 — Skeleton and first working slice
 ### 2.1 Project skeleton with checks
@@ -46,13 +46,14 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 - **Verify:** GitHub blocks merging a PR whose checks fail.
 
 ### 2.3 Database and first migration
-- [ ] Drizzle schema for `habits` and `check_ins`, the first migration, and a test database for the integration tests, locally and on GitHub.
+- [ ] Drizzle schema for `goals`, `habits` and `check_ins`, the first migration, and a test database for the integration tests, locally and on GitHub.
 - Covers: AC2.5 (the unique rule in the database)
 - **Verify:** the migration runs on an empty database, and a test shows that a duplicate check-in is refused.
 
 ### 2.4 Design foundation
-- [ ] shadcn/ui set up, two or three solid-color directions to choose from, and the chosen tokens written into `DESIGN.md`.
-- **Verify:** Youmu picks a direction. The sample page shows light and/or dark mode (D2) with no gradients or glass, and passes AA contrast.
+- [ ] shadcn/ui set up with the tokens in `DESIGN.md`, the light and dark switch, and a sample page.
+- Covers: AC5.5
+- **Verify:** Youmu approves the sample page in both modes. It has no gradients or glass, and passes AA contrast.
 
 ### 2.5 First slice: add a daily habit and tick it off
 - [ ] Add a daily habit, see it on the dashboard, mark it done, undo it, and see a line from the Yuyu placeholder.
@@ -71,14 +72,14 @@ Each one is split further, if needed, when it's next.
 - [ ] 3.3 🧑‍🎓 Streak and completion rules, with the E1 table written first. Covers: AC3.1 to AC3.6, E1. **Verify:** E1 matches 100%.
 - [ ] 3.4 Habit details with the month calendar. Covers: AC3.7. **Verify:** compare one month with the database by hand, and check it in grayscale.
 - [ ] 3.5 🧑‍🎓 Yuyu's lines and reactions. Covers: AC4.1 to AC4.4, E4. **Verify:** unit tests with a second made-up character, then Youmu rates the lines.
-- [ ] 3.6 Finished dashboard: empty, loading and error states, phone width, keyboard. Covers: AC5.1 to AC5.4. **Verify:** stop the server and try a check-in, then use the app at 360 px and with only a keyboard.
-- [ ] 3.7 🧑‍🎓 Speed evals. Covers: E2, E3. **Verify:** the results are recorded in `PROGRESS.md`.
-- [ ] 3.8 Phase review, same as 2.6.
+- [ ] 3.6 Goals: add, edit, update progress, achieve, delete, and link habits. Covers: AC8.1 to AC8.8. **Verify:** integration tests, then take one made-up goal from start to achieved in the app.
+- [ ] 3.7 Finished dashboard: empty, loading and error states, phone width, keyboard. Covers: AC5.1 to AC5.4. **Verify:** stop the server and try a check-in, then use the app at 360 px and with only a keyboard.
+- [ ] 3.8 🧑‍🎓 Speed evals. Covers: E2, E3. **Verify:** the results are recorded in `PROGRESS.md`.
+- [ ] 3.9 Phase review, same as 2.6.
 
 ---
 
 ## Later (not scheduled)
 - F6 login, F7 backups, HTTPS and VPS deployment, together as the "go online" phase
-- F8 yearly goals (moves up if Q1 says so)
 - F9 to F14 in `PRD.md`
 - Final Yuyu artwork (Youmu)

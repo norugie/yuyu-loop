@@ -42,7 +42,8 @@ Browser      -- 6. shows the result, and picks Yuyu's line from the character da
 In development, Vite forwards `/api` to Express. In production, Express also serves the built frontend. Both keep the browser on one address, so no cross-origin setup is needed.
 
 ### Data model (first version)
-- `habits`: id, name, schedule type, weekdays, weekly target, start date, archived at, created at.
+- `goals`: id, title, target number, unit, current number, target date, achieved on, created at. Target number, unit, target date and achieved on can be empty.
+- `habits`: id, goal id (can be empty), name, schedule type, weekdays, weekly target, start date, archived at, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
 - `check_ins`: id, habit id, date, status (`done` or `skipped`), created at. Habit id and date are unique together, which enforces AC2.5.
 
 "Missed" is worked out, not stored: it is a past due day without a check-in. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
@@ -74,6 +75,7 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 |---|---|---|---|
 | Streaks | Work out from check-ins on each read | Store a running count | Filling in a past day would make a stored count wrong. One person's data is small enough to recalculate |
 | Today's date | One `APP_TIMEZONE` setting | Server time | The VPS may be in another time zone, which would flip the day at the wrong hour |
+| Goal progress | A number Youmu updates | Work it out from linked habits | One check-in isn't always one unit of the goal (PRD Q7) |
 | Characters | A data file per character | A database table | There is one character and no picker. A file is easy to edit and review |
 | Integration tests | Real PostgreSQL test database | Mocked database | Mocks would miss broken constraints and migrations |
 | Frontend and backend | One repo, two packages | Two repos | A change to both fits in one PR |
