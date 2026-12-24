@@ -15,5 +15,224 @@
     "parser": {
       "tailwindDirectives": true
     }
-  }
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 15
+          }
+        }
+      },
+      "style": {
+        "noExcessiveLinesPerFile": {
+          "level": "error",
+          "options": {
+            "maxLines": 250
+          }
+        }
+      },
+      "suspicious": {
+        "noImportCycles": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "client/src/App.tsx",
+        "client/src/main.tsx",
+        "client/src/sample-data.ts",
+        "client/src/features/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/*", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "../*/*",
+                      "!../*/index.ts",
+                      "!../../**",
+                      "!../src/**"
+                    ],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "**/server/**",
+                      "@yuyu-loop/server",
+                      "@yuyu-loop/server/**"
+                    ],
+                    "message": "Only the server may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "client/**",
+        "!client/src/App.tsx",
+        "!client/src/main.tsx",
+        "!client/src/sample-data.ts",
+        "!client/src/features/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/**"],
+                    "message": "Shared code must not import a feature."
+                  },
+                  {
+                    "group": [
+                      "**/server/**",
+                      "@yuyu-loop/server",
+                      "@yuyu-loop/server/**"
+                    ],
+                    "message": "Only the server may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "server/src/app.ts",
+        "server/src/index.ts",
+        "server/src/features/**",
+        "server/tests/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/*", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "../*/*",
+                      "!../*/index.ts",
+                      "!../../**",
+                      "!../src/**"
+                    ],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "**/client/**",
+                      "@yuyu-loop/client",
+                      "@yuyu-loop/client/**"
+                    ],
+                    "message": "Only the client may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "server/**",
+        "!server/src/app.ts",
+        "!server/src/index.ts",
+        "!server/src/features/**",
+        "!server/tests/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/**"],
+                    "message": "Shared code must not import a feature."
+                  },
+                  {
+                    "group": [
+                      "**/client/**",
+                      "@yuyu-loop/client",
+                      "@yuyu-loop/client/**"
+                    ],
+                    "message": "Only the client may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**/server/**",
+                      "@yuyu-loop/server",
+                      "@yuyu-loop/server/**"
+                    ],
+                    "message": "Only the server may import this. Put what both sides need in shared/."
+                  },
+                  {
+                    "group": [
+                      "**/client/**",
+                      "@yuyu-loop/client",
+                      "@yuyu-loop/client/**"
+                    ],
+                    "message": "Only the client may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": "off"
+          }
+        }
+      }
+    }
+  ]
 }

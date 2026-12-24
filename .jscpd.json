@@ -1,0 +1,9 @@
+{
+  "path": ["client", "server", "shared"],
+  "gitignore": true,
+  "minTokens": 50,
+  "minLines": 3,
+  "threshold": 0,
+  "reporters": ["console", "threshold"],
+  "ignore": ["**/*.test.ts", "server/drizzle/**"]
+}

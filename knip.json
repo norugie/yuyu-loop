@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "workspaces": {
+    ".": { "project": ["*.ts", "shared/**/*.ts"] },
+    "client": { "project": ["src/**/*.{ts,tsx,css}", "public/*.js", "*.ts"] },
+    "server": { "project": ["{src,tests}/**/*.ts", "*.ts"] }
+  }
+}
