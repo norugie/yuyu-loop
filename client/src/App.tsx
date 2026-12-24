@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const messages = {
   checking: "Checking the server…",
@@ -20,9 +20,16 @@ async function isServerReachable(): Promise<boolean> {
 export function App() {
   const [status, setStatus] = useState<keyof typeof messages>("checking");
 
+  const latestCheck = useRef(0);
+
   const check = useCallback(async () => {
+    latestCheck.current += 1;
+    const thisCheck = latestCheck.current;
     setStatus("checking");
-    setStatus((await isServerReachable()) ? "reachable" : "unreachable");
+    const reachable = await isServerReachable();
+    // A slow older check must not overwrite the answer of a newer one.
+    if (thisCheck !== latestCheck.current) return;
+    setStatus(reachable ? "reachable" : "unreachable");
   }, []);
 
   useEffect(() => {
