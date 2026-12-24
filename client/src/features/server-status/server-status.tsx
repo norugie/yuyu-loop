@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { type RefObject, useCallback, useEffect, useState } from "react";
+import { RetryButton } from "@/components/retry-button";
 import type { HealthResponse } from "../../../../shared/health";
 
 const messages = {
@@ -28,11 +28,17 @@ async function findProblem(): Promise<Status> {
   }
 }
 
+interface Props {
+  onRetry: () => Promise<void>;
+  /** Takes the focus over when this goes away */
+  focusAfter: RefObject<HTMLElement | null>;
+}
+
 /**
  * Says why something couldn't be loaded. Show it only when that happens.
  * onRetry loads it again, after which this either goes away or checks again.
  */
-export function ServerStatus({ onRetry }: { onRetry: () => Promise<unknown> }) {
+export function ServerStatus({ onRetry, focusAfter }: Props) {
   const [status, setStatus] = useState<Status>("checking");
   const check = useCallback(async () => setStatus(await findProblem()), []);
 
@@ -54,13 +60,12 @@ export function ServerStatus({ onRetry }: { onRetry: () => Promise<unknown> }) {
         {message}
       </p>
       {message && (
-        <Button
+        <RetryButton
+          focusAfter={focusAfter}
           variant="ghost"
           aria-disabled={status === "retrying"}
           onClick={retry}
-        >
-          Try again
-        </Button>
+        />
       )}
     </div>
   );

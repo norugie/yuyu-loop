@@ -146,6 +146,7 @@ describe("checking in", () => {
     expect(isDone("Stretch")).toBe(true);
 
     server.down = false;
+    again.focus();
     fireEvent.click(again);
     expect(document.activeElement).toBe(box("Stretch"));
     await waitFor(() => expect(isDone("Stretch")).toBe(false));
@@ -264,6 +265,41 @@ describe("a new day", () => {
   });
 });
 
+describe("coming back to the tab", () => {
+  it("AC5.3: says that the list couldn't be loaded again, and keeps it", async () => {
+    await open();
+    server.down = true;
+    comeBack();
+    await screen.findByText("Can't reach the server.");
+    screen.getByText("Thursday 24 December");
+    box("Stretch");
+
+    server.down = false;
+    fireEvent.click(box("Stretch"));
+    await waitFor(() => expect(isDone("Stretch")).toBe(true));
+    expect(screen.queryByText("Can't reach the server.")).toBeNull();
+  });
+
+  it("keeps the keyboard's place when a retry button goes away by itself", async () => {
+    server.down = true;
+    render(<App />);
+    (await screen.findByRole("button", { name: "Try again" })).focus();
+    server.down = false;
+    comeBack();
+    await screen.findByLabelText("Stretch: done");
+    expect(document.activeElement).toBe(screen.getByRole("heading"));
+
+    server.down = true;
+    fireEvent.click(box("Stretch"));
+    (await screen.findByLabelText("Try again: Stretch")).focus();
+    server.down = false;
+    server.habits = [{ id: 1, name: "Stretch", status: "done" }];
+    comeBack();
+    await waitFor(() => expect(isDone("Stretch")).toBe(true));
+    expect(document.activeElement).toBe(box("Stretch"));
+  });
+});
+
 describe("adding a habit", () => {
   it("AC1.1: adds it to the list and empties the field, with the focus in it", async () => {
     await open();
@@ -301,6 +337,30 @@ describe("adding a habit", () => {
     expect(screen.queryByLabelText("Draw: done")).toBeNull();
   });
 
+  it("notices that a habit was saved when only the answer got lost", async () => {
+    await open();
+    let lost = false;
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      const answer = await server.fetch(path, init);
+      if (init?.method !== "POST") return answer;
+      lost = true;
+      throw new TypeError("connection lost");
+    });
+    submitName("Draw");
+    await screen.findByLabelText("Draw: done");
+    await waitFor(() => expect(nameInput().value).toBe(""));
+    expect(lost).toBe(true);
+    expect(alert()).toBe("");
+  });
+
+  it("shows the new day when a habit is added just after midnight", async () => {
+    await open();
+    server.date = "2026-12-25";
+    submitName("Draw");
+    await screen.findByText("Friday 25 December");
+    screen.getByLabelText("Draw: done");
+  });
+
   it("sends a habit once when the button is pressed twice", async () => {
     await open();
     server.hold = true;
@@ -335,6 +395,7 @@ describe("loading", () => {
     await screen.findByText("Can't reach the server.");
 
     server.down = false;
+    screen.getByRole("button", { name: "Try again" }).focus();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await screen.findByLabelText("Stretch: done");
     expect(screen.queryByText("Can't reach the server.")).toBeNull();

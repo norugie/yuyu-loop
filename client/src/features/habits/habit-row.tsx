@@ -1,6 +1,6 @@
 import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
-import { Button } from "@/components/ui/button";
+import { RetryButton } from "@/components/retry-button";
 import type { HabitStatus } from "../../../../shared/habits";
 import type { Habit, NewStatus } from "./habit";
 
@@ -61,18 +61,13 @@ export function HabitRow({ habit, onChange }: Props) {
       </p>
 
       {failed && (
-        <Button
+        <RetryButton
+          focusAfter={box}
           variant="secondary"
           aria-label={`Try again: ${name}`}
           className="px-3"
-          onClick={() => {
-            // This button disappears while saving, so the box takes the focus over.
-            box.current?.focus();
-            onChange(change.to);
-          }}
-        >
-          Try again
-        </Button>
+          onClick={() => onChange(change.to)}
+        />
       )}
     </li>
   );

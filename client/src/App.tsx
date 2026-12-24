@@ -10,11 +10,6 @@ export function App() {
   const title = useRef<HTMLHeadingElement>(null);
   const ready = today.state === "ready";
 
-  const retry = async () => {
-    // The button that was used is gone, so keep the keyboard's place on the page.
-    if (await reload()) title.current?.focus();
-  };
-
   const habits = ready ? today.habits : [];
   const progress = {
     done: habits.filter((h) => h.status === "done").length,
@@ -45,7 +40,7 @@ export function App() {
           aria-labelledby="today-title"
           className="lg:col-start-1 lg:row-start-1"
         >
-          {/* Takes focus only from the code above, so it needs no focus ring. */}
+          {/* Takes focus only when a retry button goes away, so it needs no focus ring. */}
           <h1
             ref={title}
             id="today-title"
@@ -54,12 +49,13 @@ export function App() {
           >
             Today's menu
           </h1>
-          {today.state === "failed" ? (
-            <ServerStatus onRetry={retry} />
-          ) : (
+          {today.state !== "failed" && (
             <p className="mt-1 mb-3 text-muted-foreground sm:mb-5">
               {ready ? dayLabel(today.date) : "Loading…"}
             </p>
+          )}
+          {(today.state === "failed" || (ready && today.outdated)) && (
+            <ServerStatus onRetry={reload} focusAfter={title} />
           )}
           {ready && (
             <>

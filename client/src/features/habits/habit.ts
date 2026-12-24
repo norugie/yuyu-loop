@@ -21,7 +21,13 @@ export interface Habit extends SavedHabit {
 export type Today =
   | { state: "loading" }
   | { state: "failed" }
-  | { state: "ready"; date: string; habits: Habit[] };
+  | {
+      state: "ready";
+      date: string;
+      habits: Habit[];
+      /** The list couldn't be loaded again, so it can be old. */
+      outdated: boolean;
+    };
 
 /** Takes over a new answer. Unsaved changes stay, unless they belong to another day. */
 export function withAnswer(old: Today, { date, habits }: TodayAnswer): Today {
@@ -31,6 +37,7 @@ export function withAnswer(old: Today, { date, habits }: TodayAnswer): Today {
   );
   return {
     state: "ready",
+    outdated: false,
     date,
     habits: habits.map((habit) => {
       const change = changes.get(habit.id);
