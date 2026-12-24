@@ -47,6 +47,7 @@ const shapes: [string, string][] = [
   ["ring", "background"],
   ["ring", "card"],
   ["dumpling", "dumpling-outline"],
+  ["sticker", "input"], // the thin edge around the sticker
   ["primary", "secondary"], // the filled part of a progress bar
 ];
 

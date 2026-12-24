@@ -35,6 +35,9 @@
   --dumpling: light-dark(#f5f2ed, #f5f2ed);
   --dumpling-outline: light-dark(#072a30, #072a30);
 
+  /* The thick outline around Yuyu. --input draws the thin edge outside it */
+  --sticker: light-dark(#ffffff, #ffffff);
+
   --input: light-dark(#7d7668, #7f9391);
   --border: light-dark(#c9c1b4, #194b4c);
   --ring: light-dark(#194b4c, #e5a657);
@@ -97,4 +100,35 @@
   margin-inline-start: -0.1em;
   border-radius: 0.7em 0.15em 0.55em 0.25em;
   box-decoration-break: clone;
+}
+
+/*
+ * A die-cut sticker: a thick white outline and a thin edge that follow the
+ * picture's own transparency. Each shadow also copies the ones before it, so
+ * the white grows by about 2.4 steps on every side.
+ */
+@utility sticker {
+  --step: 1.5px;
+  filter: drop-shadow(var(--step) 0 0 var(--sticker))
+    drop-shadow(calc(var(--step) * -1) 0 0 var(--sticker))
+    drop-shadow(0 var(--step) 0 var(--sticker))
+    drop-shadow(0 calc(var(--step) * -1) 0 var(--sticker))
+    drop-shadow(
+      calc(var(--step) * 0.7) calc(var(--step) * 0.7) 0 var(--sticker)
+    )
+    drop-shadow(
+      calc(var(--step) * -0.7) calc(var(--step) * -0.7) 0 var(--sticker)
+    )
+    drop-shadow(
+      calc(var(--step) * 0.7) calc(var(--step) * -0.7) 0 var(--sticker)
+    )
+    drop-shadow(
+      calc(var(--step) * -0.7) calc(var(--step) * 0.7) 0 var(--sticker)
+    )
+    drop-shadow(1px 0 0 var(--input)) drop-shadow(-1px 0 0 var(--input))
+    drop-shadow(0 1px 0 var(--input)) drop-shadow(0 -1px 0 var(--input));
+
+  @media (width >= 64rem) {
+    --step: 2.5px;
+  }
 }

@@ -42,7 +42,7 @@ export function App() {
 
       <ServerStatus />
 
-      <main className="mt-2 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+      <main className="mt-2 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[auto_1fr]">
         <div className="space-y-3 lg:col-start-2 lg:space-y-6">
           <YuyuPanel line={sampleLine(done, due - done)} />
           {due > 0 && (
