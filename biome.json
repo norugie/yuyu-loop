@@ -44,8 +44,7 @@
       "includes": [
         "client/src/App.tsx",
         "client/src/main.tsx",
-        "client/src/sample-data.ts",
-        "client/src/features/**"
+        "client/src/sample-data.ts"
       ],
       "linter": {
         "rules": {
@@ -55,17 +54,108 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/features/*/*", "!**/features/*/index.ts"],
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
                     "message": "Import a feature only through its index file."
                   },
                   {
                     "group": [
-                      "../*/*",
-                      "!../*/index.ts",
-                      "!../../**",
-                      "!../src/**"
+                      "**/server/**",
+                      "@yuyu-loop/server",
+                      "@yuyu-loop/server/**"
+                    ],
+                    "message": "Only the server may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/features/*/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": ["../*/**", "!../*/index.ts", "!../../**"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "**/server/**",
+                      "@yuyu-loop/server",
+                      "@yuyu-loop/server/**"
+                    ],
+                    "message": "Only the server may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/features/*/*/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "../../*/**",
+                      "!../../*/index.ts",
+                      "!../../../**"
                     ],
                     "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "**/server/**",
+                      "@yuyu-loop/server",
+                      "@yuyu-loop/server/**"
+                    ],
+                    "message": "Only the server may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["client/src/features/*/*/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": ["../../../**"],
+                    "message": "Keep a feature at most one subfolder deep, so these rules can check its imports."
                   },
                   {
                     "group": [
@@ -120,7 +210,6 @@
       "includes": [
         "server/src/app.ts",
         "server/src/index.ts",
-        "server/src/features/**",
         "server/tests/**"
       ],
       "linter": {
@@ -131,17 +220,108 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/features/*/*", "!**/features/*/index.ts"],
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
                     "message": "Import a feature only through its index file."
                   },
                   {
                     "group": [
-                      "../*/*",
-                      "!../*/index.ts",
-                      "!../../**",
-                      "!../src/**"
+                      "**/client/**",
+                      "@yuyu-loop/client",
+                      "@yuyu-loop/client/**"
+                    ],
+                    "message": "Only the client may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["server/src/features/*/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": ["../*/**", "!../*/index.ts", "!../../**"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "**/client/**",
+                      "@yuyu-loop/client",
+                      "@yuyu-loop/client/**"
+                    ],
+                    "message": "Only the client may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["server/src/features/*/*/*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "../../*/**",
+                      "!../../*/index.ts",
+                      "!../../../**"
                     ],
                     "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": [
+                      "**/client/**",
+                      "@yuyu-loop/client",
+                      "@yuyu-loop/client/**"
+                    ],
+                    "message": "Only the client may import this. Put what both sides need in shared/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["server/src/features/*/*/*/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/features/*/**", "!**/features/*/index.ts"],
+                    "message": "Import a feature only through its index file."
+                  },
+                  {
+                    "group": ["../../../**"],
+                    "message": "Keep a feature at most one subfolder deep, so these rules can check its imports."
                   },
                   {
                     "group": [
@@ -163,8 +343,8 @@
         "server/**",
         "!server/src/app.ts",
         "!server/src/index.ts",
-        "!server/src/features/**",
-        "!server/tests/**"
+        "!server/tests/**",
+        "!server/src/features/**"
       ],
       "linter": {
         "rules": {

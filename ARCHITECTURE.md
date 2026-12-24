@@ -84,7 +84,7 @@ yuyu-loop/
 ```
 
 Rules for the folders. Biome checks the first three:
-- **A feature is used only through its `index.ts`,** which exports only what others need. Its other files can change freely.
+- **A feature is used only through its `index.ts`,** which exports only what others need. Its other files can change freely. It can have subfolders, one level deep, so Biome can still check its imports.
 - **Shared code never imports a feature.** Everything outside `features/` counts as shared, except the files that put the app together (`App.tsx`, `main.tsx`, `app.ts`, `index.ts`) and the sample data.
 - **The client and the server never import each other.** What both need goes in `shared/`.
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
