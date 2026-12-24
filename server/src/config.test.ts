@@ -2,18 +2,20 @@ import { describe, expect, it } from "vitest";
 import { loadConfig } from "./config.ts";
 
 const DATABASE_URL = "postgres://user:password@localhost:5432/yuyuloop_dev";
-const valid = { DATABASE_URL, PORT: "4000", LOG_LEVEL: "info" };
+const APP_TIMEZONE = "America/Vancouver";
+const valid = { APP_TIMEZONE, DATABASE_URL, PORT: "4000", LOG_LEVEL: "info" };
 
 describe("loadConfig", () => {
   it("reads valid settings", () => {
     expect(loadConfig(valid)).toEqual({
+      APP_TIMEZONE,
       DATABASE_URL,
       PORT: 4000,
       LOG_LEVEL: "info",
     });
   });
 
-  it.each(["DATABASE_URL", "PORT", "LOG_LEVEL"])(
+  it.each(["APP_TIMEZONE", "DATABASE_URL", "PORT", "LOG_LEVEL"])(
     "names %s when it is missing or empty",
     (name) => {
       expect(() => loadConfig({ ...valid, [name]: undefined })).toThrow(
@@ -27,11 +29,13 @@ describe("loadConfig", () => {
 
   it("names every bad setting at once", () => {
     expect(() => loadConfig({})).toThrow(
-      "DATABASE_URL is missing, PORT is missing, LOG_LEVEL is missing",
+      "APP_TIMEZONE is missing, DATABASE_URL is missing, PORT is missing, LOG_LEVEL is missing",
     );
   });
 
   it.each([
+    ["APP_TIMEZONE", "Europe/Hunter2"],
+    ["APP_TIMEZONE", "-08:00"],
     ["PORT", "hunter2"],
     ["PORT", "0"],
     ["PORT", "70000"],

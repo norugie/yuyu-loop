@@ -52,7 +52,7 @@ function setup(db = testDb) {
   testRoutes.get("/api/test/never-answers", () => {});
 
   return {
-    app: createApp(logger, db, [testRoutes]),
+    app: createApp(logger, db, () => "2026-12-24", [testRoutes]),
     rawLogs: () => raw,
     logs: () =>
       raw

@@ -12,7 +12,18 @@ function isCompleteDatabaseUrl(value: string): boolean {
   }
 }
 
+// Names only, not offsets such as +08:00: an offset ignores daylight saving.
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return !/^[+-]/.test(value);
+  } catch {
+    return false;
+  }
+}
+
 const settings = z.object({
+  APP_TIMEZONE: z.string().refine(isTimeZone),
   DATABASE_URL: z
     .url({ protocol: /^postgres(ql)?$/ })
     .refine(isCompleteDatabaseUrl),
