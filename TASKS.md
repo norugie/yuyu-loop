@@ -38,7 +38,7 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 
 ## Phase 2 — Skeleton and first working slice
 ### 2.1 Project skeleton with checks
-- [ ] Two npm workspaces, `client/` and `server/`: a Vite page, an Express `GET /api/health` route, environment variables checked at startup, and structured logs with request ids. Add one real test, `npm run check`, and a GitHub Actions workflow that runs it plus a secret scan and a vulnerable-package scan on every PR.
+- [x] Two npm workspaces, `client/` and `server/`: a Vite page, an Express `GET /api/health` route, environment variables checked at startup, and structured logs with request ids. Add one real test, `npm run check`, and a GitHub Actions workflow that runs it plus a secret scan and a vulnerable-package scan on every PR.
 - Covers: AC15.1 to AC15.3
 - **Verify:** `npm run check` passes locally. On GitHub, a deliberately broken test turns the PR red, and fixing it turns it green.
 

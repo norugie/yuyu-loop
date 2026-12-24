@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - Phase: 2 (skeleton and first working slice)
-- Next task: 2.1 project skeleton with checks
+- Next task: 2.2 protect the default branch (Youmu, on GitHub)
 
 ## Log
 
