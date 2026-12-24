@@ -9,6 +9,12 @@ interface Props {
   onRetry: () => void;
 }
 
+const boxStyle: Record<HabitStatus, string> = {
+  open: "border-input bg-card group-hover:border-ring",
+  done: "border-highlight bg-highlight text-highlight-foreground",
+  skipped: "border-secondary bg-secondary text-secondary-foreground",
+};
+
 export function HabitRow({ habit, onChange, onRetry }: Props) {
   const { name, progress, status, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
@@ -44,13 +50,7 @@ export function HabitRow({ habit, onChange, onRetry }: Props) {
         className="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg aria-disabled:cursor-default"
       >
         <span
-          className={`grid size-8 place-items-center rounded-md border-2 ${
-            done
-              ? "border-highlight bg-highlight text-highlight-foreground"
-              : skipped
-                ? "border-secondary bg-secondary text-secondary-foreground"
-                : "border-input bg-card group-hover:border-ring"
-          }`}
+          className={`grid size-8 place-items-center rounded-md border-2 ${boxStyle[status]}`}
         >
           {done && <Check aria-hidden="true" strokeWidth={3} />}
           {skipped && <Minus aria-hidden="true" strokeWidth={3} />}
