@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { parseEnv } from "node:util";
 import { defineConfig } from "vitest/config";
 
@@ -9,8 +10,11 @@ const local = existsSync(envFile)
   : {};
 
 export default defineConfig({
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("client/src", import.meta.url)) },
+  },
   test: {
-    include: ["{client,server}/**/*.test.ts"],
+    include: ["{client,server}/**/*.test.{ts,tsx}"],
     env: {
       TEST_DATABASE_URL:
         process.env.TEST_DATABASE_URL ?? local.TEST_DATABASE_URL ?? "",

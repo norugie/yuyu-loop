@@ -1,12 +1,12 @@
 import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import type { Habit, HabitStatus } from "./habit";
+import type { HabitStatus } from "../../../../shared/habits";
+import type { Habit, NewStatus } from "./habit";
 
 interface Props {
   habit: Habit;
-  onChange: (status: HabitStatus) => void;
-  onRetry: () => void;
+  onChange: (to: NewStatus) => void;
 }
 
 const boxStyle: Record<HabitStatus, string> = {
@@ -15,28 +15,13 @@ const boxStyle: Record<HabitStatus, string> = {
   skipped: "border-secondary bg-secondary text-secondary-foreground",
 };
 
-export function HabitRow({ habit, onChange, onRetry }: Props) {
-  const { name, progress, status, change } = habit;
+export function HabitRow({ habit, onChange }: Props) {
+  const { name, status, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
   const done = status === "done";
   const skipped = status === "skipped";
   const saving = change?.state === "saving";
   const failed = change?.state === "failed";
-
-  const retry = () => {
-    // "Try again" disappears while saving, so the box takes the focus over.
-    box.current?.focus();
-    onRetry();
-  };
-
-  // A done or saving habit has no second button: the box undoes "done".
-  const savedAction = {
-    open: { label: "Skip", run: () => onChange("skipped") },
-    skipped: { label: "Undo", run: () => onChange("open") },
-    done: null,
-  }[status];
-  const retryAction = failed ? { label: "Try again", run: retry } : null;
-  const action = change ? retryAction : savedAction;
 
   return (
     <li className="flex items-start gap-2 border-t py-3 sm:gap-3">
@@ -73,22 +58,20 @@ export function HabitRow({ habit, onChange, onRetry }: Props) {
           {failed && "Couldn't save"}
           {saving && "Saving…"}
         </span>
-        {progress && !failed && !saving && (
-          <span className="inline-block text-base text-muted-foreground">
-            {progress.short}
-            <span className="sr-only"> {progress.rest}</span>
-          </span>
-        )}
       </p>
 
-      {action && (
+      {failed && (
         <Button
-          variant={failed ? "secondary" : "ghost"}
-          aria-label={`${action.label}: ${name}`}
+          variant="secondary"
+          aria-label={`Try again: ${name}`}
           className="px-3"
-          onClick={action.run}
+          onClick={() => {
+            // This button disappears while saving, so the box takes the focus over.
+            box.current?.focus();
+            onChange(change.to);
+          }}
         >
-          {action.label}
+          Try again
         </Button>
       )}
     </li>

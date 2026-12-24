@@ -6,5 +6,5 @@
   "minLines": 3,
   "threshold": 0,
   "reporters": ["console", "threshold"],
-  "ignore": ["**/*.test.ts", "server/drizzle/**"]
+  "ignore": ["**/*.test.{ts,tsx}", "server/drizzle/**"]
 }
