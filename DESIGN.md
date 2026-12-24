@@ -31,20 +31,25 @@ These rules win if the Taste Skill suggests something else.
 | Text | `#072a30` | `#f5f2ed` |
 | Muted text | `#4a5f60` | `#c9c1b4` |
 | Main button, and its text | `#194b4c`, `#f5f2ed` | `#e5a657`, `#072a30` |
+| Main button, hover | `#0f3a3d` | `#efbd7e` |
 | Secondary surface, and its text | `#c9c1b4`, `#072a30` | `#194b4c`, `#f5f2ed` |
+| Secondary surface, hover | `#b9b0a1` | `#235a5b` |
 | Highlight (Yuyu, done), and its text | `#e5a657`, `#072a30` | `#e5a657`, `#072a30` |
 | Input border | `#7d7668` | `#7f9391` |
+| Focus ring | `#194b4c` | `#e5a657` |
 | Divider (decorative) | `#c9c1b4` | `#194b4c` |
 | Error text | `#a3342a` | `#f2a093` |
 
-Contrast was calculated for these pairs on 2026-12-23. Text on its page, card, button or surface is at least 4.5:1, and input borders are at least 3:1. Two rules keep it that way:
+The app's copy of this table is `client/src/index.css`, the only file that defines interface colors. A test checks the contrast of every pair in it. Text on its page, card, button or surface is at least 4.5:1, and input borders are at least 3:1. Two rules keep it that way:
 - In light mode, amber is only a fill behind dark text. As text or a thin icon on the pale background it reaches just 1.9:1.
 - In light mode, don't put muted text on the stone surface (3.8:1). Use the normal text color there.
 
-- Type scale and fonts: TODO, free fonts only.
+- Font: [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) (SIL Open Font License), served by the app itself. Its strokes come from calligraphy, but it stays easy to read. Regular, medium and bold, and medium italic for Yuyu's words only.
+- Type scale: Tailwind's, with 18 px body text because the font runs small. Small text is 16 px, habit names 20 px, and the page title 36 px on a phone and 48 px from 640 px.
 - Spacing scale: Tailwind's default.
 - Shadows: none or very subtle. Separate areas with space, borders and solid color.
-- Yuyu: a plain placeholder at a fixed size, so the final artwork can replace it without moving the layout.
+- Yuyu: a plain placeholder in a fixed 4:5 frame (80 × 100 px, and 160 × 200 px from 1024 px), so the final artwork can replace it without moving the layout.
+- Small touches of Yuyu *(proposed)*: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a dumpling rides the progress bar.
 
 ## 4. Yuyu's voice
 Youmu's description:
@@ -80,7 +85,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Today's progress | count and bar | default, nothing due |
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
-| Theme switch | light, dark, follow device | default, hover, focus |
+| Theme switch | light, dark, follow device (icons only below 640 px) | default, hover, focus |
 | Habit form | add, edit | default, focus, field error, saving, failed to save |
 | Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
 | Dashboard | - | loading, empty, can't reach server |

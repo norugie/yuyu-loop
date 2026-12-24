@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - Phase: 2 (skeleton and first working slice)
-- Next task: 2.4 design foundation
+- Next task: 2.4 design foundation, waiting for Youmu to approve the sample page
 
 ## Log
 
@@ -14,6 +14,11 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 2.4, design foundation)
+- **Done:** Tailwind and shadcn/ui, the colors from `DESIGN.md`, light and dark mode, the font, and a sample dashboard with made-up data (`client/src/sample-data.ts`). Tests cover the theme logic and the contrast of every color pair.
+- **Broke (and why):** Nothing.
+- **Next:** Youmu looks at the sample page in both modes. If it's approved, tick 2.4 and start 2.5.
 
 ### 2026-12-24 (task 2.3, database)
 - **Done:** Tables for goals, habits and check-ins, with the first migration applied to `yuyuloop_dev`. The health route answers 503 when the database doesn't respond. Database errors are logged without the values in them. 55 tests, run against a real PostgreSQL here and on GitHub. Task 2.2 is done too: `main` needs a PR and passing checks.

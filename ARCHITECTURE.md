@@ -11,7 +11,7 @@ Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The lo
 | Runtime | Node.js 26 LTS *(proposed)* | Current LTS line. Vite, Vitest and the Taste skill all support it |
 | Packages | npm workspaces *(proposed)* | Comes with Node, so there is nothing extra to install |
 | Frontend | React 19 + Vite 8 | Youmu's choice |
-| Styling | Tailwind CSS 4 + shadcn/ui | Youmu's choice. shadcn/ui copies component code into the repo, so it can be restyled freely |
+| Styling | Tailwind CSS 4 + shadcn/ui on Base UI, with Lucide icons | Youmu's choice. shadcn/ui copies component code into the repo, so it can be restyled freely. Base UI is its default since July 2026 |
 | Design help | [Taste Skill](https://github.com/Leonxlnx/taste-skill) (MIT) | Youmu's choice. It guides Claude and is not part of the app |
 | Backend | Express 5 | Youmu's choice |
 | Database | PostgreSQL 18 *(version proposed)* | Version 19 came out in November 2026, but the Windows installer page still lists 18 as its newest |
@@ -62,7 +62,9 @@ yuyu-loop/
       components/ui/      shadcn/ui components
       characters/         one data file per character, starting with yuyu.ts
       lib/                API calls and small helpers
+      index.css           the colors and the font
     public/characters/    character images (placeholder for now)
+    public/theme-init.js  applies a saved light or dark choice before the page is drawn
   server/                 Express app
     src/
       routes/             HTTP only: validate, call, respond
@@ -87,6 +89,7 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 | Characters | A data file per character | A database table | There is one character and no picker. A file is easy to edit and review |
 | Integration tests | Real PostgreSQL test database | Mocked database | Mocks would miss broken constraints and migrations |
 | Frontend and backend | One repo, two packages | Two repos | A change to both fits in one PR |
+| Light and dark | One CSS table with `light-dark()` | A second set of colors under a `.dark` class | Each color has both values on one line, and the browser follows the device without any script |
 | Login | None while local, required before the VPS | Build it first | There is nothing to protect until the app is reachable, but it must not go online without it |
 
 ## 5. Checks
@@ -130,9 +133,6 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 
 ## 8. Things to confirm while building
 - Which metrics library to use: `prom-client` is simple, but its last release was in June 2024. OpenTelemetry can also produce metrics. Decide in task 4.1.
-- shadcn/ui on Radix or Base UI: both are supported, so choose in task 2.4.
-- That shadcn/ui's setup works in `client/` of a plain npm workspace. Its own monorepo template adds Turborepo.
-- That Drizzle Kit and shadcn/ui work with TypeScript 7. If one doesn't, use the newest TypeScript that does and write it down here.
 - How the VPS will run the app: provider, operating system, and process manager.
 
 ## Sources (checked 2026-12-23)
@@ -142,5 +142,5 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 - Pino 10.4.0, `prom-client` 15.1.3 and OpenTelemetry for Node 0.303.0: npm registry
 - Grafana on Windows: https://grafana.com/docs/grafana/latest/setup-grafana/installation/windows/
 - Prometheus downloads: https://prometheus.io/download/
-- shadcn/ui: https://ui.shadcn.com/docs/installation/vite and https://ui.shadcn.com/docs/monorepo
+- shadcn/ui: https://ui.shadcn.com/docs/installation/vite and https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default. To add a component, run `npx shadcn@4.24.1 add <name>` in `client/`, then restyle it with the colors in `index.css`
 - Taste Skill 2.6: https://github.com/Leonxlnx/taste-skill
