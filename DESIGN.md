@@ -35,9 +35,10 @@ These rules win if the Taste Skill suggests something else.
 | Main button, hover | `#0f3a3d` | `#efbd7e` |
 | Secondary surface, and its text | `#c9c1b4`, `#072a30` | `#194b4c`, `#f5f2ed` |
 | Secondary surface, hover | `#b9b0a1` | `#235a5b` |
-| Highlight (Yuyu, done), and its text | `#e5a657`, `#072a30` | `#e5a657`, `#072a30` |
+| Highlight (done habits), and its text | `#e5a657`, `#072a30` | `#e5a657`, `#072a30` |
 | Dumpling, and its outline | `#f5f2ed`, `#072a30` | `#f5f2ed`, `#072a30` |
-| Input border | `#7d7668` | `#7f9391` |
+| Sticker outline | `#ffffff` | `#ffffff` |
+| Input border, speech bubble outline and thin sticker edge | `#7d7668` | `#7f9391` |
 | Focus ring | `#194b4c` | `#e5a657` |
 | Divider (decorative) | `#c9c1b4` | `#194b4c` |
 | Error text | `#a3342a` | `#f2a093` |
@@ -50,7 +51,9 @@ The app's copy of this table is `client/src/index.css`, the only file that defin
 - Type scale: Tailwind's, with 18 px body text because the font runs small. Small text is 16 px, habit names 20 px, and the page title 36 px on a phone and 48 px from 640 px.
 - Spacing scale: Tailwind's default.
 - Shadows: none or very subtle. Separate areas with space, borders and solid color.
-- Yuyu: a plain placeholder in a fixed 4:5 frame (80 × 100 px, and 160 × 200 px from 1024 px), so the final artwork can replace it without moving the layout.
+- Yuyu: a die-cut sticker standing directly on the page, with a thick white outline and a thin edge outside it. CSS draws both around the picture's own shape, so **the artwork needs a transparent background** and no outline of its own. PNG, WebP and SVG all work.
+- The picture has a fixed 4:5 frame (80 × 100 px, and 144 × 180 px from 1024 px), so the final artwork can replace the placeholder without moving the layout.
+- Yuyu's line is in a speech bubble beside her, in the card color, with a tail pointing at her. It grows with the line.
 - Small touches of Yuyu *(proposed)*: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a pale dumpling with a dark outline rides the progress bar.
 
 ## 4. Yuyu's voice
@@ -101,7 +104,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 - Animations respect the reduced motion setting.
 
 ## 7. Responsive behaviour
-- From 360 px: one column, with Yuyu in a compact strip above today's habits.
+- From 360 px: one column, with Yuyu and her speech bubble above today's habits.
 - From 1024 px: two columns, with habits in the main one and Yuyu and progress beside them.
 
 ## 8. Open questions
