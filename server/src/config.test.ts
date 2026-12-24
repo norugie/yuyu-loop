@@ -38,6 +38,10 @@ describe("loadConfig", () => {
     ["PORT", "40.5"],
     ["LOG_LEVEL", "hunter2"],
     ["DATABASE_URL", "hunter2"],
+    ["DATABASE_URL", "postgres://user:hunter2@localhost:5432"],
+    ["DATABASE_URL", "postgres://user:hunter2@localhost:5432/"],
+    ["DATABASE_URL", "postgres:///hunter2"],
+    ["DATABASE_URL", "postgres://user:hunter2%zz@localhost:5432/yuyuloop_dev"],
     ["DATABASE_URL", "https://user:hunter2@localhost/yuyuloop_dev"],
   ])("rejects a bad %s without showing its value", (name, value) => {
     const load = () => loadConfig({ ...valid, [name]: value });

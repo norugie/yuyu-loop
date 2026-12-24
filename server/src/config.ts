@@ -1,7 +1,21 @@
 import { z } from "zod";
 
+// Without a database name, pg would quietly use another database. Without valid
+// %XX codes, it would start but fail on every query.
+function isCompleteDatabaseUrl(value: string): boolean {
+  try {
+    const { hostname, pathname, username, password } = new URL(value);
+    decodeURIComponent(username + password + pathname);
+    return hostname !== "" && pathname.length > 1;
+  } catch {
+    return false;
+  }
+}
+
 const settings = z.object({
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  DATABASE_URL: z
+    .url({ protocol: /^postgres(ql)?$/ })
+    .refine(isCompleteDatabaseUrl),
   PORT: z
     .string()
     .regex(/^\d+$/)
