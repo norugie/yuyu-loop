@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <title>Yuyu, a stand-in drawing</title>
+  <!-- A plain stand-in until Youmu draws Yuyu. Same 4:5 frame as the final art. -->
+  <!-- brush through the bun -->
+  <path d="M34 50 118 14" stroke="#194b4c" stroke-width="7"/>
+  <path d="M34 50c-9 1-17 7-21 16 9 1 19-3 24-10Z" fill="#072a30"/>
+  <!-- bun and hair -->
+  <circle cx="82" cy="33" r="21" fill="#072a30"/>
+  <path d="M34 98c0-32 20-52 47-52s47 20 47 52c0 20-6 34-14 42H48c-8-8-14-22-14-42Z" fill="#072a30"/>
+  <!-- robe -->
+  <path d="M14 200c2-36 24-58 67-58s63 22 65 58Z" fill="#194b4c"/>
+  <path d="m60 145 21 30 21-30" stroke="#f5f2ed" stroke-width="7"/>
+  <!-- face -->
+  <path d="M47 98c0-10 3-18 8-23 13 3 33 0 45-8 9 7 15 18 15 31 0 22-15 37-34 37S47 120 47 98Z" fill="#f5f2ed"/>
+  <path d="M58 101c4-5 11-5 15 0M90 101c4-5 11-5 15 0M75 117c3 4 10 4 13 0" stroke="#072a30" stroke-width="3.5"/>
+  <!-- a dumpling, saved for later -->
+  <path d="M60 188c1-9 6-12 10-13 2-4 5-3 7-1 2-3 6-3 8 0 2-2 5-2 7 1 5 1 9 5 10 13 0 5-6 7-21 7s-21-2-21-7Z" fill="#f5f2ed" stroke="#072a30" stroke-width="3"/>
+</svg>
