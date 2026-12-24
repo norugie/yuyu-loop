@@ -36,6 +36,8 @@ describe("loadConfig", () => {
   it.each([
     ["APP_TIMEZONE", "Europe/Hunter2"],
     ["APP_TIMEZONE", "-08:00"],
+    ["APP_TIMEZONE", "EST"],
+    ["APP_TIMEZONE", "Etc/GMT+8"],
     ["PORT", "hunter2"],
     ["PORT", "0"],
     ["PORT", "70000"],

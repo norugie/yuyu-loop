@@ -12,11 +12,12 @@ function isCompleteDatabaseUrl(value: string): boolean {
   }
 }
 
-// Names only, not offsets such as +08:00: an offset ignores daylight saving.
+// Only names of places and UTC. Offsets such as +08:00, EST and Etc/GMT+8 are
+// also known to Intl, but they ignore daylight saving.
 function isTimeZone(value: string): boolean {
   try {
     new Intl.DateTimeFormat("en", { timeZone: value });
-    return !/^[+-]/.test(value);
+    return value === "UTC" || /^(?!etc\/)[a-z]+\//i.test(value);
   } catch {
     return false;
   }
