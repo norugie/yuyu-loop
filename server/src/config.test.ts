@@ -37,6 +37,7 @@ describe("loadConfig", () => {
     ["APP_TIMEZONE", "Europe/Hunter2"],
     ["APP_TIMEZONE", "-08:00"],
     ["APP_TIMEZONE", "EST"],
+    ["APP_TIMEZONE", "SystemV/PST8"],
     ["APP_TIMEZONE", "Etc/GMT+8"],
     ["PORT", "hunter2"],
     ["PORT", "0"],

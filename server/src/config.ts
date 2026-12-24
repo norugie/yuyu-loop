@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dayAt } from "./today.ts";
 
 // Without a database name, pg would quietly use another database. Without valid
 // %XX codes, it would start but fail on every query.
@@ -13,10 +14,10 @@ function isCompleteDatabaseUrl(value: string): boolean {
 }
 
 // Only names of places and UTC. Offsets such as +08:00, EST and Etc/GMT+8 are
-// also known to Intl, but they ignore daylight saving.
+// also known to Node, but they ignore daylight saving.
 function isTimeZone(value: string): boolean {
   try {
-    new Intl.DateTimeFormat("en", { timeZone: value });
+    dayAt(new Date(), value);
     return value === "UTC" || /^(?!etc\/)[a-z]+\//i.test(value);
   } catch {
     return false;

@@ -28,16 +28,13 @@ export async function saveHabit(name: string): Promise<SavedHabit> {
   return savedHabit.parse(await res.json());
 }
 
-/** "outdated" means the page shows a day that is over, or a habit that is gone. */
 export async function saveStatus(
   id: number,
   date: string,
   to: NewStatus,
-): Promise<"saved" | "outdated"> {
+): Promise<void> {
   const res = await send(`/api/habits/${id}/check-ins/${date}`, {
     method: to === "done" ? "PUT" : "DELETE",
   });
-  if (res.status === 204) return "saved";
-  if (res.status === 404 || res.status === 409) return "outdated";
-  throw new Error(`answer ${res.status}`);
+  if (res.status !== 204) throw new Error(`answer ${res.status}`);
 }

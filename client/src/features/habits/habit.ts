@@ -47,3 +47,16 @@ export function withAnswer(old: Today, { date, habits }: TodayAnswer): Today {
     }),
   };
 }
+
+/** Keeps a list that is already shown, but marks it as possibly old. */
+export function withFailedLoad(old: Today): Today {
+  return old.state === "ready"
+    ? { ...old, outdated: true }
+    : { state: "failed" };
+}
+
+export function withHabit(old: Today, habit: Habit): Today {
+  return old.state === "ready"
+    ? { ...old, habits: [...old.habits, habit] }
+    : old;
+}

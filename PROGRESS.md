@@ -18,7 +18,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 ### 2026-12-24 (task 2.5, first slice)
 - **Done:** Daily habits are real: add, tick, undo, and they are still there after a reload. "Today" follows `APP_TIMEZONE`. A failed save says so and offers "Try again". Yuyu's line follows how much is done. The sample data, goal card and Skip button are gone until Phase 3. The page has its own tests now. No migration was needed.
 - **Broke (and why):** The first tests for "today" expected midnight at 08:00 UTC. British Columbia stopped changing its clocks in 2026, so it is 07:00 UTC in winter too. The code was right and the tests were wrong.
-- **Known:** If the server saves a new habit and then goes down before it answers, trying again adds it twice. The page can only notice the first one while the server is up.
+- **Known:** If the connection drops right after the server saves a new habit, and the list can't be loaded either, trying again adds it twice. Preventing it needs an extra column. The reason for a failed load is looked up once, so it can be old until "Try again" is pressed.
 - **Next:** Task 2.6.
 
 ### 2026-12-24 (task 2.4a, code health)

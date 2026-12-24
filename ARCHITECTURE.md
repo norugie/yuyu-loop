@@ -60,6 +60,7 @@ The client and the server share the definition of each request and answer, in `s
 - **The page sends the date it shows.** If that day is over, the server answers 409 and the page loads the new day. A tick just after midnight never lands on the wrong day.
 - **PUT and DELETE are safe to repeat,** so a double click or a retry does no harm.
 - **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
+- **The page loads the list again** after every change, when the tab is opened again, and every 5 minutes while it is visible. That is how it notices a new day, or a change that was saved although its answer got lost.
 
 In development, Vite forwards `/api` to Express. In production, Express also serves the built frontend. Both keep the browser on one address, so no cross-origin setup is needed.
 

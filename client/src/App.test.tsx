@@ -157,6 +157,18 @@ describe("checking in", () => {
     ]);
   });
 
+  it("shows a tick that was saved when only the answer got lost", async () => {
+    await open();
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      const answer = await server.fetch(path, init);
+      if (init?.method === "PUT") throw new TypeError("connection lost");
+      return answer;
+    });
+    fireEvent.click(box("Stretch"));
+    await waitFor(() => expect(isDone("Stretch")).toBe(true));
+    expect(status("Stretch")).toBe("");
+  });
+
   it("doesn't take another server's page for a saved change", async () => {
     await open();
     vi.stubGlobal("fetch", async () => new Response("<html>"));
@@ -231,6 +243,30 @@ describe("a new day", () => {
     await screen.findByLabelText("Try again: Stretch");
   });
 
+  it("loads the new day by itself when the page stays open", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      await open();
+      server.date = "2026-12-25";
+      vi.advanceTimersByTime(5 * 60 * 1000);
+      await screen.findByText("Friday 25 December");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("warns that the list is old when only a new habit could be saved", async () => {
+    await open();
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+      path === "/api/today"
+        ? new Response("", { status: 500 })
+        : server.fetch(path, init),
+    );
+    submitName("Draw");
+    await screen.findByLabelText("Draw: done");
+    await screen.findByText("Something went wrong on the server.");
+  });
+
   it("loads the new day when the tab is opened again", async () => {
     await open();
     server.date = "2026-12-25";
@@ -250,7 +286,8 @@ describe("a new day", () => {
     vi.stubGlobal("fetch", stop);
     server.letGo();
     await screen.findByText("Friday 25 December");
-    await waitFor(() => expect(stop).toHaveBeenCalledOnce());
+    // The tick, and loading the list after it
+    await waitFor(() => expect(stop).toHaveBeenCalledTimes(2));
     await new Promise((resolve) => setTimeout(resolve));
     expect(status("Stretch")).toBe("");
   });
@@ -275,8 +312,10 @@ describe("coming back to the tab", () => {
     box("Stretch");
 
     server.down = false;
+    server.habits.push({ id: 3, name: "Draw", status: "open" });
     fireEvent.click(box("Stretch"));
     await waitFor(() => expect(isDone("Stretch")).toBe(true));
+    await screen.findByLabelText("Draw: done");
     expect(screen.queryByText("Can't reach the server.")).toBeNull();
   });
 

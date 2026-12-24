@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TodayAnswer } from "../../../../shared/habits";
 import { fetchToday, saveHabit, saveStatus } from "./api";
-import { type Habit, type NewStatus, type Today, withAnswer } from "./habit";
+import {
+  type Habit,
+  type NewStatus,
+  type Today,
+  withAnswer,
+  withFailedLoad,
+  withHabit,
+} from "./habit";
 
 /** Today's habits, and the ways to change them. */
 export function useToday() {
@@ -26,40 +33,36 @@ export function useToday() {
   const reload = useCallback(
     () =>
       inTurn(async () => {
-        if (await load()) return;
-        setToday((old) =>
-          old.state === "ready"
-            ? { ...old, outdated: true }
-            : { state: "failed" },
-        );
+        if (!(await load())) setToday(withFailedLoad);
       }),
     [inTurn, load],
   );
 
   useEffect(() => {
-    // The day may have changed while the tab was in the background.
+    // The day may have changed, in the background or on a page left open.
     const onVisible = () => {
       if (document.visibilityState === "visible") void reload();
     };
     void reload();
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    const timer = setInterval(onVisible, 5 * 60 * 1000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      clearInterval(timer);
+    };
   }, [reload]);
+
+  // Every change is followed by loading the list. That shows a new day, and a
+  // change that was saved although its answer got lost.
 
   /** Says whether the habit was saved. */
   const add = (name: string): Promise<boolean> => {
     const known = today.state === "ready" ? today.habits.map((h) => h.id) : [];
     return inTurn(async () => {
       const habit = await saveHabit(name).catch(() => undefined);
-      // The list can tell two things: whether a new day has started, and
-      // whether the habit was saved although its answer got lost.
       const answer = await load();
       if (habit && !answer) {
-        setToday((now) =>
-          now.state === "ready"
-            ? { ...now, habits: [...now.habits, habit] }
-            : now,
-        );
+        setToday((now) => withFailedLoad(withHabit(now, habit)));
       }
       const listed = answer?.habits.some(
         (h) => h.name === name && !known.includes(h.id),
@@ -84,15 +87,14 @@ export function useToday() {
 
     update({ change: { to, state: "saving" } });
     void inTurn(async () => {
-      const result = await saveStatus(id, date, to).catch(() => "failed");
-      if (result === "saved") {
-        update({ status: to, change: undefined });
-        setToday((now) =>
-          now.state === "ready" ? { ...now, outdated: false } : now,
-        );
-      } else if (result === "outdated" && (await load()))
-        update({ change: undefined });
+      const saved = await saveStatus(id, date, to).then(
+        () => true,
+        () => false,
+      );
+      if (saved) update({ status: to, change: undefined });
       else update({ change: { to, state: "failed" } });
+      // After a failed save, the message beside the habit is enough.
+      if (!(await load()) && saved) setToday(withFailedLoad);
     });
   };
 
