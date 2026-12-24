@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { GoalCard } from "@/components/goal-card";
-import { HabitForm } from "@/components/habit-form";
-import { HabitRow } from "@/components/habit-row";
 import { ProgressBar } from "@/components/progress-bar";
-import { ServerStatus } from "@/components/server-status";
-import { ThemeSwitch } from "@/components/theme-switch";
-import { YuyuPanel } from "@/components/yuyu-panel";
+import { GoalCard } from "@/features/goals";
+import { HabitForm, HabitRow } from "@/features/habits";
+import { ServerStatus } from "@/features/server-status";
+import { ThemeSwitch } from "@/features/theme";
+import { YuyuPanel } from "@/features/yuyu";
 import {
   type HabitStatus,
   sampleDate,

@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
 import { Router } from "express";
 import type { Logger } from "pino";
-import type { Database } from "../db/connection.ts";
-import { errorCode } from "../db/errors.ts";
+import type { Database } from "../../db/connection.ts";
+import { errorCode } from "../../db/errors.ts";
 
 /** Answers 503 while the database doesn't respond (AC15.4). */
 export function healthRoutes(db: Database, logger: Logger): Router {

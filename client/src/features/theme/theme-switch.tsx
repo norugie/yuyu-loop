@@ -1,7 +1,7 @@
 import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { chooseTheme, currentTheme, deviceIsDark } from "@/lib/theme";
+import { chooseTheme, currentTheme, deviceIsDark } from "./theme";
 
 export function ThemeSwitch() {
   const [theme, setTheme] = useState(currentTheme);
