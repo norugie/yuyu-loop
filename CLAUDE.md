@@ -4,7 +4,7 @@ Claude Code loads this file automatically at the start of every session. It hold
 
 ## Project in one paragraph
 
-YuyuLoop is a habit tracker web app with a character, Yuyu, who cheers Youmu on. It is a personal app for staying on top of the things Youmu wants to achieve next year and in the years after. It is developed locally and will be hosted on a VPS once it is ready for production. It is also a learning project for **spec-driven development** and **evals**.
+YuyuLoop is a habit and goal tracker web app with a character, Yuyu, who cheers Youmu on. It is a personal app for staying on top of the things Youmu wants to achieve next year and in the years after. It is developed locally and will be hosted on a VPS once it is ready for production. It is also a learning project for **spec-driven development** and **evals**.
 
 ## Notes vault
 
@@ -95,7 +95,7 @@ Youmu is learning, so:
 - Logs are short and useful: what happened, which id, how long it took. Never log secrets.
 - Tests sit where `ARCHITECTURE.md` says they do.
 - Follow the folder structure in `ARCHITECTURE.md`. Changing it is an architecture change and needs approval.
-- UI follows `DESIGN.md`. Use shadcn/ui components before writing new ones.
+- Yuyu's lines follow the voice guide in `DESIGN.md`. UI follows `DESIGN.md`. Use shadcn/ui components before writing new ones.
 
 ## Smallest useful step
 

@@ -2,7 +2,7 @@
 
 Status: **draft** · Owner: Youmu · Last updated: 2026-12-23
 
-Features F1 to F5 are a proposal based on the research in section 8. Nothing here is approved until Youmu approves it (task 1.2).
+Features F1 to F5 are a proposal based on the research in section 8. F8 (goals) was asked for by Youmu; its details are a proposal. Nothing here is approved until Youmu approves it (task 1.2).
 
 ## 1. Problem
 Youmu wants to stay on top of the things they want to achieve next year and in the years after. YuyuLoop puts the daily steps in one place, shows whether they are happening, and has a character who makes it feel good to keep going.
@@ -14,7 +14,7 @@ Youmu wants to stay on top of the things they want to achieve next year and in t
 
 ## 3. Goals
 - G1. Checking in on today's habits takes seconds.
-- G2. Progress is visible over weeks, months and years.
+- G2. Progress on habits and goals is visible over weeks, months and years.
 - G3. Yuyu encourages and never scolds, including after a missed day.
 - G4. Another character can be added later without rewriting the app.
 - G5. Learning: every feature has testable acceptance criteria, and quality is measured with evals.
@@ -70,15 +70,27 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC4.4** WHEN a second character is added, THE app SHALL need only a new character data file and its images, with no change to the code that picks lines. [unit]
 
 ### F5. Dashboard (MVP)
-- **AC5.1** WHEN the app opens, THE dashboard SHALL show today's habits, today's progress and Yuyu on one screen. [manual]
+- **AC5.1** WHEN the app opens, THE dashboard SHALL show today's habits, today's progress, active goals and Yuyu. [manual]
 - **AC5.2** WHEN there are no habits, THE dashboard SHALL show how to add the first one. [manual]
 - **AC5.3** WHEN the server can't be reached, THE dashboard SHALL say so, offer a retry, and not show a failed check-in as saved. [int]
 - **AC5.4** THE dashboard SHALL be usable at phone width (360 px) and with a keyboard only. [manual]
+- **AC5.5** THE app SHALL have a light and a dark mode, follow the device's setting at first, and remember a choice made in the app. [manual]
+
+### F8. Goals (MVP)
+A goal has an end, such as "read 24 books". A habit repeats, such as "read every day". Youmu adds both in the app; none are built in.
+
+- **AC8.1** WHEN Youmu submits a goal with a title, THE app SHALL save it and show it in the goal list. A target number with a unit, and a target date, are optional. [int]
+- **AC8.2** WHEN a goal is submitted with an empty title or a target number of zero or less, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
+- **AC8.3** WHEN Youmu updates the current number of a goal with a target, THE app SHALL save it and show progress such as "5 of 24 books". [int]
+- **AC8.4** WHEN Youmu marks a goal achieved, THE app SHALL save the date, move it out of the active goals, and allow undoing it. [int]
+- **AC8.5** WHEN Youmu links a habit to a goal, THE app SHALL show that habit on the goal. A habit belongs to one goal or none. [int]
+- **AC8.6** WHEN Youmu edits a goal, THE app SHALL keep its progress and linked habits. [int]
+- **AC8.7** WHEN Youmu deletes a goal, THE app SHALL ask first, and keep its habits and their history. [int]
+- **AC8.8** WHEN a goal is achieved, THE app SHALL show a cheer from Yuyu made for goals. [manual]
 
 ### Later features
 - F6. Login (required before the app goes on the VPS)
 - F7. Export and backup of all data
-- F8. Yearly goals that habits belong to (see Q1)
 - F9. Reminders
 - F10. Measurable habits, such as "20 pages" or "2 litres"
 - F11. Notes on a check-in
@@ -92,15 +104,18 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 | E1 | Streak and completion rules are right | Table of hand-worked histories (missed days, skips, week and year edges, clock changes) run through the real functions | 100% match |
 | E2 | Checking in is quick | Time from opening the dashboard to one habit marked done, by hand, 5 tries | TODO: suggest under 5 seconds |
 | E3 | Dashboard stays fast as history grows | Load time with 20 habits and 3 years of made-up check-ins | TODO: suggest under 1 second locally |
-| E4 | Yuyu's lines fit the moment | Youmu rates every line for its situation: fits, or doesn't | TODO: suggest 90% fit, none scold |
+| E4 | Yuyu's lines fit the moment and sound like Yuyu | Youmu rates every line for its situation and against the voice guide in `DESIGN.md`: fits, or doesn't | TODO: suggest 90% fit, none scold |
 
 ## 7. Open questions
-- Q1. Are the things to achieve just habits, or also goals with an end, such as "read 24 books in 2027"? If goals matter from day one, F8 moves into the first version.
-- Q2. What are the first real habits to track? They are the best test of whether three schedule types are enough.
 - Q3. Does the week start on Monday or Sunday? Drafted as Monday.
 - Q4. When a habit's schedule changes, should past streaks be recalculated? Suggested: no, the new schedule applies from that day on. AC1.4 covers only the name until this is decided.
-- Q5. What is Yuyu's personality and way of speaking? The lines can't be written well without this.
 - Q6. What should the E2, E3 and E4 targets be?
+- Q7. Should checking in on a linked habit move the goal's number? Suggested: not in the first version, because one check-in isn't always one book or one kilometre.
+
+**Answered on 2026-12-23**
+- Q1. Both habits and goals are tracked, so F8 is in the first version.
+- Q2. Youmu will add the habits and goals in the app later, so none are built in.
+- Q5. Yuyu's personality is in `DESIGN.md`, section 4.
 
 ## 8. What habit trackers usually have (checked 2026-12-23)
 Sources: [Zapier's comparison of Streaks, HabitNow, Way of Life, Habitify and Habitica](https://zapier.com/blog/best-habit-tracker-app/), [Habitify's store listing](https://apps.apple.com/app/id1111447047), [Loop Habit Tracker's README](https://github.com/iSoron/uhabits), and [INSEAD on broken streaks](https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive).
