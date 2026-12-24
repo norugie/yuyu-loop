@@ -59,7 +59,7 @@ Claude stages, commits, pushes and opens PRs without asking each time. Youmu rev
 
 `npm run check` enforces the first group. The second needs judgment, so check it in every plan and review.
 
-**Checked automatically:** imports that skip a feature's `index.ts`, shared code that imports a feature, client and server importing each other, import cycles, files over 250 lines, overly complex functions, unused code and packages, copied blocks.
+**Checked automatically:** imports that skip a feature's `index.ts`, shared code that imports a feature, client and server importing each other, imports that can't be found, import cycles, files over 250 lines, overly complex functions, unused code and packages, copied blocks.
 
 **Judgment:**
 - **One change, one feature.** If a change touches many folders, the code is in the wrong place. Tables in `db/schema.ts` and definitions in `shared/` are the exceptions.

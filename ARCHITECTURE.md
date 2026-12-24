@@ -19,6 +19,7 @@ Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The lo
 | Validation | Zod *(proposed)* | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
 | Tests | Vitest + Supertest *(proposed)* | Vitest shares Vite's setup. Supertest calls the real Express app |
 | Format and lint | Biome *(proposed)* | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
+| Folder rules | dependency-cruiser 18.9 | Follows every import to the real file, so each rule is written once in `.dependency-cruiser.js` |
 | Unused code | knip 6.58 | Finds files, exports and packages that nothing uses |
 | Copy-paste | jscpd 5.4 | Finds copied blocks of about 50 tokens or more |
 | Logs | Pino *(proposed)* | Writes one JSON object per line, so logs can be searched by field |
@@ -83,8 +84,8 @@ yuyu-loop/
   .github/workflows/      checks on every PR
 ```
 
-Rules for the folders. Biome checks the first three:
-- **A feature is used only through its `index.ts`,** which exports only what others need. Its other files can change freely. It can have subfolders, one level deep, so Biome can still check its imports.
+Rules for the folders. dependency-cruiser checks the first three:
+- **A feature is used only through its `index.ts`,** which exports only what others need. Its other files can change freely.
 - **Shared code never imports a feature.** Everything outside `features/` counts as shared, except the files that put the app together (`App.tsx`, `main.tsx`, `app.ts`, `index.ts`) and the sample data.
 - **The client and the server never import each other.** What both need goes in `shared/`.
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
@@ -106,12 +107,13 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 | Login | None while local, required before the VPS | Build it first | There is nothing to protect until the app is reachable, but it must not go online without it |
 
 ## 5. Checks
-Full check command: `npm run check`. It runs Biome, knip, jscpd, `tsc` for each workspace, then Vitest, and stops at the first failure. The tests empty the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`. Biome skips Markdown, because these docs are formatted by hand.
+Full check command: `npm run check`. It runs Biome, dependency-cruiser, knip, jscpd, `tsc` for each workspace, then Vitest, and stops at the first failure. The tests empty the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`. Biome skips Markdown, because these docs are formatted by hand.
 
 | Check | Tool | Runs locally | Runs on every PR |
 |---|---|---|---|
 | Format, lint, types | Biome, `tsc` | yes | yes |
-| Folder rules, import cycles, files over 250 lines (not tests), complex functions | Biome | yes | yes |
+| Import cycles, files over 250 lines (not tests), complex functions | Biome | yes | yes |
+| Folder rules, imports that can't be found | dependency-cruiser | yes | yes |
 | Unused code and packages, copied blocks (not tests) | knip, jscpd | yes | yes |
 | Tests | Vitest, Supertest, a PostgreSQL test database | yes | yes |
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
@@ -152,7 +154,7 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 
 ## Sources (checked 2026-12-23)
 - Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.5, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
-- knip 6.58.0 and jscpd 5.4.4: npm registry, checked 2026-12-24
+- dependency-cruiser 18.9.1, knip 6.58.0 and jscpd 5.4.4: npm registry, checked 2026-12-24
 - Node.js releases: https://nodejs.org/dist/index.json (26.15.1 LTS)
 - PostgreSQL on Windows: https://www.postgresql.org/download/windows/
 - Pino 10.4.0, `prom-client` 15.1.3 and OpenTelemetry for Node 0.303.0: npm registry

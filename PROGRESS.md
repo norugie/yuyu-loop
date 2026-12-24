@@ -17,7 +17,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ### 2026-12-24 (task 2.4a, code health)
 - **Done:** Code moved into feature folders. The health answer has one definition in `shared/`. A habit's status is separate from saving it. `npm run check` now also finds folder rule breaks, import cycles, long files, complex functions, unused code and copied blocks. Each check was tried with a problem added on purpose. Task 2.4 is approved.
-- **Broke (and why):** Nothing.
+- **Broke (and why):** The folder rules were first written in Biome, which compares import paths as text. That took ten near-identical blocks and still limited subfolders. dependency-cruiser follows the import to the real file, so it needs each rule once.
 - **Next:** Task 2.5. It puts its request and answer definitions in `shared/`.
 
 ### 2026-12-24 (task 2.4, Yuyu as a sticker)
