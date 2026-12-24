@@ -1,6 +1,6 @@
 # DESIGN — YuyuLoop
 
-Status: **draft** · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
 
 ## 1. Principles
 - **No gradients and no glass.** Use solid colors. That rules out blurred translucent panels, glows and gradient text too.
@@ -97,8 +97,8 @@ Start from shadcn/ui, then restyle with the tokens above.
 
 ## 8. Open questions
 - D3. What will Yuyu's final art be: still images per mood, or animation? This sets the placeholder's size and shape.
-- D4. Do the example lines in section 4 sound like Yuyu?
 
 **Answered on 2026-12-23**
 - D1. Four main colors, in section 3.
 - D2. Both light and dark mode.
+- D4. The example lines in section 4 sound enough like Yuyu to set the tone.

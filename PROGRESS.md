@@ -3,8 +3,8 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- Phase: 0 (environment) and 1 (project docs)
-- Next task: 0.1 update Node.js, 0.5 install the Taste Skill, then 1.1 to 1.7 review the docs
+- Phase: 2 (skeleton and first working slice)
+- Next task: 2.2 protect the default branch (Youmu, on GitHub)
 
 ## Log
 
@@ -14,6 +14,16 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-23 (task 2.1, project skeleton)
+- **Done:** Workspaces, Express server with a health route and request logs, a plain page that shows whether the server is reachable, 16 tests, `npm run check`, and three GitHub checks (check, secret scan, package scan).
+- **Broke (and why):** Biome 2.6 also formats Markdown and rewrote the docs. They were restored, and `biome.json` now skips Markdown.
+- **Next:** Task 2.2 (Youmu, on GitHub), then 2.3. In 2.3, check what a failed Drizzle query puts in its error message: the server logs that message, and it must not contain habit or goal names (AC15.3).
+
+### 2026-12-23 (monitoring and observability)
+- **Done:** PR 1 merged, so the docs are approved. Node.js updated and the Taste Skill installed. Monitoring and observability added as a learning goal (G6, F15, E5, Phase 4).
+- **Broke (and why):** Nothing.
+- **Next:** Task 2.1.
 
 ### 2026-12-23 (review answers)
 - **Done:** Goals added to the first version (F8). Light and dark color tokens and Yuyu's voice added to `DESIGN.md`. Tasks 0.2, 0.3 and 0.4 done.
@@ -27,7 +37,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Environment notes
 - Developed on Windows.
-- Node.js: 24.18.0 when checked; being updated to 26 LTS (task 0.1).
+- Node.js: 26.15.1 LTS.
 - PostgreSQL: 18.6, running as a Windows service. Databases `yuyuloop_dev` and `yuyuloop_test` created by Youmu.
 - GitHub CLI: 2.108.0, signed in as `norugie`.
 - Graphify: 0.9.95.
