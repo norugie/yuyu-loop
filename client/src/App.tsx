@@ -3,22 +3,30 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const messages = {
   checking: "Checking the server…",
   reachable: "The server is reachable.",
+  databaseDown: "The server is reachable, but its database isn't responding.",
   unreachable: "Can't reach the server.",
 };
 
-async function isServerReachable(): Promise<boolean> {
+type Status = keyof typeof messages;
+
+async function checkServer(): Promise<Status> {
   try {
     const res = await fetch("/api/health", {
       signal: AbortSignal.timeout(5000),
     });
-    return res.ok;
+    if (res.ok) return "reachable";
+    // Something else can answer for a server that is down, so check who it was.
+    const { status } = await res.json();
+    return status === "database not responding"
+      ? "databaseDown"
+      : "unreachable";
   } catch {
-    return false;
+    return "unreachable";
   }
 }
 
 export function App() {
-  const [status, setStatus] = useState<keyof typeof messages>("checking");
+  const [status, setStatus] = useState<Status>("checking");
 
   const latestCheck = useRef(0);
 
@@ -26,10 +34,10 @@ export function App() {
     latestCheck.current += 1;
     const thisCheck = latestCheck.current;
     setStatus("checking");
-    const reachable = await isServerReachable();
+    const result = await checkServer();
     // A slow older check must not overwrite the answer of a newer one.
     if (thisCheck !== latestCheck.current) return;
-    setStatus(reachable ? "reachable" : "unreachable");
+    setStatus(result);
   }, []);
 
   useEffect(() => {
@@ -41,7 +49,9 @@ export function App() {
       <h1>YuyuLoop</h1>
       <p role="status">{messages[status]}</p>
       <button type="button" onClick={check}>
-        {status === "unreachable" ? "Try again" : "Check again"}
+        {status === "unreachable" || status === "databaseDown"
+          ? "Try again"
+          : "Check again"}
       </button>
     </main>
   );
