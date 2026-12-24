@@ -52,7 +52,6 @@ const count = (n: number) => words[n] ?? String(n);
 
 /**
  * The example lines from DESIGN.md, section 4. The number follows the list.
- * The "nothing due" line is new, for Youmu to judge.
  */
 export function sampleLine(done: number, open: number): string {
   if (done === 0 && open === 0) {

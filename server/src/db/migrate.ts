@@ -7,7 +7,6 @@ const migrationsFolder = fileURLToPath(
   new URL("../../drizzle", import.meta.url),
 );
 
-/** Applies the migrations that this database doesn't have yet. */
 export async function applyMigrations(url: string): Promise<void> {
   // No query timeout here: a migration may take longer than a normal query.
   const pool = new Pool({ connectionString: url, max: 1 });
