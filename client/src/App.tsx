@@ -35,7 +35,7 @@ export function App() {
   // A skipped habit isn't due any more, so it doesn't count against the day.
   const due = habits.filter((h) => h.status !== "skipped").length;
   const done = habits.filter((h) => h.status === "done").length;
-  const progress = `${done} of ${due} done`;
+  const progress = due > 0 ? `${done} of ${due} done` : "Nothing due";
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
@@ -57,13 +57,15 @@ export function App() {
               <span className="font-bold">Today so far</span>
               <span>{progress}</span>
             </h2>
-            <ProgressBar
-              label="Today so far"
-              value={done}
-              max={due}
-              text={progress}
-              dumpling
-            />
+            {due > 0 && (
+              <ProgressBar
+                label="Today so far"
+                value={done}
+                max={due}
+                text={progress}
+                dumpling
+              />
+            )}
           </section>
         </div>
 

@@ -57,8 +57,14 @@ export const sampleGoal = {
 const words = ["none", "one", "two", "three", "four", "five", "six", "seven"];
 const count = (n: number) => words[n] ?? String(n);
 
-/** The example lines from DESIGN.md, section 4. The number follows the list. */
+/**
+ * The example lines from DESIGN.md, section 4. The number follows the list.
+ * The "nothing due" line is new, for Youmu to judge.
+ */
 export function sampleLine(done: number, open: number): string {
+  if (done === 0 && open === 0) {
+    return "Nothing on the menu today. Shall we sit and watch the clouds? That one looks like soup.";
+  }
   if (done === 0) {
     return "The ink is still wet and the page is still blank. How exciting! Shall we ruin it beautifully?";
   }
