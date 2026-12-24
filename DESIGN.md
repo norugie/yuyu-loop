@@ -1,6 +1,6 @@
 # DESIGN — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
 
 ## 1. Principles
 - **No gradients and no glass.** Use solid colors. That rules out blurred translucent panels, glows and gradient text too.
@@ -8,6 +8,7 @@ Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-23
 - **Yuyu supports the task.** Yuyu is always easy to see and never in the way of a check-in.
 - **Encourage, never scold.** Missed days look neutral, not like errors.
 - **Works at phone width.**
+- **"Avoid unnecessary secondary labels and descriptions. Let the layout do the explaining."** Hidden names for screen readers and error messages stay.
 
 These rules win if the Taste Skill suggests something else.
 
@@ -35,6 +36,7 @@ These rules win if the Taste Skill suggests something else.
 | Secondary surface, and its text | `#c9c1b4`, `#072a30` | `#194b4c`, `#f5f2ed` |
 | Secondary surface, hover | `#b9b0a1` | `#235a5b` |
 | Highlight (Yuyu, done), and its text | `#e5a657`, `#072a30` | `#e5a657`, `#072a30` |
+| Dumpling, and its outline | `#f5f2ed`, `#072a30` | `#f5f2ed`, `#072a30` |
 | Input border | `#7d7668` | `#7f9391` |
 | Focus ring | `#194b4c` | `#e5a657` |
 | Divider (decorative) | `#c9c1b4` | `#194b4c` |
@@ -49,7 +51,7 @@ The app's copy of this table is `client/src/index.css`, the only file that defin
 - Spacing scale: Tailwind's default.
 - Shadows: none or very subtle. Separate areas with space, borders and solid color.
 - Yuyu: a plain placeholder in a fixed 4:5 frame (80 × 100 px, and 160 × 200 px from 1024 px), so the final artwork can replace it without moving the layout.
-- Small touches of Yuyu *(proposed)*: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a dumpling rides the progress bar.
+- Small touches of Yuyu *(proposed)*: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a pale dumpling with a dark outline rides the progress bar.
 
 ## 4. Yuyu's voice
 Youmu's description:
@@ -82,17 +84,19 @@ Start from shadcn/ui, then restyle with the tokens above.
 |---|---|---|
 | Habit row | open, done, skipped | default, hover, focus, saving, failed to save |
 | Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing |
-| Today's progress | count and bar | default, nothing due |
+| Today's progress | bar with a short count, such as "2 of 4" | default, nothing due (not shown) |
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
-| Theme switch | light, dark, follow device (icons only below 640 px) | default, hover, focus |
+| Theme switch | one icon button that turns dark mode on and off; starts in the device's mode | default, hover, focus |
+| Server status | server unreachable, database not responding | not shown when all is well, checking again |
 | Habit form | add, edit | default, focus, field error, saving, failed to save |
 | Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
 | Dashboard | - | loading, empty, can't reach server |
 
 ## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
-- Done, skipped and missed differ by icon or text as well as color.
+- Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A failed save is always in words.
+- When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
 - Animations respect the reduced motion setting.
 

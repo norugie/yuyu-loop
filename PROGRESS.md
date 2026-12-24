@@ -15,6 +15,11 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Next:**
 -->
 
+### 2026-12-24 (task 2.4, changes after Youmu's first look)
+- **Done:** One button for light and dark, with no "device" option; the page still starts in the device's mode. Labels and descriptions that the layout already explains are gone, and the principle is in `DESIGN.md`. Server status shows only when there's a problem, now under the header. On a phone the first habit is visible without scrolling.
+- **Broke (and why):** Nothing.
+- **Next:** Youmu looks at the sample page again. If it's approved, tick 2.4 and start 2.5.
+
 ### 2026-12-24 (task 2.4, design foundation)
 - **Done:** Tailwind and shadcn/ui, the colors from `DESIGN.md`, light and dark mode, the font, and a sample dashboard with made-up data (`client/src/sample-data.ts`). Tests cover the theme logic and the contrast of every color pair.
 - **Broke (and why):** Nothing.
