@@ -1,0 +1,9 @@
+# secrets
+.env
+
+# dependencies and builds
+node_modules/
+dist/
+
+# graphify output (generated)
+graphify-out/

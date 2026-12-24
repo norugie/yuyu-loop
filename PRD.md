@@ -1,0 +1,121 @@
+# PRD — YuyuLoop
+
+Status: **draft** · Owner: Youmu · Last updated: 2026-12-23
+
+Features F1 to F5 are a proposal based on the research in section 8. Nothing here is approved until Youmu approves it (task 1.2).
+
+## 1. Problem
+Youmu wants to stay on top of the things they want to achieve next year and in the years after. YuyuLoop puts the daily steps in one place, shows whether they are happening, and has a character who makes it feel good to keep going.
+
+## 2. Users
+| User | Need |
+|---|---|
+| Youmu (the only user for now) | See what to do today, tick it off quickly, see progress over time, and feel encouraged |
+
+## 3. Goals
+- G1. Checking in on today's habits takes seconds.
+- G2. Progress is visible over weeks, months and years.
+- G3. Yuyu encourages and never scolds, including after a missed day.
+- G4. Another character can be added later without rewriting the app.
+- G5. Learning: every feature has testable acceptance criteria, and quality is measured with evals.
+
+## 4. Non-goals
+- No LLM. Yuyu's lines are written in advance.
+- No paid tools or services, apart from the VPS.
+- No social features, sharing or multiple users.
+- No native mobile app.
+- Not in the first version: final Yuyu artwork (a placeholder is used) and a character picker.
+
+## 5. Features
+Only the first version gets full acceptance criteria. Later features stay one line each until they're next.
+
+Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** automated test, **[int]** integration test, **[eval]** measured by an eval, **[manual]** checked by hand.
+
+**Terms**
+- **Today**: the current date in the configured time zone, not the server's.
+- **Due**: a daily habit is due every day. A weekday habit is due on its chosen weekdays. A times-per-week habit is due on any day until its weekly target is met.
+- **Week**: Monday to Sunday (see Q3).
+
+### F1. Manage habits (MVP)
+- **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it in the habit list. [int]
+- **AC1.2** THE app SHALL support three schedules: every day, chosen weekdays, and a number of times per week from 1 to 7. [unit]
+- **AC1.3** WHEN a habit is submitted with an empty name, no weekday chosen, or a weekly target outside 1 to 7, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
+- **AC1.4** WHEN Youmu edits a habit's name, THE app SHALL keep all its past check-ins. [int]
+- **AC1.5** WHEN Youmu archives a habit, THE app SHALL remove it from today's list and keep its history. [int]
+- **AC1.6** WHEN Youmu restores an archived habit, THE app SHALL show it again with its history. [int]
+
+### F2. Check in (MVP)
+- **AC2.1** WHEN the dashboard opens, THE app SHALL list the habits due today with their status: open, done or skipped. [int]
+- **AC2.2** WHEN Youmu marks a habit done, THE app SHALL save it for that date and still show it as done after a reload. [int]
+- **AC2.3** WHEN Youmu marks a habit skipped, THE app SHALL save it as skipped, separate from done and missed. [int]
+- **AC2.4** WHEN Youmu undoes a check-in, THE app SHALL return that day to open. [int]
+- **AC2.5** WHEN the same habit and date are submitted twice, THE app SHALL keep one check-in. [int]
+- **AC2.6** WHEN Youmu fills in a past date, THE app SHALL save it and update the streak and completion rate. [int]
+- **AC2.7** WHEN a check-in is for a future date, THE app SHALL reject it. [int]
+- **AC2.8** WHEN the server and the configured time zone are on different dates, THE app SHALL use the configured time zone's date as today. [unit]
+
+### F3. Streaks and progress (MVP)
+- **AC3.1** For daily and weekday habits, THE app SHALL count the streak in due days done in a row. [unit]
+- **AC3.2** For times-per-week habits, THE app SHALL count the streak in weeks in a row that met the target. [unit]
+- **AC3.3** WHEN a due day is skipped, THE app SHALL neither add to the streak nor break it. [unit]
+- **AC3.4** WHEN today, or the current week, is not finished yet, THE app SHALL NOT break the streak. [unit]
+- **AC3.5** WHEN a past due day has no check-in, THE app SHALL end the current streak and keep the longest streak. [unit]
+- **AC3.6** THE app SHALL show each habit's completion rate for the last 30 days, leaving out skipped days and days before the habit began. [unit]
+- **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone. [manual]
+
+### F4. Yuyu (MVP)
+- **AC4.1** WHEN the dashboard opens, THE app SHALL show Yuyu's placeholder image and a line that fits today's progress: nothing done, some done, all done, or nothing due. [unit]
+- **AC4.2** WHEN Youmu marks a habit done, THE app SHALL show a cheer from Yuyu without blocking the next check-in. [manual]
+- **AC4.3** WHEN Youmu returns after a missed day, THE app SHALL show a welcoming line that doesn't mention failure or a lost streak. [unit]
+- **AC4.4** WHEN a second character is added, THE app SHALL need only a new character data file and its images, with no change to the code that picks lines. [unit]
+
+### F5. Dashboard (MVP)
+- **AC5.1** WHEN the app opens, THE dashboard SHALL show today's habits, today's progress and Yuyu on one screen. [manual]
+- **AC5.2** WHEN there are no habits, THE dashboard SHALL show how to add the first one. [manual]
+- **AC5.3** WHEN the server can't be reached, THE dashboard SHALL say so, offer a retry, and not show a failed check-in as saved. [int]
+- **AC5.4** THE dashboard SHALL be usable at phone width (360 px) and with a keyboard only. [manual]
+
+### Later features
+- F6. Login (required before the app goes on the VPS)
+- F7. Export and backup of all data
+- F8. Yearly goals that habits belong to (see Q1)
+- F9. Reminders
+- F10. Measurable habits, such as "20 pages" or "2 litres"
+- F11. Notes on a check-in
+- F12. Categories or times of day
+- F13. Year view and long-term statistics
+- F14. Character picker
+
+## 6. Evals
+| Id | What | How | Target |
+|---|---|---|---|
+| E1 | Streak and completion rules are right | Table of hand-worked histories (missed days, skips, week and year edges, clock changes) run through the real functions | 100% match |
+| E2 | Checking in is quick | Time from opening the dashboard to one habit marked done, by hand, 5 tries | TODO: suggest under 5 seconds |
+| E3 | Dashboard stays fast as history grows | Load time with 20 habits and 3 years of made-up check-ins | TODO: suggest under 1 second locally |
+| E4 | Yuyu's lines fit the moment | Youmu rates every line for its situation: fits, or doesn't | TODO: suggest 90% fit, none scold |
+
+## 7. Open questions
+- Q1. Are the things to achieve just habits, or also goals with an end, such as "read 24 books in 2027"? If goals matter from day one, F8 moves into the first version.
+- Q2. What are the first real habits to track? They are the best test of whether three schedule types are enough.
+- Q3. Does the week start on Monday or Sunday? Drafted as Monday.
+- Q4. When a habit's schedule changes, should past streaks be recalculated? Suggested: no, the new schedule applies from that day on. AC1.4 covers only the name until this is decided.
+- Q5. What is Yuyu's personality and way of speaking? The lines can't be written well without this.
+- Q6. What should the E2, E3 and E4 targets be?
+
+## 8. What habit trackers usually have (checked 2026-12-23)
+Sources: [Zapier's comparison of Streaks, HabitNow, Way of Life, Habitify and Habitica](https://zapier.com/blog/best-habit-tracker-app/), [Habitify's store listing](https://apps.apple.com/app/id1111447047), [Loop Habit Tracker's README](https://github.com/iSoron/uhabits), and [INSEAD on broken streaks](https://knowledge.insead.edu/marketing/consumer-streaks-are-motivating-key-keeping-them-alive).
+
+| Feature | Seen in | Here |
+|---|---|---|
+| Flexible schedules | Most | F1 |
+| Streaks and statistics | Most | F3 |
+| Calendar history | HabitNow, Habitify | F3 |
+| Skipping without breaking a streak | Way of Life | F2, F3 |
+| Reminders | HabitNow, Habitify, Loop | F9, later: a web app needs notification permission and a background job |
+| Home screen widgets | Most mobile apps | Not planned: this is a web app |
+| Numbers or timers | HabitNow, Habitify (timer) | F10, later |
+| Notes | Streaks, Way of Life, Habitify | F11, later |
+| Data export | Loop | F7, later |
+| Character or game layer | Habitica | F4, as encouragement instead of points |
+
+INSEAD reports that people are less likely to continue after a broken streak, and that the effect shrinks when they can repair it. That is why past days can be filled in (AC2.6), skips don't break streaks (AC3.3), and Yuyu doesn't mention lost streaks (AC4.3).
