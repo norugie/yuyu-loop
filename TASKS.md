@@ -61,7 +61,7 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 - **Verify:** `npm run check` fails for each kind of problem when one is added on purpose. The page looks and behaves the same as before.
 
 ### 2.5 First slice: add a daily habit and tick it off
-- [ ] Add a daily habit, see it on the dashboard, mark it done, undo it, and see a line from the Yuyu placeholder.
+- [x] Add a daily habit, see it on the dashboard, mark it done, undo it, and see a line from the Yuyu placeholder.
 - Covers: AC1.1, AC2.1, AC2.2, AC2.4, AC2.8, and the "every day" part of AC1.2, AC1.3 and AC4.1
 - **Verify:** `npm run check` passes. In the real app, add a habit, mark it done, reload, and it is still done.
 

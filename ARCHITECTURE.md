@@ -18,6 +18,7 @@ Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The lo
 | Database access | Drizzle ORM 0.45 + Drizzle Kit, with the `pg` driver | Drizzle is Youmu's choice. 0.45 is the stable release; 1.0 is still a release candidate |
 | Validation | Zod *(proposed)* | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
 | Tests | Vitest + Supertest *(proposed)* | Vitest shares Vite's setup. Supertest calls the real Express app |
+| Page tests | Testing Library + happy-dom | They click and type in the real components without a browser. happy-dom needs fewer packages than jsdom |
 | Format and lint | Biome *(proposed)* | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
 | Folder rules | dependency-cruiser 18.9 | Follows every import to the real file, so each rule is written once in `.dependency-cruiser.js` |
 | Unused code | knip 6.58 | Finds files, exports and packages that nothing uses |
@@ -45,7 +46,20 @@ Pure functions -- 5. work out due habits, streaks and rates from the check-ins
 Browser      -- 6. shows the result, and picks Yuyu's line from the character data
 ```
 
-The client and the server share the type of each answer, in `shared/`. If one side changes, the type check fails on the other.
+The client and the server share the definition of each request and answer, in `shared/`. If one side changes, the type check fails on the other. The server checks each request against it, and the page checks each habit answer.
+
+### Routes
+| Route | Does | Answers |
+|---|---|---|
+| `GET /api/today` | Today's date, and the habits due with their status | 200 |
+| `POST /api/habits` | Adds a daily habit that starts today | 201, or 400 with what is wrong |
+| `PUT /api/habits/:id/check-ins/:date` | Marks the habit done | 204, 400, 404 or 409 |
+| `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in | 204, 400, 404 or 409 |
+| `GET /api/health` | Says whether the database responds | 200 or 503 |
+
+- **The page sends the date it shows.** If that day is over, the server answers 409 and the page loads the new day. A tick just after midnight never lands on the wrong day.
+- **PUT and DELETE are safe to repeat,** so a double click or a retry does no harm.
+- **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
 
 In development, Vite forwards `/api` to Express. In production, Express also serves the built frontend. Both keep the browser on one address, so no cross-origin setup is needed.
 
@@ -63,7 +77,7 @@ The database also refuses a blank goal title or habit name, a target number of z
 yuyu-loop/
   client/                 React app
     src/
-      features/           one folder per feature: goals, habits, server-status, theme, yuyu
+      features/           one folder per feature: habits, server-status, theme, yuyu
       components/         what several features use, such as the progress bar
       components/ui/      shadcn/ui components
       App.tsx             puts the features on the page
@@ -72,12 +86,13 @@ yuyu-loop/
     public/theme-init.js  applies a saved light or dark choice before the page is drawn
   server/                 Express app
     src/
-      features/           one folder per feature: health
+      features/           one folder per feature: habits, health
       db/                 Drizzle schema for all tables, connection, migrating, and safe descriptions of database errors
       app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup
       logging.ts          request logs, request ids and error handling
       migrate.ts          run by `npm run db:migrate`
+      today.ts            which day it is in APP_TIMEZONE
     drizzle/              generated migrations, committed
     tests/                integration tests against a real test database
   shared/                 definitions both sides use, such as the answer of each route
@@ -86,12 +101,12 @@ yuyu-loop/
 
 Rules for the folders. dependency-cruiser checks the first three:
 - **A feature is used only through its `index.ts`,** which exports only what others need. Its other files can change freely.
-- **Shared code never imports a feature.** Everything outside `features/` counts as shared, except the files that put the app together (`App.tsx`, `main.tsx`, `app.ts`, `index.ts`) and the sample data.
+- **Shared code never imports a feature.** Everything outside `features/` counts as shared, except the files that put the app together (`App.tsx`, `main.tsx`, `app.ts`, `index.ts`) and the tests of the whole app.
 - **The client and the server never import each other.** What both need goes in `shared/`.
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
 - **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
 
-Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`.
+Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` tests the whole page against a stand-in for the server.
 
 ## 4. Key trade-offs
 | Decision | Chosen | Rejected | Why |
@@ -149,12 +164,15 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 - On the VPS, one check must run from somewhere else. Monitoring on the same machine goes down with it.
 
 ## 8. Things to confirm while building
+- Node on the VPS must know the current time zone rules. British Columbia stopped changing its clocks in 2026, and an older Node would start each winter day an hour late. A test in `today.test.ts` fails if Node is too old.
 - Which metrics library to use: `prom-client` is simple, but its last release was in June 2024. OpenTelemetry can also produce metrics. Decide in task 4.1.
 - How the VPS will run the app: provider, operating system, and process manager.
 
 ## Sources (checked 2026-12-23)
 - Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.5, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
 - dependency-cruiser 18.9.1, knip 6.58.0 and jscpd 5.4.4: npm registry, checked 2026-12-24
+- zod 4.6.7, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 and happy-dom 21.0.4: npm registry, checked 2026-12-24
+- Time zone rules: https://raw.githubusercontent.com/eggert/tz/main/NEWS, checked 2026-12-24
 - Node.js releases: https://nodejs.org/dist/index.json (26.15.1 LTS)
 - PostgreSQL on Windows: https://www.postgresql.org/download/windows/
 - Pino 10.4.0, `prom-client` 15.1.3 and OpenTelemetry for Node 0.303.0: npm registry

@@ -91,7 +91,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
 | Theme switch | one icon button that turns dark mode on and off; starts in the device's mode | default, hover, focus |
-| Server status | server unreachable, database not responding | not shown when all is well, checking again |
+| Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
 | Habit form | add, edit | default, focus, field error, saving, failed to save |
 | Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
 | Dashboard | - | loading, empty, can't reach server |
