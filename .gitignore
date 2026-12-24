@@ -7,3 +7,8 @@ dist/
 
 # graphify output (generated)
 graphify-out/
+
+# installed agent skills (skills-lock.json records the source) and personal settings
+.agents/
+.claude/skills/design-taste-frontend
+.claude/settings.local.json
