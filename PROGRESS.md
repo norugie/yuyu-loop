@@ -16,7 +16,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 -->
 
 ### 2026-12-24 (task 2.3, database)
-- **Done:** Tables for goals, habits and check-ins, with the first migration applied to `yuyuloop_dev`. The health route answers 503 when the database doesn't respond. Database errors are logged without the values in them. 51 tests, run against a real PostgreSQL here and on GitHub. Task 2.2 is done too: `main` needs a PR and passing checks.
+- **Done:** Tables for goals, habits and check-ins, with the first migration applied to `yuyuloop_dev`. The health route answers 503 when the database doesn't respond. Database errors are logged without the values in them. 55 tests, run against a real PostgreSQL here and on GitHub. Task 2.2 is done too: `main` needs a PR and passing checks.
 - **Broke (and why):** Nothing.
 - **Known:** Drizzle Kit brings 4 moderate advisories through an old esbuild. They affect development only, and Youmu accepted them.
 - **Next:** Task 2.4.
