@@ -1,6 +1,21 @@
 import { z } from "zod";
 
+// Without a database name, pg would quietly use another database. Without valid
+// %XX codes, it would start but fail on every query.
+function isCompleteDatabaseUrl(value: string): boolean {
+  try {
+    const { hostname, pathname, username, password } = new URL(value);
+    decodeURIComponent(username + password + pathname);
+    return hostname !== "" && pathname.length > 1;
+  } catch {
+    return false;
+  }
+}
+
 const settings = z.object({
+  DATABASE_URL: z
+    .url({ protocol: /^postgres(ql)?$/ })
+    .refine(isCompleteDatabaseUrl),
   PORT: z
     .string()
     .regex(/^\d+$/)
@@ -33,4 +48,14 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   throw new Error(
     `Can't start: ${problems.join(", ")}. See .env.example for what each setting needs.`,
   );
+}
+
+/** Reads the settings at startup, or stops with a message that says what to fix. */
+export function readConfig(): Config {
+  try {
+    return loadConfig(process.env);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
 }

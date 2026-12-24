@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - Phase: 2 (skeleton and first working slice)
-- Next task: 2.2 protect the default branch (Youmu, on GitHub)
+- Next task: 2.4 design foundation, waiting for Youmu to approve the sample page
 
 ## Log
 
@@ -14,6 +14,27 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 2.4, Yuyu as a sticker)
+- **Done:** Yuyu stands on the page as a sticker with a white outline, and talks in a speech bubble. The outline follows any picture with a transparent background. AC8.3 now shows a goal's unit only when its title doesn't include it (not built yet, the goal card is a sample).
+- **Broke (and why):** Nothing.
+- **Next:** Youmu looks at the sample page again. If it's approved, tick 2.4 and start 2.5.
+
+### 2026-12-24 (task 2.4, changes after Youmu's first look)
+- **Done:** One button for light and dark, with no "device" option; the page still starts in the device's mode. Labels and descriptions that the layout already explains are gone, and the principle is in `DESIGN.md`. Server status shows only when there's a problem, now under the header. On a phone the first habit is visible without scrolling.
+- **Broke (and why):** Nothing.
+- **Next:** Youmu looks at the sample page again. If it's approved, tick 2.4 and start 2.5.
+
+### 2026-12-24 (task 2.4, design foundation)
+- **Done:** Tailwind and shadcn/ui, the colors from `DESIGN.md`, light and dark mode, the font, and a sample dashboard with made-up data (`client/src/sample-data.ts`). Tests cover the theme logic and the contrast of every color pair.
+- **Broke (and why):** Nothing.
+- **Next:** Youmu looks at the sample page in both modes. If it's approved, tick 2.4 and start 2.5.
+
+### 2026-12-24 (task 2.3, database)
+- **Done:** Tables for goals, habits and check-ins, with the first migration applied to `yuyuloop_dev`. The health route answers 503 when the database doesn't respond. Database errors are logged without the values in them. 55 tests, run against a real PostgreSQL here and on GitHub. Task 2.2 is done too: `main` needs a PR and passing checks.
+- **Broke (and why):** Nothing.
+- **Known:** Drizzle Kit brings 4 moderate advisories through an old esbuild. They affect development only, and Youmu accepted them.
+- **Next:** Task 2.4.
 
 ### 2026-12-23 (task 2.1, project skeleton)
 - **Done:** Workspaces, Express server with a health route and request logs, a plain page that shows whether the server is reachable, 16 tests, `npm run check`, and three GitHub checks (check, secret scan, package scan).

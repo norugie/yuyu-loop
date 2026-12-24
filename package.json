@@ -12,6 +12,8 @@
   },
   "scripts": {
     "dev": "concurrently --names server,client \"npm run dev -w server\" \"npm run dev -w client\"",
+    "db:generate": "npm run db:generate -w server --",
+    "db:migrate": "npm run db:migrate -w server",
     "build": "npm run build -w client",
     "check": "biome check . && tsc -p server && tsc -p client && vitest run"
   },

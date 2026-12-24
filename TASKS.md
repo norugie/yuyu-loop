@@ -43,11 +43,11 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 - **Verify:** `npm run check` passes locally. On GitHub, a deliberately broken test turns the PR red, and fixing it turns it green.
 
 ### 2.2 Protect the default branch (Youmu does this on GitHub)
-- [ ] Require a PR and the passing checks from 2.1 before merging. Turn on Dependabot alerts, secret scanning and push protection.
+- [x] Require a PR and the passing checks from 2.1 before merging. Turn on Dependabot alerts, secret scanning and push protection.
 - **Verify:** GitHub blocks merging a PR whose checks fail.
 
 ### 2.3 Database and first migration
-- [ ] Drizzle schema for `goals`, `habits` and `check_ins`, the first migration, and a test database for the integration tests, locally and on GitHub.
+- [x] Drizzle schema for `goals`, `habits` and `check_ins`, the first migration, and a test database for the integration tests, locally and on GitHub.
 - Covers: AC2.5 (the unique rule in the database), AC15.4
 - **Verify:** the migration runs on an empty database, a test shows that a duplicate check-in is refused, and the health route answers 503 when the database is stopped.
 

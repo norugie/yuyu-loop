@@ -11,6 +11,22 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # A throwaway database that exists only while this job runs
+      TEST_DATABASE_URL: postgres://yuyuloop:throwaway@localhost:5432/yuyuloop_test
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: yuyuloop
+          POSTGRES_PASSWORD: throwaway
+          POSTGRES_DB: yuyuloop_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U yuyuloop -d yuyuloop_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

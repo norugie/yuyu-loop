@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { type DestinationStream, type Logger, pino } from "pino";
 import type { Config } from "./config.ts";
+import { describeDatabaseError } from "./db/errors.ts";
 
 export function createLogger(
   level: Config["LOG_LEVEL"],
@@ -79,6 +80,8 @@ function clientErrorStatus(error: unknown): number | undefined {
 
 /** Picks fields by name, because errors can carry extra data such as the request body. */
 function describe(error: unknown) {
+  const databaseError = describeDatabaseError(error);
+  if (databaseError) return databaseError;
   return error instanceof Error
     ? { error: error.name, stack: error.stack }
     : { error: `thrown ${typeof error}` };

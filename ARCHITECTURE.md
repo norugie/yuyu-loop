@@ -11,7 +11,7 @@ Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The lo
 | Runtime | Node.js 26 LTS *(proposed)* | Current LTS line. Vite, Vitest and the Taste skill all support it |
 | Packages | npm workspaces *(proposed)* | Comes with Node, so there is nothing extra to install |
 | Frontend | React 19 + Vite 8 | Youmu's choice |
-| Styling | Tailwind CSS 4 + shadcn/ui | Youmu's choice. shadcn/ui copies component code into the repo, so it can be restyled freely |
+| Styling | Tailwind CSS 4 + shadcn/ui on Base UI, with Lucide icons | Youmu's choice. shadcn/ui copies component code into the repo, so it can be restyled freely. Base UI is its default since July 2026 |
 | Design help | [Taste Skill](https://github.com/Leonxlnx/taste-skill) (MIT) | Youmu's choice. It guides Claude and is not part of the app |
 | Backend | Express 5 | Youmu's choice |
 | Database | PostgreSQL 18 *(version proposed)* | Version 19 came out in November 2026, but the Windows installer page still lists 18 as its newest |
@@ -49,6 +49,8 @@ In development, Vite forwards `/api` to Express. In production, Express also ser
 - `habits`: id, goal id (can be empty), name, schedule type, weekdays, weekly target, start date, archived at, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
 - `check_ins`: id, habit id, date, status (`done` or `skipped`), created at. Habit id and date are unique together, which enforces AC2.5.
 
+The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule whose weekdays or weekly target don't fit its type. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). A habit that has check-ins can't be deleted, only archived.
+
 "Missed" is worked out, not stored: it is a past due day without a check-in. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
 
 ## 3. Folder structure
@@ -60,15 +62,18 @@ yuyu-loop/
       components/ui/      shadcn/ui components
       characters/         one data file per character, starting with yuyu.ts
       lib/                API calls and small helpers
+      index.css           the colors and the font
     public/characters/    character images (placeholder for now)
+    public/theme-init.js  applies a saved light or dark choice before the page is drawn
   server/                 Express app
     src/
       routes/             HTTP only: validate, call, respond
       habits/             pure rules: due days, streaks, rates
-      db/                 Drizzle schema and connection
+      db/                 Drizzle schema, connection, migrating, and safe descriptions of database errors
       app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup
       logging.ts          request logs, request ids and error handling
+      migrate.ts          run by `npm run db:migrate`
     drizzle/              generated migrations, committed
     tests/                integration tests against a real test database
   .github/workflows/      checks on every PR
@@ -84,10 +89,11 @@ Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are
 | Characters | A data file per character | A database table | There is one character and no picker. A file is easy to edit and review |
 | Integration tests | Real PostgreSQL test database | Mocked database | Mocks would miss broken constraints and migrations |
 | Frontend and backend | One repo, two packages | Two repos | A change to both fits in one PR |
+| Light and dark | One CSS table with `light-dark()` | A second set of colors under a `.dark` class | Each color has both values on one line, and the browser follows the device without any script |
 | Login | None while local, required before the VPS | Build it first | There is nothing to protect until the app is reachable, but it must not go online without it |
 
 ## 5. Checks
-Full check command: `npm run check`. It runs Biome, then `tsc` for each workspace, then Vitest, and stops at the first failure. Biome skips Markdown, because these docs are formatted by hand.
+Full check command: `npm run check`. It runs Biome, then `tsc` for each workspace, then Vitest, and stops at the first failure. The tests empty the database in `TEST_DATABASE_URL`, and refuse to run unless its name ends in `_test`. Biome skips Markdown, because these docs are formatted by hand.
 
 | Check | Tool | Runs locally | Runs on every PR |
 |---|---|---|---|
@@ -95,8 +101,14 @@ Full check command: `npm run check`. It runs Biome, then `tsc` for each workspac
 | Tests | Vitest, Supertest, a PostgreSQL test database | yes | yes |
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
 
+### Changing the database
+1. Edit `server/src/db/schema.ts`.
+2. `npm run db:generate -- --name what_changed` writes the SQL to `server/drizzle/`. Read it, then commit it.
+3. `npm run db:migrate` applies it to the database in `DATABASE_URL`. The server never does this by itself.
+
 ## 6. Security and data
 - **Sensitive data and where it lives:** habit names and history are personal and live only in PostgreSQL. The database password lives in `.env`. The repo is public, so neither may be committed.
+- **Kept out of the logs:** passwords, database addresses, request bodies, URLs, and habit and goal names. Drizzle and PostgreSQL put saved values in their error messages, so a database error is logged with only its type, code, constraint, table and stack frames.
 - **Untrusted input and where it enters:** every request to `/api`. Zod validates it before anything else runs. React escapes text when showing it.
 - **Who can do what:** in development the server listens on `localhost` only. Before going online, the app needs a login (F6), HTTPS, and a database user with only the access it needs.
 - **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing.
@@ -121,9 +133,6 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 
 ## 8. Things to confirm while building
 - Which metrics library to use: `prom-client` is simple, but its last release was in June 2024. OpenTelemetry can also produce metrics. Decide in task 4.1.
-- shadcn/ui on Radix or Base UI: both are supported, so choose in task 2.4.
-- That shadcn/ui's setup works in `client/` of a plain npm workspace. Its own monorepo template adds Turborepo.
-- That Drizzle Kit and shadcn/ui work with TypeScript 7. If one doesn't, use the newest TypeScript that does and write it down here.
 - How the VPS will run the app: provider, operating system, and process manager.
 
 ## Sources (checked 2026-12-23)
@@ -133,5 +142,5 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 - Pino 10.4.0, `prom-client` 15.1.3 and OpenTelemetry for Node 0.303.0: npm registry
 - Grafana on Windows: https://grafana.com/docs/grafana/latest/setup-grafana/installation/windows/
 - Prometheus downloads: https://prometheus.io/download/
-- shadcn/ui: https://ui.shadcn.com/docs/installation/vite and https://ui.shadcn.com/docs/monorepo
+- shadcn/ui: https://ui.shadcn.com/docs/installation/vite and https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default. To add a component, run `npx shadcn@4.24.1 add <name>` in `client/`, then restyle it with the colors in `index.css`
 - Taste Skill 2.6: https://github.com/Leonxlnx/taste-skill

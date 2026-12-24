@@ -1,0 +1,48 @@
+import { useState } from "react";
+
+/**
+ * Yuyu as a sticker, with her line in a speech bubble. The picture keeps a 4:5
+ * frame, so Youmu's artwork can replace the placeholder without moving the
+ * layout. It needs a transparent background: the outline follows its shape.
+ * Nothing in here takes focus.
+ */
+export function YuyuPanel({ line }: { line: string }) {
+  const [imageMissing, setImageMissing] = useState(false);
+  const frame = "h-25 w-20 shrink-0 lg:h-45 lg:w-36";
+
+  return (
+    <section
+      aria-label="Yuyu"
+      className="flex items-center gap-6 py-2 pl-1.5 lg:gap-8 lg:pl-2"
+    >
+      {imageMissing ? (
+        <div
+          className={`${frame} grid place-items-center rounded-lg border-2 border-input border-dashed font-bold`}
+        >
+          Yuyu
+        </div>
+      ) : (
+        // Tilted inside the outline, so the outline itself is drawn smoothly.
+        <div className="sticker shrink-0">
+          <img
+            src="/characters/yuyu-placeholder.svg"
+            alt="Yuyu, smiling with her eyes closed and a brush through her hair. A stand-in drawing."
+            width={160}
+            height={200}
+            className={`${frame} -rotate-3`}
+            onError={() => setImageMissing(true)}
+          />
+        </div>
+      )}
+      {/* The tail is a turned square that covers the bubble's own border, so the outline has no seam. */}
+      <div className="relative min-w-0 rounded-2xl border-2 border-input bg-card px-4 py-3 text-card-foreground before:absolute before:top-1/2 before:-left-[9px] before:size-4 before:-translate-y-1/2 before:rotate-45 before:border-b-2 before:border-l-2 before:border-input before:bg-card">
+        <p
+          aria-live="polite"
+          className="relative text-pretty font-medium italic leading-snug wrap-anywhere lg:text-xl lg:leading-snug"
+        >
+          {line}
+        </p>
+      </div>
+    </section>
+  );
+}

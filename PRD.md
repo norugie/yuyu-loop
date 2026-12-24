@@ -82,7 +82,7 @@ A goal has an end, such as "read 24 books". A habit repeats, such as "read every
 
 - **AC8.1** WHEN Youmu submits a goal with a title, THE app SHALL save it and show it in the goal list. A target number with a unit, and a target date, are optional. [int]
 - **AC8.2** WHEN a goal is submitted with an empty title or a target number of zero or less, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
-- **AC8.3** WHEN Youmu updates the current number of a goal with a target, THE app SHALL save it and show progress such as "5 of 24 books". [int]
+- **AC8.3** WHEN Youmu updates the current number of a goal with a target, THE app SHALL save it and show progress such as "5 of 24". The unit is shown only when the goal's title doesn't include it. [int]
 - **AC8.4** WHEN Youmu marks a goal achieved, THE app SHALL save the date, move it out of the active goals, and allow undoing it. [int]
 - **AC8.5** WHEN Youmu links a habit to a goal, THE app SHALL show that habit on the goal. A habit belongs to one goal or none. [int]
 - **AC8.6** WHEN Youmu edits a goal, THE app SHALL keep its progress and linked habits. [int]

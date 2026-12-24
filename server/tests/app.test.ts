@@ -1,16 +1,25 @@
 import { once } from "node:events";
-import { type AddressInfo, connect } from "node:net";
+import { type AddressInfo, connect, createServer } from "node:net";
 import { Router } from "express";
 import request from "supertest";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import { createApp } from "../src/app.ts";
+import { createDatabase, type Database } from "../src/db/connection.ts";
+import { habits } from "../src/db/schema.ts";
 import { createLogger } from "../src/logging.ts";
-import { healthRoutes } from "../src/routes/health.ts";
+import { clearTables, createTestDatabase } from "./test-database.ts";
+
+let testDb: Database;
+beforeAll(async () => {
+  testDb = await createTestDatabase();
+});
+beforeEach(() => clearTables(testDb));
+afterAll(() => testDb?.$client.end());
 
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 // The real app, plus routes that misbehave on purpose.
-function setup() {
+function setup(db = testDb) {
   let raw = "";
   const logger = createLogger("trace", {
     write: (line) => {
@@ -31,10 +40,19 @@ function setup() {
     res.write("partial");
     throw new Error("too late");
   });
+  testRoutes.post("/api/test/bad-habit", async (req, res) => {
+    // Refused by the database: a weekly habit needs a weekly target.
+    await db.insert(habits).values({
+      name: req.body.name,
+      scheduleType: "weekly",
+      startDate: "2026-12-24",
+    });
+    res.end();
+  });
   testRoutes.get("/api/test/never-answers", () => {});
 
   return {
-    app: createApp(logger, [healthRoutes, testRoutes]),
+    app: createApp(logger, db, [testRoutes]),
     rawLogs: () => raw,
     logs: () =>
       raw
@@ -154,4 +172,82 @@ it("AC15.3: answers 400 to a request it cannot read, without logging its content
 
   await vi.waitFor(() => expect(logs()).toHaveLength(4));
   expect(rawLogs()).not.toContain("private");
+});
+
+it("AC15.3: logs a failed query without the values in it", async () => {
+  const { app, logs, rawLogs } = setup();
+  // The second line imitates a stack frame, to get past a filter on lines.
+  const name = "private-habit\n    at private-line (private.ts:1:1)";
+  const res = await request(app).post("/api/test/bad-habit").send({ name });
+
+  expect(res.status).toBe(500);
+  expect(res.text).not.toContain("private");
+  await vi.waitFor(() => expect(logs()).toHaveLength(2));
+  expect(logs()[0]).toEqual({
+    level: 50,
+    time: expect.any(String),
+    msg: "unexpected error",
+    requestId: res.body.requestId,
+    error: "DrizzleQueryError",
+    code: "23514",
+    constraint: "habits_weekly_target_fits_schedule",
+    table: "habits",
+    stack: expect.stringMatching(/^at /),
+  });
+  expect(rawLogs()).not.toContain("private");
+});
+
+// A database that refuses connections, and one that accepts them but never answers.
+it.each([
+  ["refuses connections", false],
+  ["never answers", true],
+])(
+  "AC15.4: answers 503 within about 2 seconds when the database %s",
+  async (_, listening) => {
+    const server = createServer().listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const { port } = server.address() as AddressInfo;
+    if (!listening) {
+      server.close();
+      await once(server, "close");
+    }
+    const url = `postgres://someone:hunter2@127.0.0.1:${port}/private`;
+    const db = createDatabase(url, createLogger("silent"));
+    const { app, logs, rawLogs } = setup(db);
+
+    const start = performance.now();
+    const res = await request(app).get("/api/health");
+    expect(performance.now() - start).toBeLessThan(2500);
+    expect(res.status).toBe(503);
+    expect(res.body).toEqual({ status: "database not responding" });
+
+    await vi.waitFor(() => expect(logs()).toHaveLength(2));
+    expect(logs()[0]).toEqual({
+      level: 40,
+      time: expect.any(String),
+      msg: "database not responding",
+      requestId: res.headers["x-request-id"],
+      code: expect.stringMatching(/^[A-Z_]+$/),
+    });
+    expect(rawLogs()).not.toMatch(/hunter2|private/);
+    await db.$client.end();
+    server.close();
+  },
+);
+
+it("keeps running when an idle database connection is lost", async () => {
+  let raw = "";
+  const logger = createLogger("info", {
+    write: (line) => {
+      raw += line;
+    },
+  });
+  const db = createDatabase(process.env.TEST_DATABASE_URL ?? "", logger);
+  const { rows } = await db.execute("select pg_backend_pid() as pid");
+  await testDb.execute(`select pg_terminate_backend(${rows[0]?.pid})`);
+
+  // 57P01 is PostgreSQL's code for "closed by an administrator".
+  await vi.waitFor(() => expect(raw).toContain('"code":"57P01"'));
+  await db.execute("select 1");
+  await db.$client.end();
 });
