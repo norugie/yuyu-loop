@@ -35,7 +35,7 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 **Terms**
 - **Today**: the current date in the configured time zone, not the server's.
 - **Due**: a daily habit is due every day. A weekday habit is due on its chosen weekdays. A times-per-week habit is due on any day until its weekly target is met.
-- **Week**: Monday to Sunday (see Q3).
+- **Week**: Sunday to Saturday, in streaks and in the calendar.
 
 ### F1. Manage habits (MVP)
 - **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it in the habit list. [int]
@@ -124,7 +124,6 @@ Built in Phase 4:
 | E5 | Problems can be found from the outside | Claude breaks the local app without saying how. Youmu finds the cause using only logs, metrics and traces, 3 times | TODO: suggest under 10 minutes each |
 
 ## 7. Open questions
-- Q3. Does the week start on Monday or Sunday? Drafted as Monday.
 - Q4. When a habit's schedule changes, should past streaks be recalculated? Suggested: no, the new schedule applies from that day on. AC1.4 covers only the name until this is decided.
 - Q6. What should the E2, E3, E4 and E5 targets be?
 - Q7. Should checking in on a linked habit move the goal's number? Suggested: not in the first version, because one check-in isn't always one book or one kilometre.
@@ -132,6 +131,7 @@ Built in Phase 4:
 **Answered on 2026-12-23**
 - Q1. Both habits and goals are tracked, so F8 is in the first version.
 - Q2. Youmu will add the habits and goals in the app later, so none are built in.
+- Q3. The week starts on Sunday.
 - Q5. Yuyu's personality is in `DESIGN.md`, section 4.
 
 ## 8. What habit trackers usually have (checked 2026-12-23)
