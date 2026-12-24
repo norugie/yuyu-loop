@@ -31,6 +31,10 @@
   --highlight: light-dark(#e5a657, #e5a657);
   --highlight-foreground: light-dark(#072a30, #072a30);
 
+  /* The same in both modes: the outline shows on a pale page, the fill on a dark one */
+  --dumpling: light-dark(#f5f2ed, #f5f2ed);
+  --dumpling-outline: light-dark(#072a30, #072a30);
+
   --input: light-dark(#7d7668, #7f9391);
   --border: light-dark(#c9c1b4, #194b4c);
   --ring: light-dark(#194b4c, #e5a657);
@@ -61,6 +65,8 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-dumpling: var(--dumpling);
+  --color-dumpling-outline: var(--dumpling-outline);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-ring: var(--ring);

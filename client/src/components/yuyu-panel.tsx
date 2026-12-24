@@ -11,7 +11,7 @@ export function YuyuPanel({ line }: { line: string }) {
   return (
     <section
       aria-label="Yuyu"
-      className="flex items-center gap-4 rounded-xl bg-highlight p-4 text-highlight-foreground lg:flex-col lg:items-start lg:p-6"
+      className="flex items-center gap-3 rounded-xl bg-highlight p-3 text-highlight-foreground lg:flex-col lg:items-start lg:gap-4 lg:p-6"
     >
       {imageMissing ? (
         <div

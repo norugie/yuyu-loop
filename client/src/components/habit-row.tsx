@@ -1,4 +1,5 @@
 import { Check, Minus } from "lucide-react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { HabitStatus, SampleHabit } from "@/sample-data";
 
@@ -8,31 +9,33 @@ interface Props {
   onRetry: () => void;
 }
 
-const statusText: Record<HabitStatus, string> = {
-  open: "",
-  done: "Done.",
-  skipped: "Skipped.",
-  saving: "Saving…",
-  failed: "Couldn't save.",
-};
-
 export function HabitRow({ habit, onChange, onRetry }: Props) {
-  const { name, detail, status } = habit;
+  const { name, progress, status } = habit;
+  const box = useRef<HTMLButtonElement>(null);
   const done = status === "done";
+  const skipped = status === "skipped";
   const saving = status === "saving";
+  const failed = status === "failed";
 
-  // One button that changes its label, so it keeps the keyboard focus.
+  const retry = () => {
+    // "Try again" disappears while saving, so the box takes the focus over.
+    box.current?.focus();
+    onRetry();
+  };
+
+  // A done or saving habit has no second button: the box undoes "done".
   const action = {
     open: { label: "Skip", run: () => onChange("skipped") },
-    done: { label: "Undo", run: () => onChange("open") },
     skipped: { label: "Undo", run: () => onChange("open") },
-    saving: { label: "Saving", run: () => {} },
-    failed: { label: "Try again", run: onRetry },
+    failed: { label: "Try again", run: retry },
+    done: null,
+    saving: null,
   }[status];
 
   return (
     <li className="flex items-start gap-2 border-t py-3 sm:gap-3">
       <button
+        ref={box}
         type="button"
         aria-label={`${name}: done`}
         aria-pressed={done}
@@ -44,43 +47,50 @@ export function HabitRow({ habit, onChange, onRetry }: Props) {
           className={`grid size-8 place-items-center rounded-md border-2 ${
             done
               ? "border-highlight bg-highlight text-highlight-foreground"
-              : status === "skipped"
+              : skipped
                 ? "border-secondary bg-secondary text-secondary-foreground"
                 : "border-input bg-card group-hover:border-ring"
           }`}
         >
           {done && <Check aria-hidden="true" strokeWidth={3} />}
-          {status === "skipped" && <Minus aria-hidden="true" strokeWidth={3} />}
+          {skipped && <Minus aria-hidden="true" strokeWidth={3} />}
         </span>
       </button>
 
-      <div className="min-w-0 flex-1 pt-2">
-        <p className="text-xl leading-snug font-medium wrap-anywhere">
-          <span className={done ? "brushed" : ""}>{name}</span>
-        </p>
-        <p className="mt-0.5 text-base text-muted-foreground">
-          {status !== "open" && (
-            <strong
-              className={
-                status === "failed" ? "text-destructive" : "text-foreground"
-              }
-            >
-              {statusText[status]}{" "}
-            </strong>
-          )}
-          {detail}
-        </p>
-      </div>
+      <p className="min-w-0 flex-1 pt-2 leading-snug wrap-anywhere">
+        <span className={`mr-1.5 text-xl font-medium ${done ? "brushed" : ""}`}>
+          {name}
+        </span>{" "}
+        {/* The box shows these two with an icon */}
+        {done && <span className="sr-only">Done. </span>}
+        {skipped && <span className="sr-only">Skipped. </span>}
+        <span
+          role="status"
+          className={`inline-block text-base ${
+            failed ? "font-bold text-destructive" : "text-muted-foreground"
+          }`}
+        >
+          {failed && "Couldn't save"}
+          {saving && "Saving…"}
+        </span>
+        {progress && !failed && !saving && (
+          <span className="inline-block text-base text-muted-foreground">
+            {progress.short}
+            <span className="sr-only"> {progress.rest}</span>
+          </span>
+        )}
+      </p>
 
-      <Button
-        variant={status === "failed" ? "secondary" : "ghost"}
-        aria-label={`${action.label}: ${name}`}
-        aria-disabled={saving}
-        className="px-3"
-        onClick={action.run}
-      >
-        {action.label}
-      </Button>
+      {action && (
+        <Button
+          variant={failed ? "secondary" : "ghost"}
+          aria-label={`${action.label}: ${name}`}
+          className="px-3"
+          onClick={action.run}
+        >
+          {action.label}
+        </Button>
+      )}
     </li>
   );
 }

@@ -6,7 +6,8 @@ export type HabitStatus = "open" | "done" | "skipped" | "saving" | "failed";
 export interface SampleHabit {
   id: number;
   name: string;
-  detail: string;
+  /** The short text beside the name, and the rest of it for screen readers */
+  progress?: { short: string; rest: string };
   status: HabitStatus;
 }
 
@@ -16,31 +17,31 @@ export const sampleHabits: SampleHabit[] = [
   {
     id: 1,
     name: "Stretch before breakfast",
-    detail: "Every day, 6 days in a row",
+    progress: { short: "6 days", rest: "in a row" },
     status: "done",
   },
   {
     id: 2,
     name: "Read for 20 minutes",
-    detail: "Every day, 12 days in a row",
+    progress: { short: "12 days", rest: "in a row" },
     status: "done",
   },
   {
     id: 3,
     name: "Write one page by hand",
-    detail: "Every day, 3 days in a row",
+    progress: { short: "3 days", rest: "in a row" },
     status: "open",
   },
   {
     id: 4,
     name: "Cook something that isn't instant noodles, even if it goes a little wrong",
-    detail: "3 times a week, 1 done this week",
+    progress: { short: "1 of 3", rest: "this week" },
     status: "failed",
   },
   {
     id: 5,
     name: "Go for a run",
-    detail: "Tuesday, Thursday and Saturday",
+    progress: { short: "4 days", rest: "in a row" },
     status: "skipped",
   },
 ];
@@ -49,9 +50,7 @@ export const sampleGoal = {
   title: "Read 24 books",
   current: 5,
   target: 24,
-  unit: "books",
   targetDate: "31 December 2027",
-  habits: ["Read for 20 minutes"],
 };
 
 const words = ["none", "one", "two", "three", "four", "five", "six", "seven"];

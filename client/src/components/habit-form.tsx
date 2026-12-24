@@ -20,8 +20,10 @@ export function HabitForm({ onAdd }: { onAdd: (name: string) => void }) {
 
   return (
     <form noValidate onSubmit={submit} className="border-t pt-5">
-      <Label htmlFor="habit-name">Add a habit</Label>
-      <div className="mt-1.5 flex flex-col gap-3 sm:flex-row">
+      <Label htmlFor="habit-name" className="sr-only">
+        Habit name
+      </Label>
+      <div className="flex flex-col gap-3 sm:flex-row">
         <Input
           ref={input}
           id="habit-name"

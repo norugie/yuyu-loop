@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
+// Nothing is shown during the first check or while all is well.
 const messages = {
-  checking: "Checking the server…",
-  reachable: "The server is reachable.",
-  databaseDown: "The server is reachable, but its database isn't responding.",
+  checking: "",
+  reachable: "",
+  retrying: "Checking…",
+  databaseDown: "The database isn't responding.",
   unreachable: "Can't reach the server.",
 };
 
@@ -29,14 +31,21 @@ async function checkServer(): Promise<Status> {
 export function ServerStatus() {
   const [status, setStatus] = useState<Status>("checking");
   const latestCheck = useRef(0);
+  const area = useRef<HTMLDivElement>(null);
 
   const check = useCallback(async () => {
     latestCheck.current += 1;
     const thisCheck = latestCheck.current;
-    setStatus("checking");
     const result = await checkServer();
     // A slow older check must not overwrite the answer of a newer one.
     if (thisCheck !== latestCheck.current) return;
+    // The button is about to go: keep the keyboard's place on the page.
+    if (
+      result === "reachable" &&
+      area.current?.contains(document.activeElement)
+    ) {
+      area.current.focus();
+    }
     setStatus(result);
   }, []);
 
@@ -44,14 +53,32 @@ export function ServerStatus() {
     void check();
   }, [check]);
 
+  const retry = () => {
+    if (status === "retrying") return;
+    setStatus("retrying");
+    void check();
+  };
+
+  const message = messages[status];
   return (
-    <div className="flex flex-wrap items-center gap-x-2 text-base">
-      <p role="status">{messages[status]}</p>
-      <Button variant="ghost" onClick={check}>
-        {status === "unreachable" || status === "databaseDown"
-          ? "Try again"
-          : "Check again"}
-      </Button>
+    // Takes focus only from the code above, so it needs no focus ring.
+    <div
+      ref={area}
+      tabIndex={-1}
+      className="flex flex-wrap items-center gap-x-2 outline-none"
+    >
+      <p role="status" className="font-medium text-destructive">
+        {message}
+      </p>
+      {message && (
+        <Button
+          variant="ghost"
+          aria-disabled={status === "retrying"}
+          onClick={retry}
+        >
+          Try again
+        </Button>
+      )}
     </div>
   );
 }
