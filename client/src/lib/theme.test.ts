@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chooseTheme, currentTheme } from "./theme.ts";
+import { chooseTheme, currentTheme, type Theme } from "./theme.ts";
 
 const initScript = readFileSync(
   new URL("../../public/theme-init.js", import.meta.url),
@@ -13,12 +13,14 @@ function fakeStorage(saved?: string) {
   return {
     getItem: (key: string) => items.get(key) ?? null,
     setItem: (key: string, value: string) => void items.set(key, value),
-    removeItem: (key: string) => void items.delete(key),
   };
 }
 
 /** Opens the page: a fresh document, then the script in its head. */
-function openPage(storage?: ReturnType<typeof fakeStorage>) {
+function openPage(
+  storage?: ReturnType<typeof fakeStorage>,
+  device: Theme = "light",
+) {
   const dataset: Record<string, string> = {};
   const page = { document: { documentElement: { dataset } } };
   // Browsers throw as soon as blocked storage is touched, not when it's called.
@@ -30,6 +32,9 @@ function openPage(storage?: ReturnType<typeof fakeStorage>) {
   });
   runInNewContext(initScript, page);
   vi.stubGlobal("document", page.document);
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === `(prefers-color-scheme: ${device})`,
+  }));
   Object.defineProperty(globalThis, "localStorage", {
     ...Object.getOwnPropertyDescriptor(page, "localStorage"),
     configurable: true,
@@ -45,36 +50,34 @@ afterEach(() => {
 });
 
 describe("AC5.5: light and dark mode", () => {
-  it("follows the device at first", () => {
-    // No data-theme means the CSS uses the device's setting, also when it changes.
-    expect(openPage(fakeStorage())).toEqual({});
-    expect(currentTheme()).toBe("device");
-  });
-
   it.each(["light", "dark"] as const)(
-    "remembers %s for the next visit",
-    (choice) => {
+    "starts in the device's mode: %s",
+    (device) => {
+      // No data-theme means the CSS uses the device's setting, also when it changes.
+      expect(openPage(fakeStorage(), device)).toEqual({});
+      expect(currentTheme()).toBe(device);
+    },
+  );
+
+  it.each([
+    ["light", "dark"],
+    ["dark", "light"],
+  ] as const)(
+    "remembers %s for the next visit, on a %s device",
+    (choice, device) => {
       const storage = fakeStorage();
-      expect(openPage(storage)).toEqual({});
+      openPage(storage, device);
       chooseTheme(choice);
       expect(currentTheme()).toBe(choice);
 
-      expect(openPage(storage)).toEqual({ theme: choice });
+      expect(openPage(storage, device)).toEqual({ theme: choice });
       expect(currentTheme()).toBe(choice);
     },
   );
 
-  it("goes back to following the device", () => {
-    const storage = fakeStorage("dark");
-    const dataset = openPage(storage);
-    chooseTheme("device");
-    expect(dataset).toEqual({});
-    expect(openPage(storage)).toEqual({});
-  });
-
   it.each(["purple", "", "device"])("ignores the saved value %j", (saved) => {
-    expect(openPage(fakeStorage(saved))).toEqual({});
-    expect(currentTheme()).toBe("device");
+    expect(openPage(fakeStorage(saved), "dark")).toEqual({});
+    expect(currentTheme()).toBe("dark");
   });
 
   it("still works when storage is blocked", () => {

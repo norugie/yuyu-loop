@@ -1,21 +1,22 @@
-export const themeChoices = ["light", "dark", "device"] as const;
-export type ThemeChoice = (typeof themeChoices)[number];
+export type Theme = "light" | "dark";
 
-/** The choice in use. public/theme-init.js restores a saved one before this runs. */
-export function currentTheme(): ThemeChoice {
+export const deviceIsDark = "(prefers-color-scheme: dark)";
+
+/**
+ * The mode on screen: the choice made in the app, or else the device's.
+ * public/theme-init.js restores a saved choice before this runs.
+ */
+export function currentTheme(): Theme {
   const { theme } = document.documentElement.dataset;
-  return theme === "light" || theme === "dark" ? theme : "device";
+  if (theme === "light" || theme === "dark") return theme;
+  return matchMedia(deviceIsDark).matches ? "dark" : "light";
 }
 
 /** Applies a choice and remembers it for the next visit (AC5.5). */
-export function chooseTheme(choice: ThemeChoice): void {
-  const { dataset } = document.documentElement;
-  if (choice === "device") delete dataset.theme;
-  else dataset.theme = choice;
-
+export function chooseTheme(choice: Theme): void {
+  document.documentElement.dataset.theme = choice;
   try {
-    if (choice === "device") localStorage.removeItem("theme");
-    else localStorage.setItem("theme", choice);
+    localStorage.setItem("theme", choice);
   } catch {
     // Storage is blocked: the choice still works until the page is closed.
   }
