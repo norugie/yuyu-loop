@@ -1,4 +1,4 @@
-import type { CheckInStatus } from "../../../../shared/habits.ts";
+import type { CheckInStatus, DayState } from "../../../../shared/habits.ts";
 import { addDays } from "../../../../shared/weekdays.ts";
 import { placeOn, type Schedule, scheduleOn } from "./schedule.ts";
 
@@ -12,22 +12,36 @@ interface Progress {
 
 type CheckIns = ReadonlyMap<string, CheckInStatus>;
 
+/** What a day was for a habit. The calendar and the numbers both follow this. */
+export function stateOn(
+  date: string,
+  today: string,
+  history: Schedule[],
+  checkIns: CheckIns,
+): DayState {
+  // Dates such as "2026-12-24" sort the same as text and as days.
+  if (date > today) return "future";
+  const checkIn = checkIns.get(date);
+  const schedule = scheduleOn(history, date);
+  if (!schedule || placeOn(date, schedule, checkIn) !== "due") return "notDue";
+  return checkIn ?? (date === today ? "open" : "missed");
+}
+
+export const firstDayIn = (history: Schedule[]): string | undefined =>
+  history.map(({ startDate }) => startDate).sort()[0];
+
 /**
  * The days that were either done or missed, oldest first. Skipped days and an
  * open today are neither, so they are left out.
  */
 function decidedDays(today: string, history: Schedule[], checkIns: CheckIns) {
   const days: { date: string; done: boolean }[] = [];
-  // Dates such as "2026-12-24" sort the same as text and as days.
-  const [firstDay] = history.map(({ startDate }) => startDate).sort();
+  const firstDay = firstDayIn(history);
   if (!firstDay) return days;
   for (let date = firstDay; date <= today; date = addDays(date, 1)) {
-    const checkIn = checkIns.get(date);
-    const schedule = scheduleOn(history, date);
-    const isDue = schedule && placeOn(date, schedule, checkIn) === "due";
-    const isOpenToday = !checkIn && date === today;
-    if (isDue && !isOpenToday && checkIn !== "skipped") {
-      days.push({ date, done: checkIn === "done" });
+    const state = stateOn(date, today, history, checkIns);
+    if (state === "done" || state === "missed") {
+      days.push({ date, done: state === "done" });
     }
   }
   return days;

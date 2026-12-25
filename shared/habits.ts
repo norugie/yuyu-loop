@@ -6,6 +6,12 @@ export const calendarDate = z.iso
   // PostgreSQL has no year 0.
   .refine((date) => date >= "0001-01-01");
 
+/** A month, such as "2026-12" */
+export const calendarMonth = z
+  .string()
+  .regex(/^\d{4}-\d{2}$/)
+  .refine((month) => calendarDate.safeParse(`${month}-01`).success);
+
 const maxNameLength = 100;
 
 export const habitName = z
@@ -106,3 +112,30 @@ export const dayAnswer = z.object({
   archived: z.array(savedHabit),
 });
 export type DayAnswer = z.infer<typeof dayAnswer>;
+
+const dayState = z.enum([
+  ...checkInStatus.options,
+  /** Due before today, without a check-in */
+  "missed",
+  /** Due today, without a check-in so far */
+  "open",
+  /** Also while it was archived, and before it started */
+  "notDue",
+  "future",
+]);
+export type DayState = z.infer<typeof dayState>;
+
+/** One habit's month, and its numbers up to today */
+export const monthAnswer = z.object({
+  month: calendarMonth,
+  /** The day the habit started */
+  firstDay: calendarDate,
+  /** Every day of the month, in order */
+  days: z.array(z.object({ date: calendarDate, state: dayState })),
+  longestStreak: z.int().min(0),
+  /** Out of the counted days in the last 30. None if there are no such days. */
+  last30: z
+    .object({ done: z.int().min(0), counted: z.int().min(1) })
+    .nullable(),
+});
+export type MonthAnswer = z.infer<typeof monthAnswer>;

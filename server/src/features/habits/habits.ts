@@ -62,8 +62,8 @@ async function findOnDay(
   });
 }
 
-/** Every check-in up to a day, by habit and then by date */
-async function findCheckIns(db: Database, until: string) {
+/** Every check-in up to a day, by habit and then by date, or those of one habit */
+export async function findCheckIns(db: Database, until: string, id?: number) {
   const rows = await db
     .select({
       habitId: checkIns.habitId,
@@ -71,7 +71,12 @@ async function findCheckIns(db: Database, until: string) {
       status: checkIns.status,
     })
     .from(checkIns)
-    .where(lte(checkIns.date, until));
+    .where(
+      and(
+        lte(checkIns.date, until),
+        id === undefined ? undefined : eq(checkIns.habitId, id),
+      ),
+    );
   const byHabit = new Map<number, Map<string, CheckInStatus>>();
   for (const { habitId, date, status } of rows) {
     const days = byHabit.get(habitId) ?? new Map<string, CheckInStatus>();
