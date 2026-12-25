@@ -1,10 +1,10 @@
+import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
 import { TemporaryButton } from "@/components/temporary-button";
 import type { HabitStatus } from "../../../../shared/habits";
 import { dayCount } from "./day-label";
 import type { Habit } from "./habit";
 import { HabitRow } from "./habit-row";
-import { StatusBox } from "./status-box";
 import type { RowActions } from "./use-habit-edit";
 
 interface Props extends RowActions {
@@ -13,6 +13,12 @@ interface Props extends RowActions {
   readOnly: boolean;
   onStatus: (to: HabitStatus) => void;
 }
+
+const boxStyle: Record<HabitStatus, string> = {
+  open: "border-input bg-card group-hover:border-ring",
+  done: "border-highlight bg-highlight text-highlight-foreground",
+  skipped: "border-secondary bg-secondary text-secondary-foreground",
+};
 
 /** The button at the end of the row. The box is enough for a done habit. */
 const buttons: Record<
@@ -53,7 +59,12 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
           onClick={() => !saving && onStatus(done ? "open" : "done")}
           className="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg aria-disabled:cursor-default"
         >
-          <StatusBox status={status} className="size-8 rounded-md" />
+          <span
+            className={`grid size-8 place-items-center rounded-md border-2 ${boxStyle[status]}`}
+          >
+            {done && <Check aria-hidden="true" strokeWidth={3} />}
+            {skipped && <Minus aria-hidden="true" strokeWidth={3} />}
+          </span>
         </button>
       }
       afterName={

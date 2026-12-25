@@ -2,10 +2,7 @@ import { useRef } from "react";
 import { AllHabits, type DayView } from "@/features/habits";
 import { ServerStatus } from "@/features/server-status";
 
-interface Props extends Pick<DayView, "day" | "reload" | "add" | "change"> {
-  /** Shows a day on the Overview */
-  onOpenDay: (date: string) => void;
-}
+type Props = Pick<DayView, "day" | "reload" | "add" | "change">;
 
 export function Habits({ day, reload, ...actions }: Props) {
   const title = useRef<HTMLHeadingElement>(null);

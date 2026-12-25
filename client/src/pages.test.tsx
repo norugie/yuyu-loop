@@ -167,25 +167,35 @@ describe("the Habits page", () => {
     expect(server.requests).toEqual(["GET /api/today"]);
   });
 
-  it("AC16.5: shows the history of an archived habit, and restores it", async () => {
+  it("AC16.5: shows archived habits apart with their numbers, and restores", async () => {
     server.habits = [];
-    server.archived = [listed(3, "Draw")];
-    server.days = { "2026-12-22": "done" };
+    server.archived = [
+      { ...listed(3, "Draw"), progress: progress(1, 9, 3, 4) },
+    ];
     openAt("/habits");
-    fireEvent.click(await findButton("History: Draw"));
-    await findButton("Tuesday 22 December, done");
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    const restore = await findButton("Restore: Draw");
+    const row = restore.closest("tr")?.children ?? [];
+    expect([...row].slice(1, -1).map((c) => c.textContent)).toEqual([
+      "Every day",
+      "9",
+      "75%",
+    ]);
     screen.getByRole("table", { name: "Archived" });
     expect(screen.queryByRole("table", { name: "Habits" })).toBeNull();
-    fireEvent.click(button("Restore: Draw"));
+    fireEvent.click(restore);
     await findButton("Edit: Draw");
     expect(screen.queryByRole("table", { name: "Archived" })).toBeNull();
   });
 
   it("AC16.5: changes a habit with the same form, and adds one", async () => {
     openAt("/habits");
+    server.habits = [
+      { ...listed(1, "Stretch"), progress: progress(6, 12, 26, 27) },
+    ];
     fireEvent.click(await findButton("Edit: Stretch"));
     const row = within(button("Edit: Stretch").closest("tbody") as HTMLElement);
+    row.getByText("12 days");
+    row.getByText("26 of 27");
     fireEvent.change(row.getByLabelText("Habit name"), {
       target: { value: "Stretch well" },
     });
@@ -196,20 +206,6 @@ describe("the Habits page", () => {
     fireEvent.change(nameField(), { target: { value: "Draw" } });
     fireEvent.click(button("Add habit"));
     await findButton("Edit: Draw");
-  });
-
-  it("AC3.9: goes to a day of the calendar on the Overview", async () => {
-    server.firstDay = "2026-12-21";
-    server.days = { "2026-12-22": "missed" };
-    server.past = { "2026-12-22": [listed(1, "Stretch")] };
-    openAt("/habits");
-    fireEvent.click(await findButton("Edit: Stretch"));
-    fireEvent.click(await findButton("Tuesday 22 December, open"));
-    await heading("Tuesday's menu");
-    expect(window.location.pathname).toBe("/");
-    button("Stretch: done");
-    fireEvent.click(link("Habits"));
-    await findButton("Tuesday 22 December, open");
   });
 
   it("AC5.3: says when it can't be loaded, and tries again", async () => {

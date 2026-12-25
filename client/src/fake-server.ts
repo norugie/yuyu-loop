@@ -1,14 +1,11 @@
 import type {
   DayAnswer,
-  DayState,
   HabitDetails,
-  HabitProgress,
   ListedHabit,
-  MonthAnswer,
   NewHabit,
   SavedHabit,
 } from "../../shared/habits";
-import { daysOfMonth, firstDayOf, weekdayOf } from "../../shared/weekdays";
+import { firstDayOf, weekdayOf } from "../../shared/weekdays";
 
 type HabitChange = Partial<HabitDetails & { archived: boolean }>;
 
@@ -47,9 +44,6 @@ export function fakeServer() {
     firstDay: "2026-12-24",
     /** The habits of days before `date` */
     past: {} as Record<string, ListedHabit[]>,
-    /** What the calendar shows. Other days are open or not due. */
-    days: {} as Record<string, DayState>,
-    numbers: noProgress as HabitProgress,
     down: false,
     requests: [] as string[],
     /** Every new habit that arrived, also when it was already saved */
@@ -145,29 +139,11 @@ export function fakeServer() {
     return json(200, { ...now, ...past, date } satisfies DayAnswer);
   }
 
-  function showMonth(month: string): Response {
-    const { date: today, firstDay, days, numbers } = state;
-    if (month > today.slice(0, 7) || month < firstDay.slice(0, 7)) {
-      return json(409, {});
-    }
-    const stateOf = (date: string): DayState =>
-      days[date] ??
-      (date > today ? "future" : date === today ? "open" : "notDue");
-    return json(200, {
-      month,
-      firstDay,
-      days: daysOfMonth(month).map((date) => ({ date, state: stateOf(date) })),
-      progress: numbers,
-    } satisfies MonthAnswer);
-  }
-
   function answer(method: string, path: string, body: string): Response {
     // What Vite answers while our server is down
     if (state.down) return new Response("", { status: 500 });
     if (path === "/api/health") return json(200, { status: "ok" });
     if (path === "/api/habits") return addHabit(JSON.parse(body));
-    const [, month] = path.match(/^\/api\/habits\/\d+\/months\/(.+)$/) ?? [];
-    if (month) return showMonth(month);
     const [, date] = path.match(/^\/api\/(?:days\/)?(today|[\d-]+)$/) ?? [];
     return date ? showDay(date) : change(method, path, body);
   }

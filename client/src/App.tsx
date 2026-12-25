@@ -6,13 +6,7 @@ import {
   useState,
 } from "react";
 import { useDay, useQueue } from "@/features/habits";
-import {
-  goToPage,
-  PageLink,
-  PageList,
-  pages,
-  usePage,
-} from "@/features/navigation";
+import { PageLink, PageList, pages, usePage } from "@/features/navigation";
 import { ThemeSwitch } from "@/features/theme";
 import { EmptyPage } from "@/pages/empty-page";
 import { Habits } from "@/pages/habits";
@@ -60,13 +54,7 @@ export function App() {
           <Overview {...overview} />
         </KeptPage>
         <KeptPage open={page === "habits"}>
-          <Habits
-            {...habits}
-            onOpenDay={(date) => {
-              goToPage("overview");
-              overview.goTo(date);
-            }}
-          />
+          <Habits {...habits} />
         </KeptPage>
         {page === "goals" && <EmptyPage name="Goals" about="goals" />}
         {page === "journal" && <EmptyPage name="Journal" about="journal" />}

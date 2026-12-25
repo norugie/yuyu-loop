@@ -72,12 +72,12 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC3.2** Dropped on 2026-12-24, together with times-per-week schedules.
 - **AC3.3** WHEN a counted day is skipped, THE app SHALL neither add to the streak nor break it. [eval]
 - **AC3.4** WHILE today is open, THE app SHALL leave it out: it doesn't break the streak or lower the completion rate. [eval]
-- **AC3.5** WHEN a counted day before today has no check-in, THE app SHALL end the current streak and keep the longest streak. [eval]
-- **AC3.6** THE app SHALL show each habit's completion rate: how many of the counted days were done in the 30 days that end today, leaving out skipped days. When no day is left, there is no rate. [eval]
-- **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone, with the longest streak and the completion rate. The months go from the one the habit started in up to this one. [int] [manual]
+- **AC3.5** WHEN a counted day before today has no check-in, THE app SHALL end the current streak and keep the longest streak. The longest streak is shown under the habit's form, such as "16 days". [eval] [int]
+- **AC3.6** THE app SHALL show each habit's completion rate under its form, such as "20 of 23": how many of the counted days were done in the 30 days that end today, leaving out skipped days. When no day is left, there is no rate. [eval] [int]
+- **AC3.7** Dropped on 2026-12-25. Youmu tried the month calendar under each habit and it didn't make sense there. The two numbers stay (AC3.5 and AC3.6).
 - **AC3.8** THE app SHALL show each habit's current streak beside its name on today's list, such as "6 days". It shows nothing at 0 or on a past day, and never points out a streak that ended. [int]
-- **AC3.9** WHEN Youmu clicks a day in the calendar, THE app SHALL go to that day, where the habit can be corrected. Only days before today on which the habit was due can be clicked. [int]
-- **AC3.10** WHEN the calendar can't be loaded, THE app SHALL say so in its place and offer a retry, and the habit can still be edited. [int]
+- **AC3.9** Dropped on 2026-12-25 with the calendar (AC3.7).
+- **AC3.10** Dropped on 2026-12-25 with the calendar (AC3.7).
 
 ### F4. Yuyu (MVP)
 - **AC4.1** WHEN the dashboard opens, THE app SHALL show Yuyu's placeholder image and a line that fits today's progress: nothing done, some done, all done, or nothing due. [unit]
@@ -126,7 +126,7 @@ Built in Phase 4:
 - **AC16.2** THE pages SHALL each have their own address and title, so that the back button, reloading, bookmarks and new tabs work. [int]
 - **AC16.3** WHEN an address doesn't exist, THE app SHALL say so and offer the way to the Overview. [int]
 - **AC16.4** THE Habits page SHALL show a table of all habits with their days, current streak, longest streak and the percentage done over the last 30 days (AC3.6). [int]
-- **AC16.5** WHEN Youmu opens a habit in the table, THE app SHALL show the same form and history as on the Overview. An archived habit shows its history. [int]
+- **AC16.5** WHEN Youmu opens a habit in the table, THE app SHALL show the same form and numbers as on the Overview. An archived habit has its longest streak and its rate in the table. [int]
 - **AC16.6** WHEN something changes on one page, THE other pages SHALL show it when they are opened. [int]
 - **AC16.7** WHEN a change can't be saved after Youmu went to another page, THE app SHALL say so there, with the way back to it. [int]
 - **AC16.8** THE Goals and Journal pages SHALL show a line from Yuyu until they are planned. [int]
@@ -134,10 +134,10 @@ Built in Phase 4:
 ### F18. Month graph (dashboard, part 2)
 Like GitHub's contribution graph, but for one month. It is only for looking at.
 
-- **AC18.1** THE Overview SHALL show one filled square for each day of the month of the day that is shown (proposal), under Yuyu and the progress bar. The more of that day's due habits were done, the stronger its color. [int]
+- **AC18.1** THE Overview SHALL show one filled block for each day of the month of the day that is shown (proposal), under Yuyu and the progress bar. The more of that day's due habits were done, the stronger its color. Each week is a row, from Sunday to Saturday, and days to come are very faint. [int]
 - **AC18.2** THE graph SHALL leave out skipped habits, and habits that weren't due. [int]
 - **AC18.3** WHEN a check-in changes, THE graph SHALL show it. [int]
-- **AC18.4** THE squares SHALL NOT be buttons or links, and have no tick, dash, outline or anything else that looks like a checkbox. [int] [manual]
+- **AC18.4** THE blocks SHALL NOT be buttons or links, and have no tick, dash, outline or anything else that looks like a checkbox. [int] [manual]
 - **AC18.5** THE graph SHALL have a small scale from "Less" to "More", shades that can be told apart in both modes, and a text version for screen readers. [int] [manual]
 
 ### F17. Daily numbers (dashboard, part 3)
@@ -171,7 +171,6 @@ Glasses of water, steps and focused hours, typed in by hand. There is no timer; 
 | E5 | Problems can be found from the outside | Claude breaks the local app without saying how. Youmu finds the cause using only logs, metrics and traces, 3 times | TODO: suggest under 10 minutes each |
 
 ## 7. Open questions
-- Q8. In the month graph, are the weeks columns, as on GitHub, or rows?
 - Q6. What should the E2, E3, E4 and E5 targets be?
 - Q7. Should checking in on a linked habit move the goal's number? Suggested: not in the first version, because one check-in isn't always one book or one kilometre.
 
@@ -191,7 +190,7 @@ Sources: [Zapier's comparison of Streaks, HabitNow, Way of Life, Habitify and Ha
 |---|---|---|
 | Flexible schedules | Most | F1 |
 | Streaks and statistics | Most | F3 |
-| Calendar history | HabitNow, Habitify | F3 |
+| Calendar history | HabitNow, Habitify | dropped (AC3.7) |
 | Skipping without breaking a streak | Way of Life | F2, F3 |
 | Reminders | HabitNow, Habitify, Loop | F9, later: a web app needs notification permission and a background job |
 | Home screen widgets | Most mobile apps | Not planned: this is a web app |

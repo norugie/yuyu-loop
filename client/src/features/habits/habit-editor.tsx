@@ -1,44 +1,33 @@
 import { Pencil, X } from "lucide-react";
-import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { SavedHabit } from "../../../../shared/habits";
 import { HabitForm } from "./habit-form";
-import type { HabitEdit, RowActions } from "./use-habit-edit";
+import { HabitNumbers } from "./habit-numbers";
+import type { HabitEdit } from "./use-habit-edit";
 
-/** Opens and closes what is under a habit's row */
-export function ToggleButton(props: {
-  /** What it opens, and of which habit */
-  label: string;
-  edit: HabitEdit;
-  /** A pencil if left out */
-  icon?: ReactNode;
-}) {
-  const { formOpen, saving, toggle, toggleForm } = props.edit;
-  return (
-    <Button
-      ref={toggle}
-      variant="icon"
-      aria-label={props.label}
-      aria-expanded={formOpen}
-      aria-disabled={saving}
-      onClick={toggleForm}
-    >
-      {formOpen ? (
-        <X aria-hidden="true" />
-      ) : (
-        (props.icon ?? <Pencil aria-hidden="true" />)
-      )}
-    </Button>
-  );
-}
-
-interface Props extends Pick<RowActions, "history"> {
+interface Props {
   habit: SavedHabit;
   edit: HabitEdit;
 }
 
-/** What opens under a habit: its form, and its history */
-export function HabitEditor({ habit, edit, history }: Props) {
+/** Opens and closes the editor of a habit */
+export function EditButton({ habit, edit }: Props) {
+  return (
+    <Button
+      ref={edit.toggle}
+      variant="icon"
+      aria-label={`Edit: ${habit.name}`}
+      aria-expanded={edit.formOpen}
+      aria-disabled={edit.saving}
+      onClick={edit.toggleForm}
+    >
+      {edit.formOpen ? <X aria-hidden="true" /> : <Pencil aria-hidden="true" />}
+    </Button>
+  );
+}
+
+/** What opens under a habit: its form, and its numbers */
+export function HabitEditor({ habit, edit }: Props) {
   return (
     <>
       <HabitForm
@@ -57,7 +46,7 @@ export function HabitEditor({ habit, edit, history }: Props) {
           Archive
         </Button>
       </HabitForm>
-      {history(habit)}
+      {habit.progress && <HabitNumbers {...habit.progress} />}
     </>
   );
 }

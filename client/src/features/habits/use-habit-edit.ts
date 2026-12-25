@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import {
   type HabitDetails,
   habitName,
@@ -11,8 +11,6 @@ import { useRowFocus } from "./use-row-focus";
 export interface RowActions {
   /** Says whether the change was saved. */
   onChange: (id: number, change: HabitChange) => Promise<boolean>;
-  /** Goes under the form of a habit */
-  history: (habit: SavedHabit) => ReactNode;
   /** The row went away while it had the focus. */
   onLeave: () => void;
 }

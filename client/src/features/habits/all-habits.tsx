@@ -8,12 +8,11 @@ import { useRowActions } from "./use-row-actions";
 interface Props extends Pick<ReturnType<typeof useDay>, "add" | "change"> {
   day: ReadyDay;
   title: RefObject<HTMLElement | null>;
-  onOpenDay: (date: string) => void;
 }
 
 /** Every habit, whichever day it is for, in the order they were added */
-export function AllHabits({ day, title, add, change, onOpenDay }: Props) {
-  const actions = useRowActions({ change, title, onGo: onOpenDay })(day);
+export function AllHabits({ day, title, add, change }: Props) {
+  const actions = useRowActions(change, title)(day);
   const active = [...day.habits, ...day.notDue].sort((a, b) => a.id - b.id);
   return (
     <>

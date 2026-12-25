@@ -11,28 +11,19 @@ interface Props extends Changes {
   day: ReadyDay;
   /** Takes the focus when a row leaves */
   title: RefObject<HTMLElement | null>;
-  /** Shows another day */
-  onGo: (date: string) => void;
 }
 
 /**
  * The habits of a day. Today's also has the form for a new one.
  */
 export function HabitLists(props: Props) {
-  const { day, title, onGo, add, change, setStatus } = props;
+  const { day, title, add, change, setStatus } = props;
   const past = isPast(day);
   // Today's list stays while a past day is shown, with everything that is open
   // or typed in it.
   const [today, setToday] = useState(day);
   if (!past && day !== today) setToday(day);
-  const actionsOn = useRowActions({
-    change,
-    title,
-    onGo: (to) => {
-      title.current?.focus();
-      onGo(to);
-    },
-  });
+  const actionsOn = useRowActions(change, title);
   const list = (shown: ReadyDay) =>
     shown.habits.length > 0 && (
       <ul key={isPast(shown) ? shown.date : "today"}>

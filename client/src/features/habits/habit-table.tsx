@@ -1,8 +1,8 @@
-import { CalendarDays } from "lucide-react";
+import { ArchiveRestore } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { Button } from "@/components/ui/button";
 import type { SavedHabit } from "../../../../shared/habits";
-import { HabitEditor, ToggleButton } from "./habit-editor";
+import { EditButton, HabitEditor } from "./habit-editor";
 import { HabitName } from "./habit-name";
 import {
   type HabitEdit,
@@ -18,14 +18,28 @@ interface RowProps extends RowActions {
   habit: SavedHabit;
 }
 
-// On a phone there is room for the most important columns only. The others have
-// no width there, but screen readers still find them. The days are under the
-// name then, and the longest streak is in the history.
-const wide = "max-md:w-0 max-md:p-0 *:max-md:sr-only";
-const heading =
-  "pb-2 text-right align-bottom text-base font-normal text-muted-foreground";
-const daysHeading = `${heading} ${wide} w-44 text-left`;
+const heading = "pb-2 align-bottom text-base font-normal text-muted-foreground";
 const number = "pt-5 text-right align-top";
+// A phone has no room for every column. Such a column has no width there, but
+// screen readers still find it. Hiding it would leave a gap in the open form.
+const wide = "max-md:w-0 max-md:p-0 max-md:*:sr-only";
+
+const NameHeading = () => (
+  <th scope="col" className={`${heading} text-left`}>
+    Habit
+  </th>
+);
+/** On a phone, the days are under the name. */
+const DaysHeading = () => (
+  <th scope="col" className={`${heading} text-left md:w-44 ${wide}`}>
+    <span>Days</span>
+  </th>
+);
+const RateHeading = () => (
+  <th scope="col" className={`${heading} w-16 text-right md:w-32`}>
+    Last 30 days
+  </th>
+);
 
 /** All habits that aren't archived, with their numbers up to today */
 export function HabitTable({ habits, ...actions }: Props) {
@@ -33,21 +47,16 @@ export function HabitTable({ habits, ...actions }: Props) {
     <table aria-label="Habits" className="w-full table-fixed">
       <thead>
         <tr>
-          <th scope="col" className={`${heading} text-left`}>
-            Habit
-          </th>
-          <th scope="col" className={daysHeading}>
-            Days
-          </th>
-          <th scope="col" className={`${heading} w-14 md:w-20`}>
+          <NameHeading />
+          <DaysHeading />
+          <th scope="col" className={`${heading} w-14 text-right md:w-20`}>
             Streak
           </th>
-          <th scope="col" className={`${heading} ${wide} w-24`}>
-            Longest
+          {/* On a phone, this is under the form. */}
+          <th scope="col" className={`${heading} text-right md:w-24 ${wide}`}>
+            <span>Longest</span>
           </th>
-          <th scope="col" className={`${heading} w-16 md:w-32`}>
-            Last 30 days
-          </th>
+          <RateHeading />
           <th scope="col" className="w-13 md:w-16">
             <span className="sr-only">Edit</span>
           </th>
@@ -62,33 +71,34 @@ export function HabitTable({ habits, ...actions }: Props) {
 
 function TableRow({ habit, ...actions }: RowProps) {
   const edit = useHabitEdit(habit, actions);
-  const { streak, longest, last30 } = habit.progress ?? {};
-  const percent = last30 && Math.round((last30.done / last30.counted) * 100);
   return (
-    <RowGroup
-      habit={habit}
-      edit={edit}
-      opened={
-        <HabitEditor habit={habit} edit={edit} history={actions.history} />
-      }
-    >
-      <td className={number}>
-        <Value>{streak || undefined}</Value>
-      </td>
-      <td className={`${number} ${wide}`}>
-        <Value>{longest || undefined}</Value>
-      </td>
-      <td className={number}>
-        <Value>{last30 && `${percent}%`}</Value>
-      </td>
-      <td className="py-3 text-right align-top">
-        <ToggleButton label={`Edit: ${habit.name}`} edit={edit} />
-      </td>
-    </RowGroup>
+    <tbody className="border-t" {...edit.rowHandlers}>
+      <Cells
+        habit={habit}
+        edit={edit}
+        action={<EditButton habit={habit} edit={edit} />}
+      >
+        <td className={number}>
+          <Count days={habit.progress?.streak} />
+        </td>
+        <td className={`${number} ${wide}`}>
+          <span>
+            <Count days={habit.progress?.longest} />
+          </span>
+        </td>
+      </Cells>
+      {edit.formOpen && (
+        <tr>
+          <td colSpan={6}>
+            <HabitEditor habit={habit} edit={edit} />
+          </td>
+        </tr>
+      )}
+    </tbody>
   );
 }
 
-/** Habits that are put away, with their history */
+/** Habits that are put away */
 export function ArchivedTable({ habits, ...actions }: Props) {
   const id = useId();
   return (
@@ -97,17 +107,16 @@ export function ArchivedTable({ habits, ...actions }: Props) {
         Archived
       </h2>
       <table aria-labelledby={id} className="w-full table-fixed">
-        <thead className="sr-only">
+        <thead>
           <tr>
-            <th scope="col">Habit</th>
-            <th scope="col" className={daysHeading}>
-              Days
+            <NameHeading />
+            <DaysHeading />
+            <th scope="col" className={`${heading} w-16 text-right md:w-36`}>
+              Longest
             </th>
-            <th scope="col" className="w-26">
-              Restore
-            </th>
-            <th scope="col" className="w-13 md:w-16">
-              History
+            <RateHeading />
+            <th scope="col" className="w-13 md:w-24">
+              <span className="sr-only">Restore</span>
             </th>
           </tr>
         </thead>
@@ -121,61 +130,69 @@ export function ArchivedTable({ habits, ...actions }: Props) {
 
 function ArchivedRow({ habit, ...actions }: RowProps) {
   const edit = useHabitEdit(habit, actions);
-  return (
-    <RowGroup habit={habit} edit={edit} opened={actions.history(habit)}>
-      <td className="py-3 text-right align-top">
-        <Button
-          variant="secondary"
-          aria-label={`Restore: ${habit.name}`}
-          aria-disabled={edit.saving}
-          onClick={edit.restore}
-        >
-          Restore
-        </Button>
-      </td>
-      <td className="py-3 text-right align-top">
-        <ToggleButton
-          label={`History: ${habit.name}`}
-          edit={edit}
-          icon={<CalendarDays aria-hidden="true" />}
-        />
-      </td>
-    </RowGroup>
+  const restore = (
+    <Button
+      variant="secondary"
+      aria-label={`Restore: ${habit.name}`}
+      aria-disabled={edit.saving}
+      className="max-md:size-11 max-md:p-0"
+      onClick={edit.restore}
+    >
+      <ArchiveRestore aria-hidden="true" className="md:hidden" />
+      <span className="max-md:hidden">Restore</span>
+    </Button>
   );
-}
-
-/** One habit: its row, and what is open under it */
-function RowGroup(props: {
-  habit: SavedHabit;
-  edit: HabitEdit;
-  opened: ReactNode;
-  /** The cells after the name and the days */
-  children: ReactNode;
-}) {
-  const { habit, edit, opened, children } = props;
-  const days = <Days weekdays={habit.weekdays} />;
   return (
     <tbody className="border-t" {...edit.rowHandlers}>
-      <tr>
-        <th scope="row" className="py-3 text-left align-top font-normal">
-          <HabitName name={habit.name} edit={edit} />
-          <div className="text-base text-muted-foreground md:hidden">
-            {days}
-          </div>
-        </th>
-        <td className={`${wide} pt-5 align-top`}>{days}</td>
-        {children}
-      </tr>
-      {edit.formOpen && (
-        <tr>
-          <td colSpan={6} className="pb-3">
-            {opened}
-          </td>
-        </tr>
-      )}
+      <Cells habit={habit} edit={edit} action={restore}>
+        <td className={number}>
+          <Count days={habit.progress?.longest} />
+        </td>
+      </Cells>
     </tbody>
   );
 }
+
+interface CellsProps {
+  habit: SavedHabit;
+  edit: HabitEdit;
+  action: ReactNode;
+  /** The cells with the streaks */
+  children: ReactNode;
+}
+
+/** The row with what both tables show */
+function Cells({ habit, edit, action, children }: CellsProps) {
+  const days = <Days weekdays={habit.weekdays} />;
+  const last30 = habit.progress?.last30;
+  return (
+    <tr>
+      <th scope="row" className="py-3 text-left align-top font-normal">
+        <HabitName name={habit.name} edit={edit} />
+        <div
+          aria-hidden="true"
+          className="text-base text-muted-foreground md:hidden"
+        >
+          {days}
+        </div>
+      </th>
+      <td className={`pt-5 align-top ${wide}`}>
+        <span>{days}</span>
+      </td>
+      {children}
+      <td className={number}>
+        <Value>
+          {last30 && `${Math.round((last30.done / last30.counted) * 100)}%`}
+        </Value>
+      </td>
+      <td className="py-3 text-right align-top">{action}</td>
+    </tr>
+  );
+}
+
+const Count = ({ days }: { days: number | undefined }) => (
+  <Value>{days || undefined}</Value>
+);
 
 /** A dash when there is nothing to show yet */
 function Value({ children }: { children: ReactNode }) {

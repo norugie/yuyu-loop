@@ -28,8 +28,6 @@ export interface ReadyDay extends DayAnswer {
   habits: Habit[];
   /** The list couldn't be loaded again, so it can be old. */
   outdated: boolean;
-  /** Goes up when something may have changed, so a habit's month is loaded again too. */
-  loads: number;
   /** The day that was asked for, a date or "today", until it is shown */
   goingTo?: string;
 }
@@ -59,7 +57,6 @@ export function withAnswer(old: Day, answer: DayAnswer): Day {
   return {
     state: "ready",
     outdated: false,
-    loads: old.state === "ready" ? old.loads + 1 : 1,
     goingTo: arrived ? undefined : goingTo,
     ...answer,
     habits: habits.map((habit) => {
@@ -76,12 +73,6 @@ export function withFailedLoad(old: Day): Day {
   return old.state === "ready"
     ? { ...old, outdated: true, goingTo: undefined }
     : { state: "failed" };
-}
-
-/** The same after a change that was saved: a habit's month can be old now too. */
-export function withFailedReload(old: Day): Day {
-  const now = withFailedLoad(old);
-  return now.state === "ready" ? { ...now, loads: now.loads + 1 } : now;
 }
 
 /** Whether an answer shows that a change was saved */

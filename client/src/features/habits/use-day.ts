@@ -25,7 +25,6 @@ import {
   withAnswer,
   withChange,
   withFailedLoad,
-  withFailedReload,
 } from "./habit";
 import type { useQueue } from "./use-queue";
 
@@ -105,17 +104,13 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
     const isGoal = () =>
       latest.current.state === "ready" && latest.current.goingTo === to;
 
-    // A page that was never opened has nothing to show while this loads.
-    const isFirst = latest.current.state !== "ready";
     setGoal(to);
     const move = async () => {
       // A later click asked for another day.
-      if (!isFirst && !isGoal()) return;
+      if (!isGoal()) return;
       // Something that was still being saved failed. Leaving would hide that.
       if (failures.current > failedBefore) setGoal(undefined);
-      else if (!(await load(to)) && (isFirst || isGoal())) {
-        update(withFailedLoad);
-      }
+      else if (!(await load(to)) && isGoal()) update(withFailedLoad);
     };
     // The same click can save a name that was being typed. That goes first.
     setTimeout(() => inTurn(move));
@@ -193,7 +188,7 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
       else if (!(await load())) {
         // Only the server knows the new numbers.
         updateHabit({ progress: null });
-        update(withFailedReload);
+        update(withFailedLoad);
       }
     });
   };
@@ -214,7 +209,7 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
         answer = await load();
       }
       if (accepted && !answer) {
-        update((now) => withFailedReload(withChange(now, id, values)));
+        update((now) => withFailedLoad(withChange(now, id, values)));
       }
       const saved =
         accepted || (answer !== undefined && shows(answer, id, values));
