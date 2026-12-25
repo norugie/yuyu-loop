@@ -49,7 +49,7 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC1.8** WHEN Youmu changes a habit's schedule, THE app SHALL use the new one from that day on, and keep the old one for the days before. [int]
 - **AC1.9** WHEN the same new habit is sent twice, for example because the first answer got lost, THE app SHALL save it once. [int]
 - **AC1.10** THE app SHALL list the habits that aren't due today, and the archived ones, in a closed section under today's habits. Each can be changed or restored there. [int]
-- **AC1.11** WHEN a schedule change, archiving or restoring comes from a page that still shows an earlier day, THE app SHALL reject it. [int]
+- **AC1.11** WHEN a schedule change, archiving or restoring comes from a page that still shows an earlier day, THE app SHALL leave that day as it is, and count the change from today. [int]
 
 ### F2. Check in (MVP)
 - **AC2.1** WHEN the dashboard opens, THE app SHALL list the habits due today with their status: open, done or skipped. [int]

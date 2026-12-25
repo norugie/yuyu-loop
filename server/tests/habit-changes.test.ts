@@ -111,6 +111,15 @@ describe("changing the days", () => {
     expect(await lists()).toEqual([["Draw"], [], []]);
   });
 
+  it("starts no new schedule when the days stay the same", async () => {
+    const id = await add("Draw", [1, 5]);
+    const before = await history();
+    today = friday;
+    await setDays(id, [5, 1]);
+    await setArchived(id, false);
+    expect(await history()).toEqual(before);
+  });
+
   it("keeps a habit that is checked in today on today's list", async () => {
     const id = await add("Draw");
     await tick(id);

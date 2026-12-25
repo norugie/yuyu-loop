@@ -5,9 +5,10 @@ import type {
   SavedHabit,
   TodayAnswer,
 } from "../../../../shared/habits.ts";
+import { weekdayOf } from "../../../../shared/weekdays.ts";
 import type { Database } from "../../db/connection.ts";
 import { checkIns, habitSchedules, habits } from "../../db/schema.ts";
-import { scheduleOn, weekdayOf } from "./schedule.ts";
+import { scheduleOn } from "./schedule.ts";
 
 interface HabitOnDay {
   habit: SavedHabit;
@@ -177,6 +178,10 @@ export async function changeSchedule(
     const current = scheduleOn(history, date);
     if (!current) return "unknown";
     const { weekdays, archived } = { ...current, ...change };
+    const isSame =
+      archived === current.archived &&
+      weekdays.join() === current.weekdays.join();
+    if (isSame) return "saved";
     await tx
       .insert(habitSchedules)
       .values({ habitId: id, startDate: date, weekdays, archived })

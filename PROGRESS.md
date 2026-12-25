@@ -6,7 +6,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, rename, change, archive, restore, tick and undo. A failed save can be tried again, and Yuyu reacts to the day.
 - **Next:** task 3.2, skipping and filling in past days.
 - **Not built yet:** goals, streaks, skipping, past days, login.
-- **Known gaps:** the reason shown for a failed load can be old until "Try again" is pressed.
+- **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -19,8 +19,8 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ### 2026-12-24 (task 3.1b, renaming, editing and archiving)
 - **Done:** Clicking a name edits it in place. The pencil opens a form for the name, the days and archiving. "Other habits" holds what isn't due today and what is archived. A change of days, archiving and restoring start a new row in the schedule history today, so past days keep theirs. No migration was needed.
-- **Decided:** Leaving the name field saves it, unless the name is wrong: then the old one comes back. A click elsewhere lands first, so the page can't move under it. Each kind of change has its own request that can be repeated.
-- **Broke (and why):** Nothing.
+- **Decided:** Leaving the name field saves it, unless the name is wrong: then the old one comes back. A click elsewhere lands first, so the page can't move under it. Each kind of change has its own request that can be repeated. If the day changed meanwhile, the page sends the change again for the new day, because it always means "from today on".
+- **Broke (and why):** The review found 7 rare ways to lose a change or show a wrong message, mostly around lost answers, midnight and two actions at once. Each now has a test that failed first.
 - **Next:** Task 3.2.
 
 ### 2026-12-24 (task 3.1a, schedules)

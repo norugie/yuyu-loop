@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import { habitName } from "../../../../shared/habits";
+import { isComposing } from "./is-composing";
 
 interface Props {
   /** The saved name */
@@ -72,10 +73,7 @@ export function NameField(props: Props) {
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    // Enter and Esc also belong to typing in Japanese, for example. Safari
-    // only shows that by the key code.
-    const { isComposing, keyCode } = event.nativeEvent;
-    if (isComposing || keyCode === 229 || saving) return;
+    if (isComposing(event) || saving) return;
     if (event.key === "Escape") onClose();
     if (event.key === "Enter") {
       event.preventDefault();

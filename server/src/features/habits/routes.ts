@@ -9,6 +9,7 @@ import {
   type TodayAnswer,
   weekdaysChange,
 } from "../../../../shared/habits.ts";
+import { firstDayOf } from "../../../../shared/weekdays.ts";
 import type { Database } from "../../db/connection.ts";
 import {
   addHabit,
@@ -19,7 +20,6 @@ import {
   removeCheckIn,
   renameHabit,
 } from "./habits.ts";
-import { firstDayOf } from "./schedule.ts";
 
 const largestId = 2 ** 31 - 1; // PostgreSQL's integer
 const habitPath = z.object({

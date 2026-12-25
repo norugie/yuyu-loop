@@ -259,7 +259,7 @@ function edit(name: string) {
 }
 
 describe("the form of a habit", () => {
-  it("AC1.8: saves only what changed, and closes", async () => {
+  it("AC1.8: saves what it shows, and closes", async () => {
     await open();
     const form = edit("Stretch");
     expect(button("Edit: Stretch").getAttribute("aria-expanded")).toBe("true");
@@ -277,10 +277,52 @@ describe("the form of a habit", () => {
     expect(server.habits.find((h) => h.name === "Draw")?.weekdays).toEqual([
       0, 2, 3, 4, 5, 6,
     ]);
-    expect(changes()).toEqual([
+    const both = [
       "PUT /api/habits/1/name",
       "PUT /api/habits/1/weekdays/2026-12-24",
-    ]);
+    ];
+    expect(changes()).toEqual([...both, ...both]);
+  });
+
+  it("keeps the days it shows, also when the page didn't know the saved ones", async () => {
+    await open();
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) =>
+      path === "/api/today"
+        ? new Response("", { status: 500 })
+        : server.fetch(path, init),
+    );
+    const form = edit("Stretch");
+    fireEvent.click(form.day("Monday"));
+    form.save();
+    await waitFor(() => expect(form.queryByLabelText("Monday")).toBeNull());
+    const again = edit("Stretch");
+    expect(again.day("Monday").checked).toBe(false);
+    fireEvent.click(again.day("Monday"));
+    again.save();
+    await waitFor(() => expect(again.queryByLabelText("Monday")).toBeNull());
+    expect(server.habits.find((h) => h.id === 1)?.weekdays).toHaveLength(7);
+  });
+
+  it("doesn't call it a failure when Save is pressed while archiving", async () => {
+    await open();
+    const form = edit("Stretch");
+    server.hold = true;
+    fireEvent.click(form.archive());
+    form.save();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(screen.queryByText(/^Couldn't save/)).toBeNull();
+    server.letGo();
+    await gone("Stretch: done");
+    expect(changes()).toEqual(["PUT /api/habits/1/archived/2026-12-24"]);
+  });
+
+  it("stays open when Esc belongs to composing a word, also in Safari", async () => {
+    await open();
+    const form = edit("Stretch");
+    form.name().focus();
+    press("Escape", { isComposing: true });
+    press("Escape", { keyCode: 229 });
+    form.name();
   });
 
   it("moves a habit that isn't due any more to the others, and the focus with it", async () => {
@@ -364,18 +406,19 @@ describe("the form of a habit", () => {
     expect(server.habits.at(-1)?.weekdays).toEqual([0, 2, 3, 4, 5, 6]);
   });
 
-  it("AC1.11: loads the new day instead of changing the old one", async () => {
+  it("AC1.11: counts from the new day when the page still shows the old one", async () => {
     await open();
     const form = edit("Stretch");
     server.date = "2026-12-25";
     fireEvent.click(form.day("Monday"));
     form.save();
     await screen.findByText("Friday 25 December");
-    await form.findByText("Couldn't save. Try again.");
-    expect(server.habits[0]?.weekdays).toHaveLength(7);
-    form.save();
     await waitFor(() => expect(form.queryByLabelText("Monday")).toBeNull());
-    expect(changes().at(-1)).toBe("PUT /api/habits/1/weekdays/2026-12-25");
+    expect(changes().filter((change) => change.includes("weekdays"))).toEqual([
+      "PUT /api/habits/1/weekdays/2026-12-24",
+      "PUT /api/habits/1/weekdays/2026-12-25",
+    ]);
+    expect(server.habits.find((h) => h.id === 1)?.weekdays).toHaveLength(6);
   });
 });
 
@@ -414,6 +457,26 @@ describe("archiving", () => {
     button("Restore: Stretch");
   });
 
+  it("AC1.11: archives a habit that isn't due any more after midnight", async () => {
+    server.habits = [{ ...listed(1, "Stretch"), weekdays: [4] }];
+    await open();
+    const { archive } = edit("Stretch");
+    server.date = "2026-12-25";
+    server.habits = [];
+    server.notDue = [{ ...listed(1, "Stretch"), weekdays: [4] }];
+    fireEvent.click(archive());
+    await screen.findByRole("button", { name: "Restore: Stretch" });
+  });
+
+  it("saves a name that is still being typed when the habit is restored", async () => {
+    server.archived = [listed(3, "Draw")];
+    await open();
+    fireEvent.click(button("Rename: Draw"));
+    type("Paint");
+    await clickAway(button("Restore: Draw"));
+    await screen.findByRole("button", { name: "Paint: done" });
+  });
+
   it("renames an archived habit", async () => {
     server.archived = [listed(3, "Draw")];
     await open();
@@ -446,6 +509,35 @@ describe("AC1.10: other habits", () => {
     fireEvent.click(button("Add habit"));
     await waitFor(() => expect(name.value).toBe(""));
     button("Edit: Draw");
+    screen.getByText("First up on Friday.");
     expect(screen.getByRole("alert").textContent).toBe("");
+  });
+
+  it("adds a habit again after the one that seemed to fail was renamed", async () => {
+    await open();
+    const lost = async (path: string, init?: RequestInit) => {
+      await server.fetch(path, init);
+      throw new TypeError("connection lost");
+    };
+    const name = screen.getByLabelText<HTMLInputElement>("Habit name");
+    const add = () => {
+      fireEvent.change(name, { target: { value: "Draw" } });
+      fireEvent.click(button("Add habit"));
+    };
+    vi.stubGlobal("fetch", lost);
+    add();
+    await screen.findByText("Couldn't save. Try again.");
+    vi.stubGlobal("fetch", server.fetch);
+    fireEvent(document, new Event("visibilitychange"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Rename: Draw" }),
+    );
+    type("Paint");
+    press("Enter");
+    await screen.findByRole("button", { name: "Rename: Paint" });
+
+    add();
+    await screen.findByRole("button", { name: "Rename: Draw" });
+    button("Rename: Paint");
   });
 });

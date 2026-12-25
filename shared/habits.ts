@@ -29,7 +29,6 @@ const habitWeekdays = z
     "Send each day only once.",
   )
   .transform((days) => days.toSorted());
-export type Weekday = z.infer<typeof habitWeekdays>[number];
 
 const jsonObject = <T extends z.ZodRawShape>(shape: T) =>
   z.object(shape, "Send a JSON object.");

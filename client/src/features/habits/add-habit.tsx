@@ -5,13 +5,13 @@ import type {
   NewHabit,
 } from "../../../../shared/habits";
 import { weekdayLabel } from "./day-label";
+import { canRepeat, type ReadyToday } from "./habit";
 import { HabitForm } from "./habit-form";
 
 const everyDay = [0, 1, 2, 3, 4, 5, 6];
 
 interface Props {
-  /** The day the list is for */
-  today: string;
+  today: ReadyToday;
   /** Gives nothing if the habit couldn't be saved. */
   onAdd: (habit: NewHabit) => Promise<AddedHabit | undefined>;
 }
@@ -25,7 +25,9 @@ export function AddHabit({ today, onAdd }: Props) {
   async function save(details: HabitDetails): Promise<boolean> {
     // Sending the same habit again keeps its request id, so it is saved once.
     const same = `${details.weekdays} ${details.name}`;
-    const requestId = unconfirmed.current.get(same) ?? crypto.randomUUID();
+    const last = unconfirmed.current.get(same);
+    const requestId =
+      last && canRepeat(today, last, details) ? last : crypto.randomUUID();
     unconfirmed.current.set(same, requestId);
     setFirstDay(undefined);
     const added = await onAdd({ ...details, requestId });
@@ -47,7 +49,7 @@ export function AddHabit({ today, onAdd }: Props) {
       />
       <p role="status" className="text-base font-medium">
         {firstDay &&
-          firstDay > today &&
+          firstDay > today.date &&
           `First up on ${weekdayLabel(firstDay)}.`}
       </p>
     </>

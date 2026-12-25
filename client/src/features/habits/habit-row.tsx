@@ -1,9 +1,14 @@
 import { Pencil, X } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { HabitDetails, SavedHabit } from "../../../../shared/habits";
+import {
+  type HabitDetails,
+  habitName,
+  type SavedHabit,
+} from "../../../../shared/habits";
 import type { HabitChange } from "./habit";
 import { HabitForm } from "./habit-form";
+import { isComposing } from "./is-composing";
 import { NameField } from "./name-field";
 import { useRowFocus } from "./use-row-focus";
 
@@ -57,14 +62,15 @@ export function HabitRow(props: Props) {
     setFailed((await send(change)) ? undefined : change);
   }
 
-  async function saveForm(details: HabitDetails): Promise<boolean> {
-    const change: HabitChange = {};
-    if (details.name !== name) change.name = details.name;
-    if (details.weekdays.join() !== weekdays.join()) {
-      change.weekdays = details.weekdays;
-    }
+  function saveForm(details: HabitDetails): Promise<boolean> {
     setFailed(undefined);
-    return send(change);
+    return send(details);
+  }
+
+  /** The row moves to another list, so a name still being typed goes along. */
+  function restore() {
+    const typed = open && habitName.safeParse(open.draft).data;
+    attempt({ archived: false, ...(typed && { name: typed }) });
   }
 
   function edit(next: typeof open) {
@@ -80,7 +86,7 @@ export function HabitRow(props: Props) {
       {...focus.handlers}
       onKeyDown={(event) => {
         if (!formOpen || event.key !== "Escape") return;
-        if (event.nativeEvent.isComposing || busy.current) return;
+        if (isComposing(event) || busy.current) return;
         toggle.current?.focus();
         edit(undefined);
       }}
@@ -145,7 +151,7 @@ export function HabitRow(props: Props) {
             variant="secondary"
             aria-label={`Restore: ${name}`}
             aria-disabled={saving}
-            onClick={() => attempt({ archived: false })}
+            onClick={restore}
           >
             Restore
           </Button>
@@ -177,6 +183,7 @@ export function HabitRow(props: Props) {
           name={open.draft}
           weekdays={weekdays}
           submitLabel="Save"
+          locked={saving}
           className="pt-2 pb-3"
           onSave={saveForm}
         >

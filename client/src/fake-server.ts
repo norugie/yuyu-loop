@@ -5,6 +5,7 @@ import type {
   SavedHabit,
   TodayAnswer,
 } from "../../shared/habits";
+import { firstDayOf, weekdayOf } from "../../shared/weekdays";
 
 type HabitChange = Partial<HabitDetails & { archived: boolean }>;
 
@@ -15,16 +16,6 @@ export const listed = (
   name: string,
   status: ListedHabit["status"] = "open",
 ): ListedHabit => ({ id, requestId: null, name, weekdays: everyDay, status });
-
-const weekdayOf = (date: string) => new Date(date).getUTCDay();
-
-function nextDay(from: string, weekdays: number[]): string {
-  const day = new Date(from);
-  while (!weekdays.includes(day.getUTCDay())) {
-    day.setUTCDate(day.getUTCDate() + 1);
-  }
-  return day.toISOString().slice(0, 10);
-}
 
 /**
  * A small stand-in for the server, for the tests of the page. It keeps what was
@@ -67,7 +58,7 @@ export function fakeServer() {
     const id = state.ids.get(requestId) ?? 100 + state.ids.size;
     if (!state.ids.has(requestId)) place({ ...habit, id }, false);
     state.ids.set(requestId, id);
-    return json(201, { id, firstDay: nextDay(state.date, habit.weekdays) });
+    return json(201, { id, firstDay: firstDayOf(habit.weekdays, state.date) });
   }
 
   function tick(id: number, done: boolean) {

@@ -50,7 +50,7 @@ export function HabitLists({ today, title, add, change, setStatus }: Props) {
           ))}
         </ul>
       )}
-      <AddHabit today={date} onAdd={add} />
+      <AddHabit today={today} onAdd={add} />
       <OtherHabits
         notDue={notDue}
         archived={archived}

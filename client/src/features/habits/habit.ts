@@ -79,15 +79,23 @@ export function shows(
   );
 }
 
-export function withName(old: Today, id: number, name: string): Today {
+/**
+ * Shows a saved change when the list can't be loaded. The habit stays in its
+ * list until then: which one it belongs in now is for the server to say.
+ */
+export function withChange(
+  old: Today,
+  id: number,
+  { archived: _, ...details }: HabitChange,
+): Today {
   if (old.state !== "ready") return old;
-  const rename = <T extends { id: number; name: string }>(list: T[]) =>
-    list.map((habit) => (habit.id === id ? { ...habit, name } : habit));
+  const update = <T extends { id: number }>(list: T[]) =>
+    list.map((habit) => (habit.id === id ? { ...habit, ...details } : habit));
   return {
     ...old,
-    habits: rename(old.habits),
-    notDue: rename(old.notDue),
-    archived: rename(old.archived),
+    habits: update(old.habits),
+    notDue: update(old.notDue),
+    archived: update(old.archived),
   };
 }
 
@@ -105,4 +113,20 @@ export function withAdded(
   return firstDay === old.date
     ? { ...old, habits: [...old.habits, { ...habit, status: "open" }] }
     : { ...old, notDue: [...old.notDue, habit] };
+}
+
+/**
+ * Whether sending a new habit again can only find that same habit. Once it was
+ * renamed, changed or archived, the same words mean another new habit.
+ */
+export function canRepeat(
+  today: TodayAnswer,
+  requestId: string,
+  details: HabitDetails,
+): boolean {
+  const { habits, notDue, archived } = today;
+  const saved = [...habits, ...notDue, ...archived].find(
+    (habit) => habit.requestId === requestId,
+  );
+  return !saved || shows(today, saved.id, { ...details, archived: false });
 }

@@ -4,6 +4,7 @@ import type {
   NewHabit,
   TodayAnswer,
 } from "../../../../shared/habits";
+import { firstDayOf } from "../../../../shared/weekdays";
 import { fetchToday, saveChange, saveHabit, saveStatus } from "./api";
 import {
   type Habit,
@@ -13,8 +14,8 @@ import {
   type Today,
   withAdded,
   withAnswer,
+  withChange,
   withFailedLoad,
-  withName,
 } from "./habit";
 import { useQueue } from "./use-queue";
 
@@ -73,7 +74,13 @@ export function useToday() {
         [...answer.habits, ...answer.notDue].find(
           ({ requestId }) => requestId === habit.requestId,
         );
-      return added ?? (listed && { id: listed.id, firstDay: answer.date });
+      return (
+        added ??
+        (listed && {
+          id: listed.id,
+          firstDay: firstDayOf(listed.weekdays, answer.date),
+        })
+      );
     });
 
   const setStatus = (id: number, date: string, to: NewStatus) => {
@@ -110,18 +117,21 @@ export function useToday() {
     values: HabitChange,
   ): Promise<boolean> =>
     inTurn(async () => {
-      const accepted = await saveChange(id, date, values).then(
-        () => true,
-        () => false,
-      );
-      const answer = await load();
-      if (accepted && !answer) {
-        // The other changes can move a habit to another list. The page says
-        // that the list is old, so only the name is worth showing already.
-        const { name } = values;
-        setToday((now) =>
-          withFailedLoad(name === undefined ? now : withName(now, id, name)),
+      const send = (day: string) =>
+        saveChange(id, day, values).then(
+          () => true,
+          () => false,
         );
+      let accepted = await send(date);
+      let answer = await load();
+      // Unlike a tick, a change always means "from today on". So when the page
+      // still showed yesterday, it is sent again for the new day.
+      if (!accepted && answer && answer.date !== date) {
+        accepted = await send(answer.date);
+        answer = await load();
+      }
+      if (accepted && !answer) {
+        setToday((now) => withFailedLoad(withChange(now, id, values)));
       }
       return accepted || (answer !== undefined && shows(answer, id, values));
     });

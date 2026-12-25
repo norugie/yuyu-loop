@@ -109,7 +109,7 @@ Rules for the folders. dependency-cruiser checks the first three:
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
 - **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
 
-Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` tests the whole page against a stand-in for the server.
+Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` and `client/src/habit-changes.test.tsx` test the whole page against a stand-in for the server.
 
 ## 4. Key trade-offs
 | Decision | Chosen | Rejected | Why |

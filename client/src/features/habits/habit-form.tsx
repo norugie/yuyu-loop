@@ -14,6 +14,8 @@ interface Props {
   weekdays: number[];
   submitLabel: string;
   className: string;
+  /** While something else about the habit is being saved */
+  locked?: boolean;
   onEdit?: () => void;
   /** Says whether it was saved. Then the form goes back to how it started. */
   onSave: (details: HabitDetails) => Promise<boolean>;
@@ -30,7 +32,7 @@ export function HabitForm(props: Props) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || props.locked) return;
     const form = event.currentTarget;
     const focus = (field: "name" | "weekdays") =>
       form.querySelector<HTMLInputElement>(`[name=${field}]`)?.focus();
@@ -90,7 +92,7 @@ export function HabitForm(props: Props) {
           {props.children}
           <Button
             type="submit"
-            aria-disabled={saving}
+            aria-disabled={saving || props.locked}
             className="flex-1 sm:flex-none"
           >
             {saving ? "Saving…" : props.submitLabel}
