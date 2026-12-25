@@ -2,7 +2,7 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "module": "nodenext",
-    "lib": ["es2025"],
+    "lib": ["es2025", "esnext.date", "esnext.temporal"],
     "types": ["node"]
   },
   "include": ["src", "tests", "../shared", "drizzle.config.ts"]

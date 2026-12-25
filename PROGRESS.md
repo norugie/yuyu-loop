@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - Phase: 2 (skeleton and first working slice)
-- Next task: 2.5 first slice: add a daily habit and tick it off
+- Next task: 2.6 phase review
 
 ## Log
 
@@ -14,6 +14,12 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 2.5, first slice)
+- **Done:** Daily habits are real: add, tick, undo, and they are still there after a reload. "Today" follows `APP_TIMEZONE`. A failed save says so and offers "Try again". Yuyu's line follows how much is done. The sample data, goal card and Skip button are gone until Phase 3. The page has its own tests now. No migration was needed.
+- **Broke (and why):** The first tests for "today" expected midnight at 08:00 UTC. British Columbia stopped changing its clocks in 2026, so it is 07:00 UTC in winter too. The code was right and the tests were wrong.
+- **Known:** If the connection drops right after the server saves a new habit, and the list can't be loaded either, trying again adds it twice. Preventing it needs an extra column. The reason for a failed load is looked up once, so it can be old until "Try again" is pressed.
+- **Next:** Task 2.6.
 
 ### 2026-12-24 (task 2.4a, code health)
 - **Done:** Code moved into feature folders. The health answer has one definition in `shared/`. A habit's status is separate from saving it. `npm run check` now also finds folder rule breaks, import cycles, long files, complex functions, unused code and copied blocks. Each check was tried with a problem added on purpose. Task 2.4 is approved.

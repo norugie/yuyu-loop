@@ -3,10 +3,9 @@ interface Props {
   label: string;
   value: number;
   max: number;
-  dumpling?: boolean;
 }
 
-export function ProgressBar({ label, value, max, dumpling }: Props) {
+export function ProgressBar({ label, value, max }: Props) {
   const percent = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   const text = `${value} of ${max}`;
   return (
@@ -18,19 +17,17 @@ export function ProgressBar({ label, value, max, dumpling }: Props) {
         aria-valuemax={max}
         aria-valuenow={value}
         aria-valuetext={text}
-        className={`flex-1 pb-1.5 ${dumpling ? "px-5 pt-6" : ""}`}
+        className="flex-1 px-5 pt-6 pb-1.5"
       >
         <div className="relative h-3 rounded-full bg-secondary">
           <div
             className="h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-300"
             style={{ width: `${percent}%` }}
           />
-          {dumpling && (
-            <Dumpling
-              className="absolute bottom-1.5 w-11 -translate-x-1/2 motion-safe:transition-[left] motion-safe:duration-300"
-              style={{ left: `${percent}%` }}
-            />
-          )}
+          <Dumpling
+            className="absolute bottom-1.5 w-11 -translate-x-1/2 motion-safe:transition-[left] motion-safe:duration-300"
+            style={{ left: `${percent}%` }}
+          />
         </div>
       </div>
       <span aria-hidden="true" className="leading-6 font-bold">
