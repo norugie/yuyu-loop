@@ -5,10 +5,12 @@ import type {
   NewHabit,
   SavedHabit,
 } from "../../shared/habits";
-import { firstDayOf, weekdayOf } from "../../shared/weekdays";
+import type { MonthAnswer } from "../../shared/month";
+import { daysOfMonth, firstDayOf, weekdayOf } from "../../shared/weekdays";
 
 type HabitChange = Partial<HabitDetails & { archived: boolean }>;
 
+const noProgress = { streak: 0, longest: 0, last30: null };
 const everyDay = [0, 1, 2, 3, 4, 5, 6];
 
 export const listed = (
@@ -21,7 +23,13 @@ export const listed = (
   name,
   weekdays: everyDay,
   status,
-  streak: 0,
+  progress: noProgress,
+});
+
+/** A habit with a current streak */
+export const withStreak = (habit: ListedHabit, streak: number) => ({
+  ...habit,
+  progress: { ...noProgress, streak },
 });
 
 /**
@@ -37,6 +45,11 @@ export function fakeServer() {
     firstDay: "2026-12-24",
     /** The habits of days before `date` */
     past: {} as Record<string, ListedHabit[]>,
+    /** What a month shows, instead of what follows from the habits above */
+    totals: {} as Record<string, { done: number; counted: number }>,
+    monthDown: false,
+    /** Kept apart, because they come beside the others */
+    monthRequests: [] as string[],
     down: false,
     requests: [] as string[],
     /** Every new habit that arrived, also when it was already saved */
@@ -58,8 +71,7 @@ export function fakeServer() {
     state.notDue = others(state.notDue);
     state.archived = others(state.archived);
     if (archived) state.archived.push(habit);
-    else if (due)
-      state.habits.push({ ...habit, status: status ?? "open", streak: 0 });
+    else if (due) state.habits.push({ ...habit, status: status ?? "open" });
     else state.notDue.push(habit);
   }
 
@@ -67,15 +79,17 @@ export function fakeServer() {
     const { requestId } = habit;
     state.sent.push(habit);
     const id = state.ids.get(requestId) ?? 100 + state.ids.size;
-    if (!state.ids.has(requestId)) place({ ...habit, id }, false);
+    if (!state.ids.has(requestId))
+      place({ ...habit, id, progress: noProgress }, false);
     state.ids.set(requestId, id);
     return json(201, { id, firstDay: firstDayOf(habit.weekdays, state.date) });
   }
 
   /** The real rules are the server's. Here, only done today adds a day. */
-  function streakAfter(habit: ListedHabit, to: ListedHabit["status"]) {
-    const before = (habit.streak ?? 0) - Number(habit.status === "done");
-    return habit.streak === null ? null : before + Number(to === "done");
+  function progressAfter(habit: ListedHabit, to: ListedHabit["status"]) {
+    const { progress } = habit;
+    const change = Number(to === "done") - Number(habit.status === "done");
+    return progress && { ...progress, streak: progress.streak + change };
   }
 
   function checkIn(id: number, date: string, status: ListedHabit["status"]) {
@@ -84,7 +98,7 @@ export function fakeServer() {
     if (!list?.some((habit) => habit.id === id)) return json(404, {});
     const changed = list.map((habit) =>
       habit.id === id
-        ? { ...habit, status, streak: streakAfter(habit, status) }
+        ? { ...habit, status, progress: progressAfter(habit, status) }
         : habit,
     );
     if (date === state.date) state.habits = changed;
@@ -125,10 +139,26 @@ export function fakeServer() {
     if (date > today) return json(409, {});
     const habitsThen = (state.past[date] ?? []).map((habit) => ({
       ...habit,
-      streak: null,
+      progress: null,
     }));
     const past = { habits: habitsThen, notDue: [], archived: [] };
     return json(200, { ...now, ...past, date } satisfies DayAnswer);
+  }
+
+  function showMonth(month: string): Response {
+    state.monthRequests.push(month);
+    if (state.monthDown) return new Response("", { status: 500 });
+    const { date: today, totals, habits, past } = state;
+    const days = daysOfMonth(month)
+      .filter((date) => date <= today)
+      .map((date) => {
+        const list = date === today ? habits : (past[date] ?? []);
+        const counted = list.filter(({ status }) => status !== "skipped");
+        const done = counted.filter(({ status }) => status === "done").length;
+        const total = totals[date] ?? { done, counted: counted.length };
+        return { date, ...total };
+      });
+    return json(200, { month, days } satisfies MonthAnswer);
   }
 
   function answer(method: string, path: string, body: string): Response {
@@ -141,6 +171,8 @@ export function fakeServer() {
   }
 
   const fetch = async (path: string, init: RequestInit = {}) => {
+    const [, month] = path.match(/^\/api\/months\/(.+)$/) ?? [];
+    if (month) return state.down ? answer("GET", path, "") : showMonth(month);
     const method = init.method ?? "GET";
     state.requests.push(`${method} ${path}`);
     if (state.hold) {

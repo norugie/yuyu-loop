@@ -17,6 +17,8 @@ export function useRowFocus(onLeave: () => void) {
   useLayoutEffect(
     () => () => {
       if (inside.current) onLeave();
+      // The row can come back later, when the focus is somewhere else.
+      inside.current = false;
     },
     [onLeave],
   );

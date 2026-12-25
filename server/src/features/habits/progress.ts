@@ -1,16 +1,26 @@
-import type { CheckInStatus } from "../../../../shared/habits.ts";
+import type {
+  CheckInStatus,
+  HabitProgress,
+} from "../../../../shared/habits.ts";
 import { addDays } from "../../../../shared/weekdays.ts";
 import { placeOn, type Schedule, scheduleOn } from "./schedule.ts";
 
-interface Progress {
-  /** The current run of days done, 0 or more */
-  streak: number;
-  longest: number;
-  /** Out of the counted days in the last 30. None if there are no such days. */
-  last30?: { done: number; counted: number };
-}
-
 type CheckIns = ReadonlyMap<string, CheckInStatus>;
+
+/**
+ * What a day was for a habit. Nothing if it doesn't count: when it was skipped,
+ * not due or archived. The streak, the rate and the month all follow this.
+ */
+export function countedOn(
+  date: string,
+  history: Schedule[],
+  checkIns: CheckIns,
+): "done" | "open" | undefined {
+  const checkIn = checkIns.get(date);
+  const schedule = scheduleOn(history, date);
+  if (!schedule || placeOn(date, schedule, checkIn) !== "due") return undefined;
+  return checkIn === "skipped" ? undefined : (checkIn ?? "open");
+}
 
 /**
  * The days that were either done or missed, oldest first. Skipped days and an
@@ -22,13 +32,9 @@ function decidedDays(today: string, history: Schedule[], checkIns: CheckIns) {
   const [firstDay] = history.map(({ startDate }) => startDate).sort();
   if (!firstDay) return days;
   for (let date = firstDay; date <= today; date = addDays(date, 1)) {
-    const checkIn = checkIns.get(date);
-    const schedule = scheduleOn(history, date);
-    const isDue = schedule && placeOn(date, schedule, checkIn) === "due";
-    const isOpenToday = !checkIn && date === today;
-    if (isDue && !isOpenToday && checkIn !== "skipped") {
-      days.push({ date, done: checkIn === "done" });
-    }
+    const state = countedOn(date, history, checkIns);
+    if (state === "done") days.push({ date, done: true });
+    if (state === "open" && date < today) days.push({ date, done: false });
   }
   return days;
 }
@@ -38,7 +44,7 @@ export function progressOn(
   today: string,
   history: Schedule[],
   checkIns: CheckIns,
-): Progress {
+): HabitProgress {
   const days = decidedDays(today, history, checkIns);
   let streak = 0;
   let longest = 0;
@@ -52,6 +58,6 @@ export function progressOn(
   return {
     streak,
     longest,
-    last30: recent.length ? { done, counted: recent.length } : undefined,
+    last30: recent.length ? { done, counted: recent.length } : null,
   };
 }

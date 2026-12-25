@@ -61,6 +61,23 @@ describe.each(["light", "dark"] as const)("%s mode", (mode) => {
     expect(contrast(color(front), color(back))).toBeGreaterThanOrEqual(4.5);
   });
 
+  // Contrast only counts light and dark, so this also holds in grayscale.
+  it("AC18.5: a month's colors go evenly from pale to strong", () => {
+    const steps = [0, 1, 2, 3, 4].map((step) => color(`month-${step}`));
+    const fromCard = steps.map((step) => contrast(step, color("card")));
+    expect(fromCard).toEqual(fromCard.toSorted((a, b) => a - b));
+    for (const [i, step] of steps.slice(1).entries()) {
+      expect(contrast(step, steps[i] ?? "")).toBeGreaterThanOrEqual(1.25);
+    }
+  });
+
+  it("AC18.1: a day with nothing done isn't mistaken for one to come", () => {
+    const [none, toCome] = [color("month-0"), color("month-to-come")];
+    expect(contrast(none, color("card"))).toBeGreaterThanOrEqual(1.7);
+    expect(contrast(none, toCome)).toBeGreaterThanOrEqual(1.4);
+    expect(contrast(toCome, color("card"))).toBeGreaterThanOrEqual(1.1);
+  });
+
   it.each(shapes)("%s stands out from %s (3:1)", (front, back) => {
     expect(contrast(color(front), color(back))).toBeGreaterThanOrEqual(3);
   });

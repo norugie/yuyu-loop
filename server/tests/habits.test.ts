@@ -9,6 +9,7 @@ import {
   it,
   vi,
 } from "vitest";
+import type { SavedHabit } from "../../shared/habits.ts";
 import { createApp } from "../src/app.ts";
 import { createDatabase, type Database } from "../src/db/connection.ts";
 import { checkIns, habitSchedules, habits } from "../src/db/schema.ts";
@@ -96,7 +97,7 @@ describe("adding a habit", () => {
           name: "Read 📚 for 20 minutes",
           weekdays: everyDay,
           status: "open",
-          streak: 0,
+          progress: { streak: 0, longest: 0, last30: null },
         },
       ],
       notDue: [],
@@ -341,6 +342,46 @@ describe("checking in", () => {
   });
 });
 
+it("AC3.5, AC3.6: gives the numbers of every habit today, and none on a past day", async () => {
+  // Thursday 24 December is today.
+  const save = async (name: string, weekdays: number[], archived?: string) => {
+    const [habit] = await db.insert(habits).values({ name }).returning();
+    const habitId = habit?.id ?? 0;
+    const startDate = "2026-12-17";
+    await db.insert(habitSchedules).values({ habitId, startDate, weekdays });
+    if (archived) {
+      await db
+        .insert(habitSchedules)
+        .values({ habitId, startDate: archived, weekdays, archived: true });
+    }
+    await db.insert(checkIns).values([
+      { habitId, date: "2026-12-18", status: "done" },
+      { habitId, date: "2026-12-19", status: "skipped" },
+    ]);
+  };
+  await save("Due", everyDay);
+  await save("Not due", [5]);
+  await save("Archived", everyDay, "2026-12-20");
+  const shown = (await api().get("/api/today").expect(200)).body;
+  const one = { streak: 0, longest: 1 };
+  expect(shown.habits[0].progress).toEqual({
+    ...one,
+    last30: { done: 1, counted: 6 }, // the 17th, 18th and 20th to 23rd
+  });
+  expect(shown.notDue[0].progress).toEqual({
+    streak: 1,
+    longest: 1,
+    last30: { done: 1, counted: 1 },
+  });
+  expect(shown.archived[0].progress).toEqual({
+    streak: 1,
+    longest: 1,
+    last30: { done: 1, counted: 2 },
+  });
+  const past = (await api().get("/api/days/2026-12-18").expect(200)).body;
+  expect(past.habits[0].progress).toBeNull();
+});
+
 describe("a past day", () => {
   const day = async (date: string) =>
     (await api().get(`/api/days/${date}`).expect(200)).body;
@@ -370,7 +411,9 @@ describe("a past day", () => {
     await add("Another");
     now = new Date("2026-12-26T20:00:00Z");
     const streaks = async (date: string) =>
-      (await day(date)).habits.map((h: { streak: number | null }) => h.streak);
+      (await day(date)).habits.map(
+        (h: SavedHabit) => h.progress?.streak ?? null,
+      );
     const saturday = "2026-12-26";
     expect(await streaks(saturday)).toEqual([0, 0]);
     await api().put(checkIn(id, saturday)).send(done).expect(204);

@@ -11,6 +11,16 @@ export function addDays(date: string, days: number): string {
   return day.toISOString().slice(0, 10);
 }
 
+/** Every day of a month such as "2026-12" */
+export function daysOfMonth(month: string): string[] {
+  const days: string[] = [];
+  for (let date = `${month}-01`; date.startsWith(month); ) {
+    days.push(date);
+    date = addDays(date, 1);
+  }
+  return days;
+}
+
 /** The first of these weekdays, counting from a day that can be the answer itself */
 export function firstDayOf(weekdays: number[], from: string): string {
   const wait = Math.min(
