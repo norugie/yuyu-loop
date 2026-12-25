@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { chooseTheme, currentTheme, type Theme } from "./theme.ts";
 
 const initScript = readFileSync(
-  new URL("../../public/theme-init.js", import.meta.url),
+  new URL("../../../public/theme-init.js", import.meta.url),
   "utf8",
 );
 

@@ -9,7 +9,7 @@
  * the table in DESIGN.md. colors.test.ts checks their contrast.
  *
  * color-scheme decides which of the two is used. "light dark" follows the
- * device; a choice made in the app sets data-theme (see lib/theme.ts).
+ * device; a choice made in the app sets data-theme (see features/theme/theme.ts).
  */
 :root {
   color-scheme: light dark;

@@ -15,12 +15,15 @@
     "db:generate": "npm run db:generate -w server --",
     "db:migrate": "npm run db:migrate -w server",
     "build": "npm run build -w client",
-    "check": "biome check . && tsc -p server && tsc -p client && vitest run"
+    "check": "biome check . && depcruise client server shared --output-type err-long && knip && jscpd && tsc -p server && tsc -p client && vitest run"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
     "@types/node": "26.6.12",
     "concurrently": "10.1.0",
+    "dependency-cruiser": "18.9.1",
+    "jscpd": "5.4.4",
+    "knip": "6.58.0",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
   }

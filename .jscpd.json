@@ -1,0 +1,10 @@
+{
+  "path": ["client", "server", "shared"],
+  "gitignore": true,
+  "crossFormats": "typescript,tsx",
+  "minTokens": 50,
+  "minLines": 3,
+  "threshold": 0,
+  "reporters": ["console", "threshold"],
+  "ignore": ["**/*.test.ts", "server/drizzle/**"]
+}

@@ -1,8 +1,8 @@
 import express, { type Express, type Router } from "express";
 import type { Logger } from "pino";
 import type { Database } from "./db/connection.ts";
+import { healthRoutes } from "./features/health/index.ts";
 import { handleErrors, logRequests } from "./logging.ts";
-import { healthRoutes } from "./routes/health.ts";
 
 /**
  * Builds the app without opening a port, so tests can use it directly.

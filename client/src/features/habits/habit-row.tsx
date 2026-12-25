@@ -1,21 +1,27 @@
 import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import type { HabitStatus, SampleHabit } from "@/sample-data";
+import type { Habit, HabitStatus } from "./habit";
 
 interface Props {
-  habit: SampleHabit;
+  habit: Habit;
   onChange: (status: HabitStatus) => void;
   onRetry: () => void;
 }
 
+const boxStyle: Record<HabitStatus, string> = {
+  open: "border-input bg-card group-hover:border-ring",
+  done: "border-highlight bg-highlight text-highlight-foreground",
+  skipped: "border-secondary bg-secondary text-secondary-foreground",
+};
+
 export function HabitRow({ habit, onChange, onRetry }: Props) {
-  const { name, progress, status } = habit;
+  const { name, progress, status, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
   const done = status === "done";
   const skipped = status === "skipped";
-  const saving = status === "saving";
-  const failed = status === "failed";
+  const saving = change?.state === "saving";
+  const failed = change?.state === "failed";
 
   const retry = () => {
     // "Try again" disappears while saving, so the box takes the focus over.
@@ -24,13 +30,13 @@ export function HabitRow({ habit, onChange, onRetry }: Props) {
   };
 
   // A done or saving habit has no second button: the box undoes "done".
-  const action = {
+  const savedAction = {
     open: { label: "Skip", run: () => onChange("skipped") },
     skipped: { label: "Undo", run: () => onChange("open") },
-    failed: { label: "Try again", run: retry },
     done: null,
-    saving: null,
   }[status];
+  const retryAction = failed ? { label: "Try again", run: retry } : null;
+  const action = change ? retryAction : savedAction;
 
   return (
     <li className="flex items-start gap-2 border-t py-3 sm:gap-3">
@@ -44,13 +50,7 @@ export function HabitRow({ habit, onChange, onRetry }: Props) {
         className="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg aria-disabled:cursor-default"
       >
         <span
-          className={`grid size-8 place-items-center rounded-md border-2 ${
-            done
-              ? "border-highlight bg-highlight text-highlight-foreground"
-              : skipped
-                ? "border-secondary bg-secondary text-secondary-foreground"
-                : "border-input bg-card group-hover:border-ring"
-          }`}
+          className={`grid size-8 place-items-center rounded-md border-2 ${boxStyle[status]}`}
         >
           {done && <Check aria-hidden="true" strokeWidth={3} />}
           {skipped && <Minus aria-hidden="true" strokeWidth={3} />}

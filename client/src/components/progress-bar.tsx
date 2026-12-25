@@ -3,7 +3,6 @@ interface Props {
   label: string;
   value: number;
   max: number;
-  /** Lets a dumpling ride along at the end of the bar */
   dumpling?: boolean;
 }
 

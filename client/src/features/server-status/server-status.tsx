@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import type { HealthResponse } from "../../../../shared/health";
 
 // Nothing is shown during the first check or while all is well.
 const messages = {
@@ -19,7 +20,7 @@ async function checkServer(): Promise<Status> {
     });
     if (res.ok) return "reachable";
     // Something else can answer for a server that is down, so check who it was.
-    const { status } = await res.json();
+    const { status }: HealthResponse = await res.json();
     return status === "database not responding"
       ? "databaseDown"
       : "unreachable";

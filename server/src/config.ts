@@ -50,7 +50,6 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   );
 }
 
-/** Reads the settings at startup, or stops with a message that says what to fix. */
 export function readConfig(): Config {
   try {
     return loadConfig(process.env);
