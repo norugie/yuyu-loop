@@ -19,6 +19,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  window.history.replaceState(null, "", "/");
 });
 
 async function open() {
@@ -38,7 +39,14 @@ const type = (value: string) =>
 const press = (key: string, more = {}) =>
   fireEvent.keyDown(document.activeElement ?? document.body, { key, ...more });
 const changes = () => server.requests.filter((r) => !r.startsWith("GET"));
-const others = () => screen.getByText("Other habits");
+const goTo = (page: string) =>
+  fireEvent.click(screen.getByRole("link", { name: page }));
+/** Opens the app on the Habits page. */
+async function openHabits() {
+  window.history.replaceState(null, "", "/habits");
+  render(<App />);
+  await screen.findByLabelText("Habit name");
+}
 /** Loses every answer to a change. The server still saves it. */
 const loseAnswers = () =>
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
@@ -248,7 +256,9 @@ describe("AC1.7: renaming in place", () => {
 /** Opens the form of a habit, and gives what is in it. */
 function edit(name: string) {
   fireEvent.click(button(`Edit: ${name}`));
-  const row = within(button(`Edit: ${name}`).closest("li") as HTMLElement);
+  const row = within(
+    button(`Edit: ${name}`).closest("li, tbody") as HTMLElement,
+  );
   return {
     ...row,
     name: () => row.getByLabelText<HTMLInputElement>("Habit name"),
@@ -259,7 +269,7 @@ function edit(name: string) {
 }
 
 describe("the form of a habit", () => {
-  it("AC1.8: saves what it shows, and closes", async () => {
+  it("AC1.8: saves what was changed in it, and closes", async () => {
     await open();
     const form = edit("Stretch");
     expect(button("Edit: Stretch").getAttribute("aria-expanded")).toBe("true");
@@ -277,11 +287,11 @@ describe("the form of a habit", () => {
     expect(server.habits.find((h) => h.name === "Draw")?.weekdays).toEqual([
       0, 2, 3, 4, 5, 6,
     ]);
-    const both = [
+    // The rest can have changed on another page.
+    expect(changes()).toEqual([
       "PUT /api/habits/1/name",
       "PUT /api/habits/1/weekdays/2026-12-24",
-    ];
-    expect(changes()).toEqual([...both, ...both]);
+    ]);
   });
 
   it("keeps the days it shows, also when the page didn't know the saved ones", async () => {
@@ -325,26 +335,28 @@ describe("the form of a habit", () => {
     form.name();
   });
 
-  it("moves a habit that isn't due any more to the others, and the focus with it", async () => {
+  it("takes a habit off the list when it isn't due any more, and back", async () => {
     await open();
-    expect(screen.queryByText("Other habits")).toBeNull();
     const form = edit("Stretch");
     fireEvent.click(form.day("Thursday"));
     form.name().focus();
     form.save();
     await gone("Stretch: done");
-    expect(document.activeElement).toBe(others());
-    const section = within(others().closest("details") as HTMLElement);
-    section.getByText("Su Mo Tu We Fr Sa");
-    section.getByText(/^Sunday, Monday, Tuesday, Wednesday, Friday, Saturday$/);
+    expect(document.activeElement).toBe(screen.getByRole("heading"));
+
+    goTo("Habits");
+    await screen.findByRole("button", { name: "Edit: Stretch" });
+    const row = within(button("Edit: Stretch").closest("tr") as HTMLElement);
+    expect(row.getAllByText("Su Mo Tu We Fr Sa")).not.toEqual([]);
 
     const back = edit("Stretch");
     fireEvent.click(back.day("Thursday"));
     back.name().focus();
     back.save();
+    await waitFor(() => expect(row.getAllByText("Every day")).not.toEqual([]));
+    expect(document.activeElement).toBe(button("Rename: Stretch"));
+    goTo("Overview");
     await screen.findByRole("button", { name: "Stretch: done" });
-    expect(screen.queryByText("Other habits")).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole("heading"));
   });
 
   it("AC1.3: explains what is wrong, and sends nothing", async () => {
@@ -423,21 +435,27 @@ describe("the form of a habit", () => {
 });
 
 describe("archiving", () => {
-  it("AC1.5, AC1.6: moves a habit to the others, and back with its tick", async () => {
+  it("AC1.5, AC1.6: takes a habit off the list, and back", async () => {
     server.habits = [listed(1, "Stretch")];
     await open();
     const archive = edit("Stretch").archive();
     archive.focus();
     fireEvent.click(archive);
     await gone("Stretch: done");
-    expect(document.activeElement).toBe(others());
+    expect(document.activeElement).toBe(screen.getByRole("heading"));
     expect(screen.queryByRole("progressbar")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Edit: Stretch" })).toBeNull();
 
+    goTo("Habits");
+    await screen.findByRole("button", { name: "Restore: Stretch" });
+    expect(screen.queryByRole("button", { name: "Edit: Stretch" })).toBeNull();
     button("Restore: Stretch").focus();
     fireEvent.click(button("Restore: Stretch"));
+    await screen.findByRole("button", { name: "Edit: Stretch" });
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { name: "Habits" }),
+    );
+    goTo("Overview");
     await screen.findByRole("button", { name: "Stretch: done" });
-    expect(document.activeElement).toBe(screen.getByRole("heading"));
     expect(changes()).toEqual([
       "PUT /api/habits/1/archived/2026-12-24",
       "PUT /api/habits/1/archived/2026-12-24",
@@ -454,7 +472,8 @@ describe("archiving", () => {
     server.down = false;
     fireEvent.click(again);
     await gone("Stretch: done");
-    button("Restore: Stretch");
+    goTo("Habits");
+    await screen.findByRole("button", { name: "Restore: Stretch" });
   });
 
   it("AC1.11: archives a habit that isn't due any more after midnight", async () => {
@@ -465,21 +484,23 @@ describe("archiving", () => {
     server.habits = [];
     server.notDue = [{ ...listed(1, "Stretch"), weekdays: [4] }];
     fireEvent.click(archive());
+    await gone("Stretch: done");
+    goTo("Habits");
     await screen.findByRole("button", { name: "Restore: Stretch" });
   });
 
   it("saves a name that is still being typed when the habit is restored", async () => {
     server.archived = [listed(3, "Draw")];
-    await open();
+    await openHabits();
     fireEvent.click(button("Rename: Draw"));
     type("Paint");
     await clickAway(button("Restore: Draw"));
-    await screen.findByRole("button", { name: "Paint: done" });
+    await screen.findByRole("button", { name: "Edit: Paint" });
   });
 
   it("renames an archived habit", async () => {
     server.archived = [listed(3, "Draw")];
-    await open();
+    await openHabits();
     fireEvent.click(button("Rename: Draw"));
     type("Paint");
     press("Enter");
@@ -487,8 +508,8 @@ describe("archiving", () => {
   });
 });
 
-describe("AC1.10: other habits", () => {
-  it("is closed at first, and shows a new habit for other days", async () => {
+describe("AC1.10: a habit for other days", () => {
+  it("isn't on today's list, but is on the Habits page", async () => {
     await open();
     const [first] = screen.getAllByLabelText("Thursday");
     if (first) fireEvent.click(first);
@@ -496,11 +517,12 @@ describe("AC1.10: other habits", () => {
     fireEvent.change(name, { target: { value: "Draw" } });
     fireEvent.click(button("Add habit"));
     await screen.findByText("First up on Friday.");
-    expect(others().closest("details")?.open).toBe(false);
-    button("Edit: Draw");
+    expect(screen.queryByRole("button", { name: "Edit: Draw" })).toBeNull();
+    goTo("Habits");
+    await screen.findByRole("button", { name: "Edit: Draw" });
   });
 
-  it("notices a new habit for other days when every answer got lost", async () => {
+  it("is noticed when every answer got lost", async () => {
     await open();
     loseAnswers();
     fireEvent.click(screen.getByLabelText("Thursday"));
@@ -508,9 +530,10 @@ describe("AC1.10: other habits", () => {
     fireEvent.change(name, { target: { value: "Draw" } });
     fireEvent.click(button("Add habit"));
     await waitFor(() => expect(name.value).toBe(""));
-    button("Edit: Draw");
     screen.getByText("First up on Friday.");
     expect(screen.getByRole("alert").textContent).toBe("");
+    goTo("Habits");
+    await screen.findByRole("button", { name: "Edit: Draw" });
   });
 
   it("adds a habit again after the one that seemed to fail was renamed", async () => {

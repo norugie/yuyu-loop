@@ -2,8 +2,10 @@ import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
 import { TemporaryButton } from "@/components/temporary-button";
 import type { HabitStatus } from "../../../../shared/habits";
+import { dayCount } from "./day-label";
 import type { Habit } from "./habit";
-import { HabitRow, type RowActions } from "./habit-row";
+import { HabitRow } from "./habit-row";
+import type { RowActions } from "./use-habit-edit";
 
 interface Props extends RowActions {
   habit: Habit;
@@ -30,7 +32,7 @@ const buttons: Record<
 
 /** A habit on the list of a day, with the box that ticks it off */
 export function CheckInRow({ habit, onStatus, ...actions }: Props) {
-  const { name, status, streak, change } = habit;
+  const { name, status, progress, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
   const done = status === "done";
   const skipped = status === "skipped";
@@ -66,9 +68,9 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
         </button>
       }
       afterName={
-        !!streak && (
+        !!progress?.streak && (
           <span className="mr-1.5 whitespace-nowrap text-base leading-7 text-muted-foreground">
-            {streak === 1 ? "1 day" : `${streak} days`}
+            {dayCount(progress.streak)}
             <span className="sr-only"> in a row. </span>
           </span>
         )

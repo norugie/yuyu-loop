@@ -1,9 +1,11 @@
-/** What a character says, by how much of today is done. */
+/** What a character says: by how much of today is done, and on pages that are still empty */
 export interface CharacterLines {
   nothingDue: string;
   noneDone: string;
   someDone: (done: number) => string;
   allDone: string;
+  goals: string;
+  journal: string;
 }
 
 const words = ["none", "one", "two", "three", "four", "five", "six", "seven"];
@@ -20,4 +22,8 @@ export const yuyuLines: CharacterLines = {
     `${capital(count(done))} done already? I only counted ${count(done - 1)}. I was watching the dumplings. ...And you, of course.`,
   allDone:
     "All of them! Even the ghosts are clapping. It's very quiet, but it's heartfelt.",
+  goals:
+    "A blank scroll, and so much ink! Think big. I'll pretend I haven't already guessed.",
+  journal:
+    "Dear diary, today I ate your first page. It was delicious. Terribly short on plot, though.",
 };

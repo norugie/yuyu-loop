@@ -4,6 +4,7 @@ const featureIndex = "^[^/]+/src/features/[^/]+/index\\.ts$";
 // The files that put the app together, and the tests that run all of it
 const appLevel = [
   "^client/src/(App|App\\.test|main)\\.tsx$",
+  "^client/src/pages/",
   "^server/src/(app|index)\\.ts$",
   "^server/tests/",
 ];
