@@ -1,73 +1,193 @@
-import { Check, Minus } from "lucide-react";
-import { useRef } from "react";
-import { RetryButton } from "@/components/retry-button";
-import type { HabitStatus } from "../../../../shared/habits";
-import type { Habit, NewStatus } from "./habit";
+import { Pencil, X } from "lucide-react";
+import { type ReactNode, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import type { HabitDetails, SavedHabit } from "../../../../shared/habits";
+import type { HabitChange } from "./habit";
+import { HabitForm } from "./habit-form";
+import { NameField } from "./name-field";
+import { useRowFocus } from "./use-row-focus";
 
-interface Props {
-  habit: Habit;
-  onChange: (to: NewStatus) => void;
+export interface RowActions {
+  /** Says whether the change was saved. */
+  onChange: (id: number, change: HabitChange) => Promise<boolean>;
+  /** The row went away while it had the focus. */
+  onLeave: () => void;
 }
 
-const boxStyle: Record<HabitStatus, string> = {
-  open: "border-input bg-card group-hover:border-ring",
-  done: "border-highlight bg-highlight text-highlight-foreground",
-  skipped: "border-secondary bg-secondary text-secondary-foreground",
-};
+interface Props extends RowActions {
+  habit: SavedHabit;
+  archived?: boolean;
+  nameStyle?: string;
+  /** Lines the name field up with a name that has space around it */
+  fieldStyle?: string;
+  /** Before the name */
+  lead?: ReactNode;
+  /** After the name */
+  note?: ReactNode;
+  /** At the end of the row */
+  action?: ReactNode;
+}
 
-export function HabitRow({ habit, onChange }: Props) {
-  const { name, status, change } = habit;
-  const box = useRef<HTMLButtonElement>(null);
-  const done = status === "done";
-  const skipped = status === "skipped";
-  const saving = change?.state === "saving";
-  const failed = change?.state === "failed";
+/** A habit that can be renamed, changed, archived and restored where it stands */
+export function HabitRow(props: Props) {
+  const { habit, archived = false, onChange, onLeave } = props;
+  const { id, name, weekdays } = habit;
+  /** What is open, and the name typed into it so far */
+  const [open, setOpen] = useState<{ is: "name" | "form"; draft: string }>();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState<HabitChange>();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const focus = useRowFocus(onLeave);
+  const busy = useRef(false);
 
+  async function send(change: HabitChange): Promise<boolean> {
+    if (busy.current) return false;
+    busy.current = true;
+    setSaving(true);
+    const saved = await onChange(id, change);
+    busy.current = false;
+    setSaving(false);
+    if (saved) setOpen(undefined);
+    return saved;
+  }
+
+  /** For changes without a form that says that they failed */
+  async function attempt(change: HabitChange) {
+    if (busy.current) return;
+    setFailed((await send(change)) ? undefined : change);
+  }
+
+  async function saveForm(details: HabitDetails): Promise<boolean> {
+    const change: HabitChange = {};
+    if (details.name !== name) change.name = details.name;
+    if (details.weekdays.join() !== weekdays.join()) {
+      change.weekdays = details.weekdays;
+    }
+    setFailed(undefined);
+    return send(change);
+  }
+
+  function edit(next: typeof open) {
+    if (busy.current) return;
+    setFailed(undefined);
+    setOpen(next);
+  }
+
+  const formOpen = open?.is === "form";
   return (
-    <li className="flex items-start gap-2 border-t py-3 sm:gap-3">
-      <button
-        ref={box}
-        type="button"
-        aria-label={`${name}: done`}
-        aria-pressed={done}
-        aria-disabled={saving}
-        onClick={() => !saving && onChange(done ? "open" : "done")}
-        className="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg aria-disabled:cursor-default"
-      >
-        <span
-          className={`grid size-8 place-items-center rounded-md border-2 ${boxStyle[status]}`}
+    <li
+      className="border-t py-3"
+      {...focus.handlers}
+      onKeyDown={(event) => {
+        if (!formOpen || event.key !== "Escape") return;
+        if (event.nativeEvent.isComposing || busy.current) return;
+        toggle.current?.focus();
+        edit(undefined);
+      }}
+    >
+      <div className="flex items-start gap-2 sm:gap-3">
+        {props.lead}
+        <div className="min-w-0 flex-1">
+          <div
+            data-renaming={open?.is === "name" || undefined}
+            className="group relative min-h-11 w-fit max-w-full pt-2 leading-snug wrap-anywhere data-renaming:w-auto"
+          >
+            {open?.is === "name" ? (
+              <NameField
+                name={name}
+                draft={open.draft}
+                className={`text-xl font-medium ${props.fieldStyle ?? ""}`}
+                saving={saving}
+                onDraft={(draft) => edit({ is: "name", draft })}
+                onSave={(to) => attempt({ name: to })}
+                onClose={() => edit(undefined)}
+              />
+            ) : (
+              <span
+                className={`mr-1.5 text-xl font-medium decoration-input decoration-dashed underline-offset-4 group-has-[[data-rename]:hover]:underline ${props.nameStyle ?? ""}`}
+              >
+                {name}
+              </span>
+            )}{" "}
+            {props.note}
+            {!open && (
+              // Lies over the name, so the name can wrap like any other text.
+              <button
+                ref={focus.name}
+                type="button"
+                data-rename
+                aria-label={`Rename: ${name}`}
+                onClick={() => edit({ is: "name", draft: name })}
+                className="absolute inset-0 cursor-text rounded-lg"
+              />
+            )}
+          </div>
+          {failed && (
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <p role="alert" className="text-base font-bold text-destructive">
+                Couldn't save
+              </p>
+              <Button
+                variant="secondary"
+                aria-label={`Try again to change ${name}`}
+                aria-disabled={saving}
+                className="px-3"
+                onClick={() => attempt(failed)}
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+        </div>
+        {props.action}
+        {archived ? (
+          <Button
+            variant="secondary"
+            aria-label={`Restore: ${name}`}
+            aria-disabled={saving}
+            onClick={() => attempt({ archived: false })}
+          >
+            Restore
+          </Button>
+        ) : (
+          <Button
+            ref={toggle}
+            variant="icon"
+            aria-label={`Edit: ${name}`}
+            aria-expanded={formOpen}
+            aria-disabled={saving}
+            onClick={() =>
+              edit(
+                formOpen
+                  ? undefined
+                  : { is: "form", draft: open?.draft ?? name },
+              )
+            }
+          >
+            {formOpen ? (
+              <X aria-hidden="true" />
+            ) : (
+              <Pencil aria-hidden="true" />
+            )}
+          </Button>
+        )}
+      </div>
+      {formOpen && (
+        <HabitForm
+          name={open.draft}
+          weekdays={weekdays}
+          submitLabel="Save"
+          className="pt-2 pb-3"
+          onSave={saveForm}
         >
-          {done && <Check aria-hidden="true" strokeWidth={3} />}
-          {skipped && <Minus aria-hidden="true" strokeWidth={3} />}
-        </span>
-      </button>
-
-      <p className="min-w-0 flex-1 pt-2 leading-snug wrap-anywhere">
-        <span className={`mr-1.5 text-xl font-medium ${done ? "brushed" : ""}`}>
-          {name}
-        </span>{" "}
-        {/* The box shows these two with an icon */}
-        {done && <span className="sr-only">Done. </span>}
-        {skipped && <span className="sr-only">Skipped. </span>}
-        <span
-          role="status"
-          className={`inline-block text-base ${
-            failed ? "font-bold text-destructive" : "text-muted-foreground"
-          }`}
-        >
-          {failed && "Couldn't save"}
-          {saving && "Saving…"}
-        </span>
-      </p>
-
-      {failed && (
-        <RetryButton
-          focusAfter={box}
-          variant="secondary"
-          aria-label={`Try again: ${name}`}
-          className="px-3"
-          onClick={() => onChange(change.to)}
-        />
+          <Button
+            variant="secondary"
+            aria-disabled={saving}
+            onClick={() => attempt({ archived: true })}
+          >
+            Archive
+          </Button>
+        </HabitForm>
       )}
     </li>
   );

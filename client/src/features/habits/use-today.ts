@@ -1,31 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type {
   AddedHabit,
   NewHabit,
   TodayAnswer,
 } from "../../../../shared/habits";
-import { fetchToday, saveHabit, saveStatus } from "./api";
+import { fetchToday, saveChange, saveHabit, saveStatus } from "./api";
 import {
   type Habit,
+  type HabitChange,
   type NewStatus,
+  shows,
   type Today,
   withAdded,
   withAnswer,
   withFailedLoad,
+  withName,
 } from "./habit";
+import { useQueue } from "./use-queue";
 
 /** Today's habits, and the ways to change them. */
 export function useToday() {
   const [today, setToday] = useState<Today>({ state: "loading" });
 
-  // Requests go one at a time, in the order of the clicks. That way an old
-  // answer can never arrive after a newer one and undo it. Jobs never throw.
-  const lastJob = useRef<Promise<unknown>>(Promise.resolve());
-  const inTurn = useCallback(<T>(job: () => Promise<T>): Promise<T> => {
-    const result = lastJob.current.then(job);
-    lastJob.current = result;
-    return result;
-  }, []);
+  const inTurn = useQueue();
 
   /** Gives nothing if it failed, and then the page stays as it was. */
   const load = useCallback(async (): Promise<TodayAnswer | undefined> => {
@@ -71,12 +68,12 @@ export function useToday() {
         setToday((now) => withFailedLoad(withAdded(now, added, habit)));
       }
       // Every answer can get lost while the list shows that it was saved.
-      const listed = answer?.habits.find(
-        ({ requestId }) => requestId === habit.requestId,
-      );
-      return (
-        added ?? (answer && listed && { id: listed.id, firstDay: answer.date })
-      );
+      const listed =
+        answer &&
+        [...answer.habits, ...answer.notDue].find(
+          ({ requestId }) => requestId === habit.requestId,
+        );
+      return added ?? (listed && { id: listed.id, firstDay: answer.date });
     });
 
   const setStatus = (id: number, date: string, to: NewStatus) => {
@@ -106,5 +103,28 @@ export function useToday() {
     });
   };
 
-  return { today, reload, add, setStatus };
+  /** Says whether the change was saved. */
+  const change = (
+    id: number,
+    date: string,
+    values: HabitChange,
+  ): Promise<boolean> =>
+    inTurn(async () => {
+      const accepted = await saveChange(id, date, values).then(
+        () => true,
+        () => false,
+      );
+      const answer = await load();
+      if (accepted && !answer) {
+        // The other changes can move a habit to another list. The page says
+        // that the list is old, so only the name is worth showing already.
+        const { name } = values;
+        setToday((now) =>
+          withFailedLoad(name === undefined ? now : withName(now, id, name)),
+        );
+      }
+      return accepted || (answer !== undefined && shows(answer, id, values));
+    });
+
+  return { today, reload, add, change, setStatus };
 }

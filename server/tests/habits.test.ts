@@ -57,7 +57,7 @@ async function add(name = "Stretch", weekdays = everyDay): Promise<number> {
   return res.body.id;
 }
 
-/** What part 2 of task 3.1 will do: a new schedule from a day on. */
+/** Puts a schedule on any day. The app itself only starts one today. */
 const addSchedule = (
   habitId: number,
   startDate: string,
@@ -90,9 +90,12 @@ describe("adding a habit", () => {
           id: 1,
           requestId: habit.requestId,
           name: "Read 📚 for 20 minutes",
+          weekdays: everyDay,
           status: "open",
         },
       ],
+      notDue: [],
+      archived: [],
     });
   });
 
