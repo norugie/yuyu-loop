@@ -441,6 +441,16 @@ describe("loading", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading"));
   });
 
+  it("says when the server is up but its database isn't", async () => {
+    vi.stubGlobal("fetch", async (path: string) =>
+      path === "/api/health"
+        ? Response.json({ status: "database not responding" }, { status: 503 })
+        : new Response("", { status: 500 }),
+    );
+    render(<App />);
+    await screen.findByText("The database isn't responding.");
+  });
+
   it("refuses an answer that isn't what was agreed", async () => {
     server.habits = [{ id: 1, name: "Stretch", status: "maybe" as "open" }];
     render(<App />);

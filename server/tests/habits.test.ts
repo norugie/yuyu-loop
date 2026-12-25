@@ -14,18 +14,19 @@ import { createDatabase, type Database } from "../src/db/connection.ts";
 import { checkIns, habits } from "../src/db/schema.ts";
 import { createLogger } from "../src/logging.ts";
 import { dayAt } from "../src/today.ts";
+import { recordingLogger } from "./recording-logger.ts";
 import { clearTables, createTestDatabase } from "./test-database.ts";
 
 let db: Database;
 let now: Date;
-let rawLogs: string;
+let log: ReturnType<typeof recordingLogger>;
 beforeAll(async () => {
   db = await createTestDatabase();
 });
 beforeEach(async () => {
   await clearTables(db);
   now = new Date("2026-12-24T20:00:00Z");
-  rawLogs = "";
+  log = recordingLogger();
 });
 afterAll(() => db?.$client.end());
 
@@ -33,13 +34,8 @@ const today = "2026-12-24";
 const tomorrow = "2026-12-25";
 
 function api(database = db) {
-  const logger = createLogger("trace", {
-    write: (line) => {
-      rawLogs += line;
-    },
-  });
   return request(
-    createApp(logger, database, () => dayAt(now, "America/Vancouver")),
+    createApp(log.logger, database, () => dayAt(now, "America/Vancouver")),
   );
 }
 
@@ -213,13 +209,11 @@ it("AC15.1, AC15.3: logs the route patterns, never a name, a date or an id", asy
   await api().delete(checkIn(id));
   await api().post("/api/habits").send({ name: "private\u0000" });
 
-  const lines = () => rawLogs.trim().split("\n");
-  await vi.waitFor(() => expect(lines()).toHaveLength(5));
+  await vi.waitFor(() => expect(log.logs()).toHaveLength(5));
   expect(
-    lines().map((line) => {
-      const { method, route, status } = JSON.parse(line);
-      return `${method} ${route} ${status}`;
-    }),
+    log
+      .logs()
+      .map(({ method, route, status }) => `${method} ${route} ${status}`),
   ).toEqual([
     "POST /api/habits 201",
     "GET /api/today 200",
@@ -227,7 +221,7 @@ it("AC15.1, AC15.3: logs the route patterns, never a name, a date or an id", asy
     "DELETE /api/habits/:id/check-ins/:date 204",
     "POST /api/habits 400",
   ]);
-  expect(rawLogs).not.toMatch(/private|check-ins\/2026/);
+  expect(log.rawLogs()).not.toMatch(/private|check-ins\/2026/);
 });
 
 it("AC15.3: answers 500 while the database is down, without names in the logs", async () => {
@@ -245,7 +239,7 @@ it("AC15.3: answers 500 while the database is down, without names in the logs", 
     expect(status).toBe(500);
     expect(body.error).toBe("Something went wrong on the server.");
   }
-  expect(rawLogs).toContain("unexpected error");
-  expect(rawLogs).not.toMatch(/private|hunter2/);
+  expect(log.rawLogs()).toContain("unexpected error");
+  expect(log.rawLogs()).not.toMatch(/private|hunter2/);
   await down.$client.end();
 });
