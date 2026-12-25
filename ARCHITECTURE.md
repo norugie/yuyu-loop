@@ -51,6 +51,7 @@ The client and the server share the definition of each request and answer, in `s
 |---|---|---|
 | `GET /api/today` | Today's date, the first habit's first day, the habits due with their status and streak, the ones not due, and the archived ones | 200 |
 | `GET /api/days/:date` | The same for any day up to today, by the schedules in force then, without streaks. Before the first habit, the lists are empty | 200, 400 or 409 |
+| `GET /api/habits/:id/months/:month` | What each day of a month was for a habit, its longest streak, and its rate over the last 30 days. From the month it started in up to this one | 200, 400, 404 or 409 |
 | `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
 | `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
 | `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
@@ -63,7 +64,8 @@ The client and the server share the definition of each request and answer, in `s
 - **A day and its habits arrive in one answer,** and the page swaps both at once. Until then the old day stays, but can't be clicked. So a habit is never shown, or saved, under another day's date.
 - **A failed save keeps the page on its day,** so its message and "Try again" don't disappear.
 - **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
-- **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
+- **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it. Only the months of a habit are loaded beside that, because they change nothing: the page ignores an answer for a month that isn't shown any more, and loads the month again after every new answer about the day.
+- **Today's list stays on the page while a past day is shown,** only hidden, with React's `<Activity>`. So an open form and what was typed in it are still there on the way back.
 - **The page loads the list again** after every change, when the tab is opened again, and every 5 minutes while it is visible. That is how it notices a new day, or a change that was saved although its answer got lost.
 
 In development, Vite forwards `/api` to Express. In production, Express also serves the built frontend. Both keep the browser on one address, so no cross-origin setup is needed.
@@ -76,7 +78,7 @@ In development, Vite forwards `/api` to Express. In production, Express also ser
 
 The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule without weekdays, with one twice, or with one that doesn't exist. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). It can't refuse a habit without any schedule, so a habit and its first row are always saved together. A habit that has check-ins can't be deleted, only archived.
 
-"Missed" is worked out, not stored: it is a past due day without a check-in. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
+"Missed" is worked out, not stored: it is a past due day without a check-in. One function, `stateOn`, says what a day was, for the calendar, the streaks and the rate. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
 
 ## 3. Folder structure
 ```
@@ -112,7 +114,7 @@ Rules for the folders. dependency-cruiser checks the first three:
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
 - **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
 
-Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` and `client/src/habit-changes.test.tsx` test the whole page against a stand-in for the server.
+Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. The `*.test.tsx` files directly in `client/src/` test the whole page against a stand-in for the server.
 
 ## 4. Key trade-offs
 | Decision | Chosen | Rejected | Why |

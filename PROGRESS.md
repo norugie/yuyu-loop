@@ -4,9 +4,9 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, rename, change, archive, restore, tick, skip and undo, today and on past days. A failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** task 3.4, habit details with the month calendar, the longest streak and the completion rate.
-- **Not built yet:** goals, habit details, login.
-- **Known gaps:** an open edit form closes unsaved when going to another day. A name or form that is open at midnight does too, if the new day moves its habit to another list or a failed tick keeps the page on the old day. Reloading the page goes back to today, because the day isn't in the address. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
+- **Next:** plan the pages Youmu asked for on 2026-12-25: a sidebar with Overview, Habits, Goals and Journal.
+- **Not built yet:** goals, login.
+- **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. An archived habit has no history to open until it is restored. Reloading the page goes back to today, because the day isn't in the address. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -16,6 +16,13 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-25 (task 3.4, a habit's history)
+- **Done:** The pencil opens a habit's form with its history under it: the longest streak, the last 30 days, and a month calendar. Clicking a past day goes to that day's list to correct it. No migration or new package was needed.
+- **Verified:** One month in the app was compared with the database by hand, with done, skipped and missed days, a change of schedule and an archived stretch in it. All days and both numbers matched. The marks can be told apart in grayscale.
+- **Decided:** The calendar, the streaks and the rate share one function that says what a day was, and E1 still matches 46 of 46. A missed day is called "open", as on that day's list. Today's list stays on the page, hidden, while a past day is shown, so an open form is never lost by going to another day.
+- **Broke (and why):** Nothing.
+- **Next:** Plan the new pages.
 
 ### 2026-12-25 (task 3.3, streaks and completion rates)
 - **Done:** Today's list shows each habit's streak beside its name. The longest streak and the rate for the last 30 days are calculated too, and will be shown in 3.4. No migration or new package was needed.

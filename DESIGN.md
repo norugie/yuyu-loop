@@ -98,19 +98,22 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
 | Habit form | add, edit (under the row, with "Archive") | default, focus, field error, saving, failed to save, first due on another day |
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
-| Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
+| Habit history | longest streak and the last 30 days (beside the calendar, above it on a phone), then the month calendar | loading (the days without marks), failed (with "Try again", in the place of the calendar), no numbers yet (not shown) |
+| Month calendar | done, skipped, open (also a missed day), not due and future (only the number), today (bold) | default, hover, focus |
 | Dashboard | - | loading, empty, can't reach server |
 
 ## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
-- Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A failed save is always in words.
+- Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. The calendar uses the same boxes. A missed day is an empty box and is called "open", as on that day's list: it is never red, crossed out or called a failure. A failed save is always in words.
 - A habit's streak is quiet text after its name, such as "6 days". Screen readers hear "6 days in a row". When a streak ends, the text is simply gone: no message and no color.
+- The days in the calendar that can be clicked are one stop for the Tab key, and the arrow keys go from one to the next. Clicking one moves the focus to the title of that day.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves the list, it moves to "Other habits", or to the page title if that isn't there.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
 - Animations respect the reduced motion setting.
 
 ## 7. Responsive behaviour
 - Going to another day never moves the arrows, so they can be clicked again and again. Yuyu's bubble and the progress bar keep their space when they have nothing to show.
+- The calendar always has room for six weeks, so going to another month moves nothing below it. Its days are at least 44 px wide on a 360 px screen.
 - From 360 px: one column, with Yuyu and her speech bubble above today's habits.
 - From 1024 px: two columns, with habits in the main one and Yuyu and progress beside them.
 
