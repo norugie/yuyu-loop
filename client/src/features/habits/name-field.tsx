@@ -1,5 +1,6 @@
 import {
   type KeyboardEvent,
+  type ReactNode,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -13,6 +14,8 @@ interface Props {
   name: string;
   /** What is typed so far */
   draft: string;
+  /** Takes space after the name, so the row stays as high as it was */
+  afterName?: ReactNode;
   className: string;
   saving: boolean;
   onDraft: (draft: string) => void;
@@ -89,7 +92,7 @@ export function NameField(props: Props) {
           aria-hidden="true"
           className="invisible block whitespace-pre-wrap"
         >
-          {draft || " "}
+          <span className="mr-1.5">{draft || " "}</span> {props.afterName}
         </span>
         <textarea
           ref={field}

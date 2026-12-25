@@ -1,11 +1,12 @@
 import {
   type AddedHabit,
   addedHabit,
+  type DayAnswer,
+  dayAnswer,
+  type HabitStatus,
   type NewHabit,
-  type TodayAnswer,
-  todayAnswer,
 } from "../../../../shared/habits";
-import type { HabitChange, NewStatus } from "./habit";
+import type { HabitChange } from "./habit";
 
 // Something other than our server can answer, such as Vite while the server is
 // down. So each function accepts only the exact answer it expects.
@@ -13,10 +14,11 @@ import type { HabitChange, NewStatus } from "./habit";
 const send = (path: string, init?: RequestInit) =>
   fetch(path, { ...init, signal: AbortSignal.timeout(5000) });
 
-export async function fetchToday(): Promise<TodayAnswer> {
-  const res = await send("/api/today");
+/** `day` is a date, or "today" for whatever day it is on the server. */
+export async function fetchDay(day: string): Promise<DayAnswer> {
+  const res = await send(day === "today" ? "/api/today" : `/api/days/${day}`);
   if (!res.ok) throw new Error(`answer ${res.status}`);
-  return todayAnswer.parse(await res.json());
+  return dayAnswer.parse(await res.json());
 }
 
 const sendJson = (method: string, path: string, body: object) =>
@@ -50,10 +52,12 @@ export async function saveChange(
 export async function saveStatus(
   id: number,
   date: string,
-  to: NewStatus,
+  to: HabitStatus,
 ): Promise<void> {
-  const res = await send(`/api/habits/${id}/check-ins/${date}`, {
-    method: to === "done" ? "PUT" : "DELETE",
-  });
+  const path = `/api/habits/${id}/check-ins/${date}`;
+  const res =
+    to === "open"
+      ? await send(path, { method: "DELETE" })
+      : await sendJson("PUT", path, { status: to });
   if (res.status !== 204) throw new Error(`answer ${res.status}`);
 }

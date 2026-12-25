@@ -17,5 +17,6 @@ A habit and goal tracker with a character, Yuyu, who cheers you on. It is a pers
 
 ## Work on it
 - `npm run check` runs every check and test. The tests empty the database in `TEST_DATABASE_URL`.
+- `npm run eval` runs only the evals. `ARCHITECTURE.md` section 5 explains them.
 - After pulling, run `npm ci` if `package-lock.json` changed, and `npm run db:migrate` if there are new files in `server/drizzle/`.
 - What it should do is in `PRD.md`, how it's built in `ARCHITECTURE.md`, how it looks in `DESIGN.md`, and what's next in `TASKS.md`.

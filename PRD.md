@@ -37,6 +37,7 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **Schedule**: the weekdays a habit is for. Every day means all seven.
 - **Due**: a habit is due on the weekdays in its schedule, from the day it starts until it is archived.
 - **Week**: Sunday to Saturday.
+- **Counted day**: a day the habit was due by the schedule in force then, or has a check-in. Days spent archived never count, not even with a check-in, and the day of archiving is the first of them. Days before the habit started don't count either.
 
 ### F1. Manage habits (MVP)
 - **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it on the days it is due. When that isn't today, it says which day comes first. [int]
@@ -61,15 +62,19 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC2.7** WHEN a check-in is for a future date, THE app SHALL reject it. [int]
 - **AC2.8** WHEN the server and the configured time zone are on different dates, THE app SHALL use the configured time zone's date as today. [unit]
 - **AC2.9** WHEN a check-in is for a day the habit isn't due, THE app SHALL reject it, but still allow undoing one that exists. [int]
+- **AC2.10** WHEN Youmu goes back or forward a day, THE app SHALL show the habits that were due on that day, by the schedule in force then, with their status. The days go from the first habit's first day up to today. [int]
+- **AC2.11** WHILE a past day is shown, THE app SHALL let Youmu tick, skip and undo on that day only, and offer no adding, renaming, editing, archiving or restoring. [int]
+- **AC2.12** WHEN a check-in comes from a page that still shows the day before, for example just after midnight, THE app SHALL save it on the day the page showed, and then show the new day. [int]
 
 ### F3. Streaks and progress (MVP)
-- **AC3.1** THE app SHALL count a habit's streak in due days done in a row. [unit]
+- **AC3.1** THE app SHALL count a habit's streak in counted days done in a row. The longest streak is the longest one in the whole history, including the current one. [eval]
 - **AC3.2** Dropped on 2026-12-24, together with times-per-week schedules.
-- **AC3.3** WHEN a due day is skipped, THE app SHALL neither add to the streak nor break it. [unit]
-- **AC3.4** WHEN today is not finished yet, THE app SHALL NOT break the streak. [unit]
-- **AC3.5** WHEN a past due day has no check-in, THE app SHALL end the current streak and keep the longest streak. [unit]
-- **AC3.6** THE app SHALL show each habit's completion rate for the last 30 days, leaving out skipped days and days before the habit began. [unit]
+- **AC3.3** WHEN a counted day is skipped, THE app SHALL neither add to the streak nor break it. [eval]
+- **AC3.4** WHILE today is open, THE app SHALL leave it out: it doesn't break the streak or lower the completion rate. [eval]
+- **AC3.5** WHEN a counted day before today has no check-in, THE app SHALL end the current streak and keep the longest streak. [eval]
+- **AC3.6** THE app SHALL show each habit's completion rate: how many of the counted days were done in the 30 days that end today, leaving out skipped days. When no day is left, there is no rate. [eval]
 - **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone. [manual]
+- **AC3.8** THE app SHALL show each habit's current streak beside its name on today's list, such as "6 days". It shows nothing at 0 or on a past day, and never points out a streak that ended. [int]
 
 ### F4. Yuyu (MVP)
 - **AC4.1** WHEN the dashboard opens, THE app SHALL show Yuyu's placeholder image and a line that fits today's progress: nothing done, some done, all done, or nothing due. [unit]
@@ -124,7 +129,7 @@ Built in Phase 4:
 ## 6. Evals
 | Id | What | How | Target |
 |---|---|---|---|
-| E1 | Streak and completion rules are right | Table of hand-worked histories (missed days, skips, chosen weekdays, schedule changes, time spent archived, week and year edges, clock changes) run through the real functions | 100% match |
+| E1 | Streak and completion rules are right | [Table of hand-worked histories](server/src/features/habits/progress.eval.md) (missed days, skips, chosen weekdays, schedule changes, time spent archived, week and year edges, clock changes) run through the real functions | 100% match |
 | E2 | Checking in is quick | Time from opening the dashboard to one habit marked done, by hand, 5 tries | TODO: suggest under 5 seconds |
 | E3 | Dashboard stays fast as history grows | Load time with 20 habits and 3 years of made-up check-ins | TODO: suggest under 1 second locally |
 | E4 | Yuyu's lines fit the moment and sound like Yuyu | Youmu rates every line for its situation and against the voice guide in `DESIGN.md`: fits, or doesn't | TODO: suggest 90% fit, none scold |

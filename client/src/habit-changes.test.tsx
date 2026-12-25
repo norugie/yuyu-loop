@@ -409,7 +409,7 @@ describe("the form of a habit", () => {
   it("AC1.11: counts from the new day when the page still shows the old one", async () => {
     await open();
     const form = edit("Stretch");
-    server.date = "2026-12-25";
+    server.startDay("2026-12-25");
     fireEvent.click(form.day("Monday"));
     form.save();
     await screen.findByText("Friday 25 December");
@@ -461,7 +461,7 @@ describe("archiving", () => {
     server.habits = [{ ...listed(1, "Stretch"), weekdays: [4] }];
     await open();
     const { archive } = edit("Stretch");
-    server.date = "2026-12-25";
+    server.startDay("2026-12-25");
     server.habits = [];
     server.notDue = [{ ...listed(1, "Stretch"), weekdays: [4] }];
     fireEvent.click(archive());

@@ -17,9 +17,9 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
-| Dashboard | See and finish today's habits | Mark done, skip, undo, add, rename, edit, archive, restore | F2, F4, F5 |
+| Dashboard | See and finish today's habits, or those of a past day | Mark done, skip, undo, go to another day, add, rename, edit, archive, restore | F2, F4, F5 |
 | Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
-| Habit details | See the history of one habit | Fill in a past day | F2, F3 |
+| Habit details | See the history of one habit | Look through the months | F3 |
 | Goals | See active and achieved goals | Add, edit, update progress, mark achieved, delete | F8 |
 
 ## 3. Visual language
@@ -55,7 +55,7 @@ The app's copy of this table is `client/src/index.css`, the only file that defin
 - Yuyu: a die-cut sticker standing directly on the page, with a thick white outline and a thin edge outside it. CSS draws both around the picture's own shape, so **the artwork needs a transparent background** and no outline of its own. PNG, WebP and SVG all work.
 - The picture has a fixed 4:5 frame (80 × 100 px, and 144 × 180 px from 1024 px), so the final artwork can replace the placeholder without moving the layout.
 - Yuyu's line is in a speech bubble beside her, in the card color, with a tail pointing at her. It grows with the line.
-- Small touches of Yuyu: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a pale dumpling with a dark outline rides the progress bar.
+- Small touches of Yuyu: the day's list is "Today's menu", or "Yesterday's menu" and "Monday's menu" for past days, a done habit is painted over with a flat amber brush stroke, and a pale dumpling with a dark outline rides the progress bar.
 
 ## 4. Yuyu's voice
 Youmu's description:
@@ -86,10 +86,11 @@ Start from shadcn/ui, then restyle with the tokens above.
 
 | Component | Variants | States |
 |---|---|---|
-| Habit row | open, done, skipped | default, hover, focus, saving, failed to save, renaming, form open |
+| Day switch | arrows for the previous and next day, then the date, then "Today" on past days | default, hover, focus, unavailable at the first day and at today |
+| Habit row | open (with "Skip"), done, skipped (with "Undo"); on a past day without renaming and editing | default, hover, focus, saving, failed to save, renaming, form open |
 | Name field | in the place of the name, with the same size and lines | focus, wrong name, saving, failed to save |
 | Other habits | not due today (with its days), archived (with "Restore") | closed, open, not shown when empty |
-| Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing, quiet while there is no list |
+| Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing, quiet on a past day and while there is no list |
 | Today's progress | bar with a short count, such as "2 of 4" | default, nothing due (not shown) |
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
@@ -103,11 +104,13 @@ Start from shadcn/ui, then restyle with the tokens above.
 ## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
 - Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A failed save is always in words.
+- A habit's streak is quiet text after its name, such as "6 days". Screen readers hear "6 days in a row". When a streak ends, the text is simply gone: no message and no color.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves the list, it moves to "Other habits", or to the page title if that isn't there.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
 - Animations respect the reduced motion setting.
 
 ## 7. Responsive behaviour
+- Going to another day never moves the arrows, so they can be clicked again and again. Yuyu's bubble and the progress bar keep their space when they have nothing to show.
 - From 360 px: one column, with Yuyu and her speech bubble above today's habits.
 - From 1024 px: two columns, with habits in the main one and Yuyu and progress beside them.
 

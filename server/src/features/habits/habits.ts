@@ -1,20 +1,22 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, lte, min } from "drizzle-orm";
 import type {
+  CheckInStatus,
+  DayAnswer,
   HabitStatus,
   NewHabit,
   SavedHabit,
-  TodayAnswer,
 } from "../../../../shared/habits.ts";
-import { weekdayOf } from "../../../../shared/weekdays.ts";
 import type { Database } from "../../db/connection.ts";
 import { checkIns, habitSchedules, habits } from "../../db/schema.ts";
-import { scheduleOn } from "./schedule.ts";
+import { progressOn } from "./progress.ts";
+import { placeOn, type Schedule, scheduleOn } from "./schedule.ts";
 
 interface HabitOnDay {
   habit: SavedHabit;
   status: HabitStatus;
   /** Which list it belongs in. A habit with a check-in that day stays "due". */
-  place: "due" | "notDue" | "archived";
+  place: ReturnType<typeof placeOn>;
+  history: Schedule[];
 }
 
 /** The habits that have started by a day, or only one of them. */
@@ -46,33 +48,63 @@ async function findOnDay(
 
   // One row per schedule, so the rows of a habit go together.
   return [...Map.groupBy(rows, (row) => row.id).values()].flatMap((group) => {
-    const schedule = scheduleOn(
-      group.map((row) => row.schedule),
-      date,
-    );
+    const history = group.map((row) => row.schedule);
+    const schedule = scheduleOn(history, date);
     const [first] = group;
     if (!first || !schedule) return [];
     const { checkIn, requestId, name } = first;
-    const { weekdays, archived } = schedule;
-    const due = checkIn !== null || weekdays.includes(weekdayOf(date));
     return {
-      habit: { id: first.id, requestId, name, weekdays },
+      habit: { id: first.id, requestId, name, weekdays: schedule.weekdays },
       status: checkIn ?? "open",
-      place: archived ? "archived" : due ? "due" : "notDue",
+      place: placeOn(date, schedule, checkIn ?? undefined),
+      history,
     };
   });
+}
+
+/** Every check-in up to a day, by habit and then by date */
+async function findCheckIns(db: Database, until: string) {
+  const rows = await db
+    .select({
+      habitId: checkIns.habitId,
+      date: checkIns.date,
+      status: checkIns.status,
+    })
+    .from(checkIns)
+    .where(lte(checkIns.date, until));
+  const byHabit = new Map<number, Map<string, CheckInStatus>>();
+  for (const { habitId, date, status } of rows) {
+    const days = byHabit.get(habitId) ?? new Map<string, CheckInStatus>();
+    byHabit.set(habitId, days.set(date, status));
+  }
+  return byHabit;
 }
 
 export async function listDay(
   db: Database,
   date: string,
-): Promise<TodayAnswer> {
+  today: string,
+): Promise<DayAnswer> {
   const all = await findOnDay(db, date);
+  const [first] = await db
+    .select({ day: min(habitSchedules.startDate) })
+    .from(habitSchedules);
+  const past = date === today ? await findCheckIns(db, today) : undefined;
+  const streakOf = ({ habit, history }: HabitOnDay) =>
+    past
+      ? progressOn(today, history, past.get(habit.id) ?? new Map()).streak
+      : null;
   const at = (place: HabitOnDay["place"]) =>
     all.filter((found) => found.place === place);
   return {
     date,
-    habits: at("due").map(({ habit, status }) => ({ ...habit, status })),
+    today,
+    firstDay: first?.day ?? null,
+    habits: at("due").map((found) => ({
+      ...found.habit,
+      status: found.status,
+      streak: streakOf(found),
+    })),
     notDue: at("notDue").map(({ habit }) => habit),
     archived: at("archived").map(({ habit }) => habit),
   };
@@ -115,19 +147,20 @@ interface HabitDay {
 }
 
 /** Safe to repeat: a day has one check-in per habit (AC2.5). */
-export async function markDone(
+export async function saveCheckIn(
   db: Database,
   { id, date }: HabitDay,
+  { status }: { status: CheckInStatus },
 ): Promise<Outcome> {
   const [found] = await findOnDay(db, date, id);
   if (!found || found.place === "archived") return "unknown";
   if (found.place === "notDue") return "not due";
   await db
     .insert(checkIns)
-    .values({ habitId: id, date, status: "done" })
+    .values({ habitId: id, date, status })
     .onConflictDoUpdate({
       target: [checkIns.habitId, checkIns.date],
-      set: { status: "done" },
+      set: { status },
     });
   return "saved";
 }

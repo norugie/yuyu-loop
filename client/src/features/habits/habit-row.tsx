@@ -22,12 +22,16 @@ export interface RowActions {
 interface Props extends RowActions {
   habit: SavedHabit;
   archived?: boolean;
+  /** Without renaming and editing */
+  readOnly?: boolean;
   nameStyle?: string;
   /** Lines the name field up with a name that has space around it */
   fieldStyle?: string;
   /** Before the name */
   lead?: ReactNode;
-  /** After the name */
+  /** Part of the text of the name. Hidden while renaming, but keeps its space. */
+  afterName?: ReactNode;
+  /** After that */
   note?: ReactNode;
   /** At the end of the row */
   action?: ReactNode;
@@ -35,7 +39,7 @@ interface Props extends RowActions {
 
 /** A habit that can be renamed, changed, archived and restored where it stands */
 export function HabitRow(props: Props) {
-  const { habit, archived = false, onChange, onLeave } = props;
+  const { habit, archived = false, readOnly, onChange, onLeave } = props;
   const { id, name, weekdays } = habit;
   /** What is open, and the name typed into it so far */
   const [open, setOpen] = useState<{ is: "name" | "form"; draft: string }>();
@@ -102,6 +106,7 @@ export function HabitRow(props: Props) {
               <NameField
                 name={name}
                 draft={open.draft}
+                afterName={props.afterName}
                 className={`text-xl font-medium ${props.fieldStyle ?? ""}`}
                 saving={saving}
                 onDraft={(draft) => edit({ is: "name", draft })}
@@ -109,14 +114,17 @@ export function HabitRow(props: Props) {
                 onClose={() => edit(undefined)}
               />
             ) : (
-              <span
-                className={`mr-1.5 text-xl font-medium decoration-input decoration-dashed underline-offset-4 group-has-[[data-rename]:hover]:underline ${props.nameStyle ?? ""}`}
-              >
-                {name}
-              </span>
+              <>
+                <span
+                  className={`mr-1.5 text-xl font-medium decoration-input decoration-dashed underline-offset-4 group-has-[[data-rename]:hover]:underline ${props.nameStyle ?? ""}`}
+                >
+                  {name}
+                </span>{" "}
+                {props.afterName}
+              </>
             )}{" "}
             {props.note}
-            {!open && (
+            {!open && !readOnly && (
               // Lies over the name, so the name can wrap like any other text.
               <button
                 ref={focus.name}
@@ -146,7 +154,7 @@ export function HabitRow(props: Props) {
           )}
         </div>
         {props.action}
-        {archived ? (
+        {readOnly ? null : archived ? (
           <Button
             variant="secondary"
             aria-label={`Restore: ${name}`}

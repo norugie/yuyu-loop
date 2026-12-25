@@ -1,3 +1,5 @@
-export { dayLabel } from "./day-label";
+export { dayTitle } from "./day-label";
+export { DaySwitch } from "./day-switch";
+export { isPast } from "./habit";
 export { HabitLists } from "./habit-lists";
-export { useToday } from "./use-today";
+export { useDay } from "./use-day";

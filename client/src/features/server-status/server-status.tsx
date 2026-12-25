@@ -1,5 +1,5 @@
 import { type RefObject, useCallback, useEffect, useState } from "react";
-import { RetryButton } from "@/components/retry-button";
+import { TemporaryButton } from "@/components/temporary-button";
 import { healthAnswer } from "../../../../shared/health";
 
 const messages = {
@@ -60,12 +60,14 @@ export function ServerStatus({ onRetry, focusAfter }: Props) {
         {message}
       </p>
       {message && (
-        <RetryButton
+        <TemporaryButton
           focusAfter={focusAfter}
           variant="ghost"
           aria-disabled={status === "retrying"}
           onClick={retry}
-        />
+        >
+          Try again
+        </TemporaryButton>
       )}
     </div>
   );
