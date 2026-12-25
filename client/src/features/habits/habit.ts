@@ -28,6 +28,8 @@ export interface ReadyDay extends DayAnswer {
   habits: Habit[];
   /** The list couldn't be loaded again, so it can be old. */
   outdated: boolean;
+  /** Goes up with every try to load it, for what is shown beside it */
+  loads: number;
   /** The day that was asked for, a date or "today", until it is shown */
   goingTo?: string;
 }
@@ -57,6 +59,7 @@ export function withAnswer(old: Day, answer: DayAnswer): Day {
   return {
     state: "ready",
     outdated: false,
+    loads: old.state === "ready" ? old.loads + 1 : 1,
     goingTo: arrived ? undefined : goingTo,
     ...answer,
     habits: habits.map((habit) => {
@@ -71,7 +74,7 @@ export function withAnswer(old: Day, answer: DayAnswer): Day {
 /** Keeps a list that is already shown, but marks it as possibly old. */
 export function withFailedLoad(old: Day): Day {
   return old.state === "ready"
-    ? { ...old, outdated: true, goingTo: undefined }
+    ? { ...old, outdated: true, loads: old.loads + 1, goingTo: undefined }
     : { state: "failed" };
 }
 

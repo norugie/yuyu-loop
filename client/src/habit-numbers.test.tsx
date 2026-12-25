@@ -50,7 +50,9 @@ describe("AC3.5, AC3.6: the numbers under a habit's form", () => {
       ["Longest streak", "8 days"],
       ["Last 30 days", "26 of 30"],
     ]);
-    expect(screen.queryByRole("table")).toBeNull();
+    expect(button("Edit: Stretch").closest("li")?.querySelector("table")).toBe(
+      null,
+    );
     expect(server.requests).toEqual(["GET /api/today"]);
   });
 

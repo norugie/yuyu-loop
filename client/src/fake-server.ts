@@ -5,7 +5,8 @@ import type {
   NewHabit,
   SavedHabit,
 } from "../../shared/habits";
-import { firstDayOf, weekdayOf } from "../../shared/weekdays";
+import type { MonthAnswer } from "../../shared/month";
+import { daysOfMonth, firstDayOf, weekdayOf } from "../../shared/weekdays";
 
 type HabitChange = Partial<HabitDetails & { archived: boolean }>;
 
@@ -44,6 +45,11 @@ export function fakeServer() {
     firstDay: "2026-12-24",
     /** The habits of days before `date` */
     past: {} as Record<string, ListedHabit[]>,
+    /** What a month shows, instead of what follows from the habits above */
+    totals: {} as Record<string, { done: number; counted: number }>,
+    monthDown: false,
+    /** Kept apart, because they come beside the others */
+    monthRequests: [] as string[],
     down: false,
     requests: [] as string[],
     /** Every new habit that arrived, also when it was already saved */
@@ -139,6 +145,22 @@ export function fakeServer() {
     return json(200, { ...now, ...past, date } satisfies DayAnswer);
   }
 
+  function showMonth(month: string): Response {
+    state.monthRequests.push(month);
+    if (state.monthDown) return new Response("", { status: 500 });
+    const { date: today, totals, habits, past } = state;
+    const days = daysOfMonth(month)
+      .filter((date) => date <= today)
+      .map((date) => {
+        const list = date === today ? habits : (past[date] ?? []);
+        const counted = list.filter(({ status }) => status !== "skipped");
+        const done = counted.filter(({ status }) => status === "done").length;
+        const total = totals[date] ?? { done, counted: counted.length };
+        return { date, ...total };
+      });
+    return json(200, { month, days } satisfies MonthAnswer);
+  }
+
   function answer(method: string, path: string, body: string): Response {
     // What Vite answers while our server is down
     if (state.down) return new Response("", { status: 500 });
@@ -149,6 +171,8 @@ export function fakeServer() {
   }
 
   const fetch = async (path: string, init: RequestInit = {}) => {
+    const [, month] = path.match(/^\/api\/months\/(.+)$/) ?? [];
+    if (month) return state.down ? answer("GET", path, "") : showMonth(month);
     const method = init.method ?? "GET";
     state.requests.push(`${method} ${path}`);
     if (state.hold) {

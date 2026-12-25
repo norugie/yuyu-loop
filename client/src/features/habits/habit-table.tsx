@@ -1,6 +1,7 @@
 import { ArchiveRestore } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { Button } from "@/components/ui/button";
+import { shortName, weekdayNames } from "@/dates";
 import type { SavedHabit } from "../../../../shared/habits";
 import { EditButton, HabitEditor } from "./habit-editor";
 import { HabitName } from "./habit-name";
@@ -9,7 +10,6 @@ import {
   type RowActions,
   useHabitEdit,
 } from "./use-habit-edit";
-import { shortName, weekdayNames } from "./weekday-names";
 
 interface Props extends RowActions {
   habits: SavedHabit[];

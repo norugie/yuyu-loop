@@ -38,6 +38,14 @@
   /* The thick outline around Yuyu. --input draws the thin edge outside it */
   --sticker: light-dark(#ffffff, #ffffff);
 
+  /* A day in the month, from nothing done to everything, and one still to come */
+  --month-0: light-dark(#c9c1b4, #2c6163);
+  --month-1: light-dark(#949e95, #64765f);
+  --month-2: light-dark(#68807b, #92875c);
+  --month-3: light-dark(#406563, #bc975a);
+  --month-4: light-dark(#194b4c, #e5a657);
+  --month-to-come: light-dark(#efebe4, #164247);
+
   --input: light-dark(#7d7668, #7f9391);
   --border: light-dark(#c9c1b4, #194b4c);
   --ring: light-dark(#194b4c, #e5a657);
@@ -70,6 +78,12 @@
   --color-highlight-foreground: var(--highlight-foreground);
   --color-dumpling: var(--dumpling);
   --color-dumpling-outline: var(--dumpling-outline);
+  --color-month-0: var(--month-0);
+  --color-month-1: var(--month-1);
+  --color-month-2: var(--month-2);
+  --color-month-3: var(--month-3);
+  --color-month-4: var(--month-4);
+  --color-month-to-come: var(--month-to-come);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-ring: var(--ring);

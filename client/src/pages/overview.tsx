@@ -7,6 +7,7 @@ import {
   HabitLists,
   isPast,
 } from "@/features/habits";
+import { MonthCard } from "@/features/month";
 import { ServerStatus } from "@/features/server-status";
 import { YuyuPanel } from "@/features/yuyu";
 
@@ -23,7 +24,7 @@ export function Overview({ day, reload, goTo, ...changes }: DayView) {
   };
 
   return (
-    <div className="grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+    <div className="grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_24rem] xl:grid-rows-[auto_1fr]">
       <div className="space-y-3 xl:col-start-2 xl:space-y-6">
         <YuyuPanel about={ready && !past ? progress : undefined} />
         {ready && day.firstDay && (
@@ -42,7 +43,7 @@ export function Overview({ day, reload, goTo, ...changes }: DayView) {
 
       <section
         aria-labelledby="day-title"
-        className="xl:col-start-1 xl:row-start-1"
+        className="xl:col-start-1 xl:row-span-2 xl:row-start-1"
       >
         {/* Takes focus only when what had it goes away, so it needs no focus ring. */}
         <h1
@@ -63,6 +64,13 @@ export function Overview({ day, reload, goTo, ...changes }: DayView) {
         )}
         {ready && <HabitLists day={day} title={title} {...changes} />}
       </section>
+
+      {/* Below the habits on a phone, so those are on the first screen */}
+      {ready && day.firstDay && (
+        <div className="max-w-96 xl:col-start-2">
+          <MonthCard date={day.date} today={day.today} loads={day.loads} />
+        </div>
+      )}
     </div>
   );
 }

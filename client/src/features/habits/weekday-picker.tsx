@@ -1,4 +1,4 @@
-import { shortName, weekdayNames } from "./weekday-names";
+import { shortName, weekdayNames } from "@/dates";
 
 interface Props {
   chosen: number[];

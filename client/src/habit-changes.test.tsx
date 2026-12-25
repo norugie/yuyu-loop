@@ -342,7 +342,9 @@ describe("the form of a habit", () => {
     form.name().focus();
     form.save();
     await gone("Stretch: done");
-    expect(document.activeElement).toBe(screen.getByRole("heading"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
 
     goTo("Habits");
     await screen.findByRole("button", { name: "Edit: Stretch" });
@@ -442,7 +444,9 @@ describe("archiving", () => {
     archive.focus();
     fireEvent.click(archive);
     await gone("Stretch: done");
-    expect(document.activeElement).toBe(screen.getByRole("heading"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
     expect(screen.queryByRole("progressbar")).toBeNull();
 
     goTo("Habits");
