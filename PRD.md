@@ -1,6 +1,6 @@
 # PRD — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Owner: Youmu · Last updated: 2026-12-23
+Status: **approved** (PR 1, 2026-12-23) · Owner: Youmu
 
 Features F1 to F5 are a proposal based on the research in section 8. F8 (goals) was asked for by Youmu; its details are a proposal. Youmu approved them by merging PR 1. F15 was added after that.
 

@@ -1,6 +1,6 @@
 # TASKS — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
+Status: **approved** (PR 1, 2026-12-23)
 
 How to use this file:
 - Work on **one task at a time**, top to bottom, following the loop in `CLAUDE.md`.
@@ -66,13 +66,14 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 - **Verify:** `npm run check` passes. In the real app, add a habit, mark it done, reload, and it is still done.
 
 ### 2.6 Phase review
-- [ ] Remove duplicate and dead code, fix docs that no longer match, shorten `CLAUDE.md`, and turn repeated mistakes into checks. End every later phase with this task too.
+- [x] Remove duplicate and dead code, fix docs that no longer match, shorten `CLAUDE.md`, and turn repeated mistakes into checks. End every later phase with this task too.
 - **Verify:** `npm run check` passes and behaviour is unchanged.
 
 ## Phase 3 — Rest of the first version
 Each one is split further, if needed, when it's next.
 
 - [ ] 3.1 All three schedules, editing and archiving. Covers: AC1.2 to AC1.6. **Verify:** integration tests, then try each one in the app.
+  - Also close a gap from 2.5: if the connection drops right after a new habit is saved, and the list can't be loaded either, trying again adds it twice. Send a request key with each new habit and save it with the habit, unique, so a repeat is recognised. This needs a migration.
 - [ ] 3.2 Skipping and filling in past days. Covers: AC2.3, AC2.6, AC2.7. **Verify:** integration tests, then try each one in the app.
 - [ ] 3.3 🧑‍🎓 Streak and completion rules, with the E1 table written first. Covers: AC3.1 to AC3.6, E1. **Verify:** E1 matches 100%.
 - [ ] 3.4 Habit details with the month calendar. Covers: AC3.7. **Verify:** compare one month with the database by hand, and check it in grayscale.

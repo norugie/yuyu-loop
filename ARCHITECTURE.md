@@ -1,31 +1,29 @@
 # ARCHITECTURE — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
-
-Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The logs, metrics and traces rows were added after that.
+Status: **approved** (PR 1, 2026-12-23)
 
 ## 1. Stack
 | Part | Choice | Why |
 |---|---|---|
 | Language | TypeScript, `strict`, ES modules | Youmu's choice, for both frontend and backend |
-| Runtime | Node.js 26 LTS *(proposed)* | Current LTS line. Vite, Vitest and the Taste skill all support it |
-| Packages | npm workspaces *(proposed)* | Comes with Node, so there is nothing extra to install |
+| Runtime | Node.js 26 LTS | Current LTS line. Vite, Vitest and the Taste skill all support it |
+| Packages | npm workspaces | Comes with Node, so there is nothing extra to install |
 | Frontend | React 19 + Vite 8 | Youmu's choice |
 | Styling | Tailwind CSS 4 + shadcn/ui on Base UI, with Lucide icons | Youmu's choice. shadcn/ui copies component code into the repo, so it can be restyled freely. Base UI is its default since July 2026 |
 | Design help | [Taste Skill](https://github.com/Leonxlnx/taste-skill) (MIT) | Youmu's choice. It guides Claude and is not part of the app |
 | Backend | Express 5 | Youmu's choice |
-| Database | PostgreSQL 18 *(version proposed)* | Version 19 came out in November 2026, but the Windows installer page still lists 18 as its newest |
+| Database | PostgreSQL 18 | Version 19 came out in November 2026, but the Windows installer page still lists 18 as its newest |
 | Database access | Drizzle ORM 0.45 + Drizzle Kit, with the `pg` driver | Drizzle is Youmu's choice. 0.45 is the stable release; 1.0 is still a release candidate |
-| Validation | Zod *(proposed)* | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
-| Tests | Vitest + Supertest *(proposed)* | Vitest shares Vite's setup. Supertest calls the real Express app |
+| Validation | Zod | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
+| Tests | Vitest + Supertest | Vitest shares Vite's setup. Supertest calls the real Express app |
 | Page tests | Testing Library + happy-dom | They click and type in the real components without a browser. happy-dom needs fewer packages than jsdom |
-| Format and lint | Biome *(proposed)* | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
+| Format and lint | Biome | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
 | Folder rules | dependency-cruiser 18.9 | Follows every import to the real file, so each rule is written once in `.dependency-cruiser.js` |
 | Unused code | knip 6.58 | Finds files, exports and packages that nothing uses |
 | Copy-paste | jscpd 5.4 | Finds copied blocks of about 50 tokens or more |
-| Logs | Pino *(proposed)* | Writes one JSON object per line, so logs can be searched by field |
-| Metrics and dashboards | Prometheus + Grafana OSS *(proposed, Phase 4)* | Free, widely used, and both run on Windows without Docker |
-| Traces | OpenTelemetry *(proposed, Phase 4)* | An open standard, so the code isn't tied to one tool |
+| Logs | Pino | Writes one JSON object per line, so logs can be searched by field |
+| Metrics and dashboards | Prometheus + Grafana OSS (Phase 4) | Free, widely used, and both run on Windows without Docker |
+| Traces | OpenTelemetry (Phase 4) | An open standard, so the code isn't tied to one tool |
 
 **Not used, on purpose:** any LLM, paid services, Turborepo (two packages don't need it), Docker (can be reconsidered for the VPS), a global state library.
 
@@ -46,7 +44,7 @@ Pure functions -- 5. work out due habits, streaks and rates from the check-ins
 Browser      -- 6. shows the result, and picks Yuyu's line from the character data
 ```
 
-The client and the server share the definition of each request and answer, in `shared/`. If one side changes, the type check fails on the other. The server checks each request against it, and the page checks each habit answer.
+The client and the server share the definition of each request and answer, in `shared/`. If one side changes, the type check fails on the other. The server checks each request against it, and the page checks each answer.
 
 ### Routes
 | Route | Does | Answers |
@@ -79,7 +77,7 @@ yuyu-loop/
   client/                 React app
     src/
       features/           one folder per feature: habits, server-status, theme, yuyu
-      components/         what several features use, such as the progress bar
+      components/         what several features use, such as the retry button
       components/ui/      shadcn/ui components
       App.tsx             puts the features on the page
       index.css           the colors and the font
@@ -134,6 +132,8 @@ Full check command: `npm run check`. It runs Biome, dependency-cruiser, knip, js
 | Tests | Vitest, Supertest, a PostgreSQL test database | yes | yes |
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
 
+`README.md` says how to set up a fresh copy.
+
 ### Changing the database
 1. Edit `server/src/db/schema.ts`.
 2. `npm run db:generate -- --name what_changed` writes the SQL to `server/drizzle/`. Read it, then commit it.
@@ -144,7 +144,7 @@ Full check command: `npm run check`. It runs Biome, dependency-cruiser, knip, js
 - **Kept out of the logs:** passwords, database addresses, request bodies, URLs, and habit and goal names. Drizzle and PostgreSQL put saved values in their error messages, so a database error is logged with only its type, code, constraint, table and stack frames.
 - **Untrusted input and where it enters:** every request to `/api`. Zod validates it before anything else runs. React escapes text when showing it.
 - **Who can do what:** in development the server listens on `localhost` only. Before going online, the app needs a login (F6), HTTPS, and a database user with only the access it needs.
-- **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing.
+- **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing or updating it.
 
 ## 7. Observability
 | Signal | Question it answers | Example here |
@@ -170,7 +170,7 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 - How the VPS will run the app: provider, operating system, and process manager.
 
 ## Sources (checked 2026-12-23)
-- Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.5, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
+- Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.6, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
 - dependency-cruiser 18.9.1, knip 6.58.0 and jscpd 5.4.4: npm registry, checked 2026-12-24
 - zod 4.6.7, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 and happy-dom 21.0.4: npm registry, checked 2026-12-24
 - Time zone rules: https://raw.githubusercontent.com/eggert/tz/main/NEWS, checked 2026-12-24

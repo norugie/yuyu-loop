@@ -1,6 +1,6 @@
 # DESIGN — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
+Status: **approved** (PR 1, 2026-12-23)
 
 ## 1. Principles
 - **No gradients and no glass.** Use solid colors. That rules out blurred translucent panels, glows and gradient text too.
@@ -13,6 +13,8 @@ Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
 These rules win if the Taste Skill suggests something else.
 
 ## 2. Screens and flows
+This covers the whole first version, and so does section 5. `TASKS.md` says what is built.
+
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
 | Dashboard | See and finish today's habits | Mark done, skip, undo, add a habit | F2, F4, F5 |
@@ -23,7 +25,7 @@ These rules win if the Taste Skill suggests something else.
 
 ## 3. Visual language
 - Light and dark mode are both in the first version (AC5.5).
-- Youmu's four main colors: deep teal `#072a30`, teal `#194b4c`, stone `#c9c1b4`, amber `#e5a657`. The other colors below are supporting shades, open to change in task 2.4.
+- Youmu's four main colors: deep teal `#072a30`, teal `#194b4c`, stone `#c9c1b4`, amber `#e5a657`. The other colors below are supporting shades, approved with the sample page in task 2.4.
 
 | Token | Light | Dark |
 |---|---|---|
@@ -54,14 +56,14 @@ The app's copy of this table is `client/src/index.css`, the only file that defin
 - Yuyu: a die-cut sticker standing directly on the page, with a thick white outline and a thin edge outside it. CSS draws both around the picture's own shape, so **the artwork needs a transparent background** and no outline of its own. PNG, WebP and SVG all work.
 - The picture has a fixed 4:5 frame (80 × 100 px, and 144 × 180 px from 1024 px), so the final artwork can replace the placeholder without moving the layout.
 - Yuyu's line is in a speech bubble beside her, in the card color, with a tail pointing at her. It grows with the line.
-- Small touches of Yuyu *(proposed)*: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a pale dumpling with a dark outline rides the progress bar.
+- Small touches of Yuyu: the day's list is "Today's menu", a done habit is painted over with a flat amber brush stroke, and a pale dumpling with a dark outline rides the progress bar.
 
 ## 4. Yuyu's voice
 Youmu's description:
 
 > Yuyu is very cheerful and friendly. Her playful, good-humoured personality and courtesan-like charm can have a disarming effect. She's a good artist, excelling in wordplay, dance, and calligraphy, so she would often make a lot of remarks that may be related to some poem or food or death or something bizarre. She can sometimes overlook the obvious so people would tend to think she's an airhead or a ditz, but she is actually incredibly smart, cunning and perceptive.
 
-How that turns into lines *(proposed)*:
+How that turns into lines:
 - **Short:** one or two sentences, so a line never slows down a check-in.
 - **Mix the subjects:** wordplay, poems, dance, calligraphy, food, death, and the odd bizarre thought.
 - **Airy first, sharp second:** she seems to miss the point, then shows she noticed everything.
@@ -86,7 +88,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Component | Variants | States |
 |---|---|---|
 | Habit row | open, done, skipped | default, hover, focus, saving, failed to save |
-| Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing |
+| Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing, quiet while there is no list |
 | Today's progress | bar with a short count, such as "2 of 4" | default, nothing due (not shown) |
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |

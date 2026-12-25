@@ -3,8 +3,10 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- Phase: 2 (skeleton and first working slice)
-- Next task: 2.6 phase review
+- **Phase 2 is done.** The app runs locally with real daily habits: add, tick, undo, a failed save can be tried again, and Yuyu reacts to the day.
+- **Next:** task 3.1, all three schedules, editing and archiving.
+- **Not built yet:** goals, streaks, skipping, past days, removing a habit, login.
+- **Known gaps:** a new habit can be added twice after a dropped connection (fixed in 3.1). The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -14,6 +16,11 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 2.6, phase review)
+- **Done:** `CLAUDE.md` is shorter, without what the checks already enforce. Docs match the code again, and "Last updated" lines are gone because git knows the dates. New `README.md` with the setup, tried on a fresh copy. The page now checks the health answer with Zod too. The tests share one logger that records.
+- **Broke (and why):** Nothing. No mistake had happened twice without a check already covering it, so there is no new check.
+- **Next:** Task 3.1.
 
 ### 2026-12-24 (task 2.5, first slice)
 - **Done:** Daily habits are real: add, tick, undo, and they are still there after a reload. "Today" follows `APP_TIMEZONE`. A failed save says so and offers "Try again". Yuyu's line follows how much is done. The sample data, goal card and Skip button are gone until Phase 3. The page has its own tests now. No migration was needed.
