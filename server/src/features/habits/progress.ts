@@ -8,6 +8,21 @@ import { placeOn, type Schedule, scheduleOn } from "./schedule.ts";
 type CheckIns = ReadonlyMap<string, CheckInStatus>;
 
 /**
+ * What a day was for a habit. Nothing if it doesn't count: when it was skipped,
+ * not due or archived. The streak, the rate and the month all follow this.
+ */
+export function countedOn(
+  date: string,
+  history: Schedule[],
+  checkIns: CheckIns,
+): "done" | "open" | undefined {
+  const checkIn = checkIns.get(date);
+  const schedule = scheduleOn(history, date);
+  if (!schedule || placeOn(date, schedule, checkIn) !== "due") return undefined;
+  return checkIn === "skipped" ? undefined : (checkIn ?? "open");
+}
+
+/**
  * The days that were either done or missed, oldest first. Skipped days and an
  * open today are neither, so they are left out.
  */
@@ -17,13 +32,9 @@ function decidedDays(today: string, history: Schedule[], checkIns: CheckIns) {
   const [firstDay] = history.map(({ startDate }) => startDate).sort();
   if (!firstDay) return days;
   for (let date = firstDay; date <= today; date = addDays(date, 1)) {
-    const checkIn = checkIns.get(date);
-    const schedule = scheduleOn(history, date);
-    const isDue = schedule && placeOn(date, schedule, checkIn) === "due";
-    const isOpenToday = !checkIn && date === today;
-    if (isDue && !isOpenToday && checkIn !== "skipped") {
-      days.push({ date, done: checkIn === "done" });
-    }
+    const state = countedOn(date, history, checkIns);
+    if (state === "done") days.push({ date, done: true });
+    if (state === "open" && date < today) days.push({ date, done: false });
   }
   return days;
 }

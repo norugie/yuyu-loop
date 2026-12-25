@@ -1,4 +1,4 @@
-import { and, asc, eq, lte, min } from "drizzle-orm";
+import { and, asc, between, eq, min } from "drizzle-orm";
 import type {
   CheckInStatus,
   DayAnswer,
@@ -63,7 +63,11 @@ async function findOnDay(
 }
 
 /** Every check-in up to a day, by habit and then by date */
-async function findCheckIns(db: Database, until: string) {
+export async function findCheckIns(
+  db: Database,
+  until: string,
+  from = "0001-01-01",
+) {
   const rows = await db
     .select({
       habitId: checkIns.habitId,
@@ -71,7 +75,7 @@ async function findCheckIns(db: Database, until: string) {
       status: checkIns.status,
     })
     .from(checkIns)
-    .where(lte(checkIns.date, until));
+    .where(between(checkIns.date, from, until));
   const byHabit = new Map<number, Map<string, CheckInStatus>>();
   for (const { habitId, date, status } of rows) {
     const days = byHabit.get(habitId) ?? new Map<string, CheckInStatus>();
