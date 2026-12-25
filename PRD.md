@@ -51,6 +51,7 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC1.9** WHEN the same new habit is sent twice, for example because the first answer got lost, THE app SHALL save it once. [int]
 - **AC1.10** THE app SHALL list the habits that aren't due today, and the archived ones, in a closed section under today's habits. Each can be changed or restored there. [int]
 - **AC1.11** WHEN a schedule change, archiving or restoring comes from a page that still shows an earlier day, THE app SHALL leave that day as it is, and count the change from today. [int]
+- **AC1.12** WHEN Youmu goes to another day while a habit's form is open, THE app SHALL keep the form and what was typed, and show it again when they come back to today. [int]
 
 ### F2. Check in (MVP)
 - **AC2.1** WHEN the dashboard opens, THE app SHALL list the habits due today with their status: open, done or skipped. [int]
@@ -73,8 +74,10 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC3.4** WHILE today is open, THE app SHALL leave it out: it doesn't break the streak or lower the completion rate. [eval]
 - **AC3.5** WHEN a counted day before today has no check-in, THE app SHALL end the current streak and keep the longest streak. [eval]
 - **AC3.6** THE app SHALL show each habit's completion rate: how many of the counted days were done in the 30 days that end today, leaving out skipped days. When no day is left, there is no rate. [eval]
-- **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone. [manual]
+- **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone, with the longest streak and the completion rate. The months go from the one the habit started in up to this one. [int] [manual]
 - **AC3.8** THE app SHALL show each habit's current streak beside its name on today's list, such as "6 days". It shows nothing at 0 or on a past day, and never points out a streak that ended. [int]
+- **AC3.9** WHEN Youmu clicks a day in the calendar, THE app SHALL go to that day, where the habit can be corrected. Only days before today on which the habit was due can be clicked. [int]
+- **AC3.10** WHEN the calendar can't be loaded, THE app SHALL say so in its place and offer a retry, and the habit can still be edited. [int]
 
 ### F4. Yuyu (MVP)
 - **AC4.1** WHEN the dashboard opens, THE app SHALL show Yuyu's placeholder image and a line that fits today's progress: nothing done, some done, all done, or nothing due. [unit]
