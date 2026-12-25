@@ -3,10 +3,10 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, tick, undo, a failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** task 3.1b, renaming, changing the schedule and archiving.
-- **Not built yet:** goals, streaks, skipping, past days, changing or removing a habit, login.
-- **Known gaps:** until 3.1b, a habit that isn't due today can't be seen anywhere. The reason shown for a failed load can be old until "Try again" is pressed.
+- **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, rename, change, archive, restore, tick and undo. A failed save can be tried again, and Yuyu reacts to the day.
+- **Next:** task 3.2, skipping and filling in past days.
+- **Not built yet:** goals, streaks, skipping, past days, login.
+- **Known gaps:** the reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -16,6 +16,12 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 3.1b, renaming, editing and archiving)
+- **Done:** Clicking a name edits it in place. The pencil opens a form for the name, the days and archiving. "Other habits" holds what isn't due today and what is archived. A change of days, archiving and restoring start a new row in the schedule history today, so past days keep theirs. No migration was needed.
+- **Decided:** Leaving the name field saves it, unless the name is wrong: then the old one comes back. A click elsewhere lands first, so the page can't move under it. Each kind of change has its own request that can be repeated.
+- **Broke (and why):** Nothing.
+- **Next:** Task 3.2.
 
 ### 2026-12-24 (task 3.1a, schedules)
 - **Done:** A habit is for every day or chosen weekdays, and shows on those days. When it isn't due today, the form says when it comes first. Schedules have their own table with a row per change, so a later change won't touch past days. A new habit carries a request id, so a repeat is saved once. Times per week was dropped (Youmu's choice).
