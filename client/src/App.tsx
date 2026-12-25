@@ -70,7 +70,7 @@ export function App() {
                   ))}
                 </ul>
               )}
-              <HabitForm onAdd={add} />
+              <HabitForm today={today.date} onAdd={add} />
             </>
           )}
         </section>

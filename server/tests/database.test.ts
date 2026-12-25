@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../src/db/connection.ts";
-import { checkIns, goals, habits } from "../src/db/schema.ts";
+import { checkIns, goals, habitSchedules, habits } from "../src/db/schema.ts";
 import {
   checkedTestUrl,
   clearTables,
@@ -15,16 +15,10 @@ beforeAll(async () => {
 beforeEach(() => clearTables(db));
 afterAll(() => db?.$client.end());
 
-const daily = {
-  name: "Stretch",
-  scheduleType: "daily",
-  startDate: "2026-12-24",
-} as const;
-
 async function addHabit(values: Partial<typeof habits.$inferInsert> = {}) {
   const [habit] = await db
     .insert(habits)
-    .values({ ...daily, ...values })
+    .values({ name: "Stretch", ...values })
     .returning();
   if (!habit) throw new Error("no habit returned");
   return habit;
@@ -54,6 +48,7 @@ it("builds the tables from an empty database", async () => {
   expect(rows.map((row) => row.table_name)).toEqual([
     "check_ins",
     "goals",
+    "habit_schedules",
     "habits",
   ]);
 });
@@ -93,30 +88,54 @@ describe("check-ins", () => {
 });
 
 describe("habits", () => {
-  it.each<Partial<typeof habits.$inferInsert>>([
-    { scheduleType: "daily" },
-    { scheduleType: "weekdays", weekdays: [0, 6] },
-    { scheduleType: "weekly", weeklyTarget: 1 },
-    { scheduleType: "weekly", weeklyTarget: 7 },
-  ])("accepts %j", async (schedule) => {
-    expect(await addHabit(schedule)).toMatchObject(schedule);
+  it("refuses a blank name", async () => {
+    await expect(addHabit({ name: " \t\n" })).rejects.toMatchObject(
+      refusedBy("habits_name_not_blank"),
+    );
   });
 
-  const weekdaysRule = "habits_weekdays_fit_schedule";
-  const targetRule = "habits_weekly_target_fits_schedule";
-  it.each<[string, Partial<typeof habits.$inferInsert>]>([
-    [weekdaysRule, { scheduleType: "weekdays" }],
-    [weekdaysRule, { scheduleType: "weekdays", weekdays: [] }],
-    [weekdaysRule, { scheduleType: "weekdays", weekdays: [7] }],
-    [weekdaysRule, { scheduleType: "weekdays", weekdays: [1, -1] }],
-    [weekdaysRule, { scheduleType: "daily", weekdays: [1] }],
-    [targetRule, { scheduleType: "weekly" }],
-    [targetRule, { scheduleType: "weekly", weeklyTarget: 0 }],
-    [targetRule, { scheduleType: "weekly", weeklyTarget: 8 }],
-    [targetRule, { scheduleType: "daily", weeklyTarget: 3 }],
-    ["habits_name_not_blank", { name: " \t\n" }],
-  ])("%s refuses %j", async (constraint, values) => {
-    await expect(addHabit(values)).rejects.toMatchObject(refusedBy(constraint));
+  it("AC1.9: refuses the same request id twice, but allows habits without one", async () => {
+    const requestId = "11111111-1111-4111-8111-111111111111";
+    await addHabit({ requestId });
+    await expect(addHabit({ requestId })).rejects.toMatchObject(
+      refusedBy("habits_request_id_unique"),
+    );
+    await addHabit();
+    await addHabit();
+  });
+});
+
+describe("schedules", () => {
+  const addSchedule = async (weekdays: number[]) => {
+    const { id: habitId } = await addHabit();
+    const schedule = { habitId, startDate: "2026-12-24", weekdays };
+    await db.insert(habitSchedules).values(schedule);
+    return schedule;
+  };
+
+  it.each([[[0]], [[6]], [[0, 1, 2, 3, 4, 5, 6]]])(
+    "accepts the weekdays %j",
+    async (weekdays) => {
+      await addSchedule(weekdays);
+    },
+  );
+
+  it.each([[[]], [[7]], [[-1]], [[1, 1]], [[1, 8]], [[1, null as never]]])(
+    "refuses the weekdays %j",
+    async (weekdays) => {
+      await expect(addSchedule(weekdays)).rejects.toMatchObject(
+        refusedBy("habit_schedules_weekdays_valid"),
+      );
+    },
+  );
+
+  it("refuses two schedules of a habit that start on the same day", async () => {
+    const schedule = await addSchedule([1]);
+    await expect(
+      db.insert(habitSchedules).values({ ...schedule, archived: true }),
+    ).rejects.toMatchObject(
+      refusedBy("habit_schedules_habit_id_start_date_pk"),
+    );
   });
 });
 

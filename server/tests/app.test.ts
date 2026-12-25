@@ -36,12 +36,8 @@ function setup(db = testDb) {
     throw new Error("too late");
   });
   testRoutes.post("/api/test/bad-habit", async (req, res) => {
-    // Refused by the database: a weekly habit needs a weekly target.
-    await db.insert(habits).values({
-      name: req.body.name,
-      scheduleType: "weekly",
-      startDate: "2026-12-24",
-    });
+    // Refused by the database: there is no such goal.
+    await db.insert(habits).values({ name: req.body.name, goalId: 999 });
     res.end();
   });
   testRoutes.get("/api/test/never-answers", () => {});
@@ -180,8 +176,8 @@ it("AC15.3: logs a failed query without the values in it", async () => {
     msg: "unexpected error",
     requestId: res.body.requestId,
     error: "DrizzleQueryError",
-    code: "23514",
-    constraint: "habits_weekly_target_fits_schedule",
+    code: "23503",
+    constraint: "habits_goal_id_goals_id_fk",
     table: "habits",
     stack: expect.stringMatching(/^at /),
   });

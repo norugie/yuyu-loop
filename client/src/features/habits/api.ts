@@ -1,6 +1,7 @@
 import {
-  type SavedHabit,
-  savedHabit,
+  type AddedHabit,
+  addedHabit,
+  type NewHabit,
   type TodayAnswer,
   todayAnswer,
 } from "../../../../shared/habits";
@@ -18,14 +19,14 @@ export async function fetchToday(): Promise<TodayAnswer> {
   return todayAnswer.parse(await res.json());
 }
 
-export async function saveHabit(name: string): Promise<SavedHabit> {
+export async function saveHabit(habit: NewHabit): Promise<AddedHabit> {
   const res = await send("/api/habits", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(habit),
   });
   if (res.status !== 201) throw new Error(`answer ${res.status}`);
-  return savedHabit.parse(await res.json());
+  return addedHabit.parse(await res.json());
 }
 
 export async function saveStatus(

@@ -2,67 +2,111 @@ import { type FormEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { habitName } from "../../../../shared/habits";
+import {
+  type AddedHabit,
+  type NewHabit,
+  newHabit,
+} from "../../../../shared/habits";
+import { weekdayLabel } from "./day-label";
+import { WeekdayPicker } from "./weekday-picker";
 
 type State =
-  { is: "ready" | "saving" | "failed" } | { is: "invalid"; message: string };
+  | { is: "ready" | "saving" | "failed" }
+  | { is: "invalid"; field: "name" | "weekdays"; message: string }
+  | { is: "added"; firstDay: string };
 
-/** onAdd says whether the habit was saved. */
-export function HabitForm({
-  onAdd,
-}: {
-  onAdd: (name: string) => Promise<boolean>;
-}) {
+interface Props {
+  /** The day the list is for */
+  today: string;
+  /** Gives nothing if the habit couldn't be saved. */
+  onAdd: (habit: NewHabit) => Promise<AddedHabit | undefined>;
+}
+
+const isSame = (a: NewHabit, b: NewHabit) =>
+  a.name === b.name && a.weekdays.join() === b.weekdays.join();
+
+export function HabitForm({ today, onAdd }: Props) {
   const [state, setState] = useState<State>({ is: "ready" });
   const input = useRef<HTMLInputElement>(null);
+  /** What was sent but not confirmed. It may have been saved. */
+  const unconfirmed = useRef<NewHabit>(undefined);
   const saving = state.is === "saving";
+  const invalid = state.is === "invalid" ? state.field : undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
     const form = event.currentTarget;
-    input.current?.focus();
+    const values = new FormData(form);
 
-    const name = habitName.safeParse(input.current?.value);
-    if (!name.success) {
-      const message = name.error.issues[0]?.message ?? "";
-      setState({ is: "invalid", message });
+    const { data, error } = newHabit.safeParse({
+      requestId: crypto.randomUUID(),
+      name: values.get("name"),
+      weekdays: values.getAll("weekdays").map(Number),
+    });
+    if (error) {
+      const [issue] = error.issues;
+      const field = issue?.path[0] === "weekdays" ? "weekdays" : "name";
+      form.querySelector<HTMLInputElement>(`[name=${field}]`)?.focus();
+      setState({ is: "invalid", field, message: issue?.message ?? "" });
       return;
     }
+
+    input.current?.focus();
+    // Sending the same habit again keeps its request id, so it is saved once.
+    const last = unconfirmed.current;
+    const habit = last && isSame(last, data) ? last : data;
+    unconfirmed.current = habit;
     setState({ is: "saving" });
-    const saved = await onAdd(name.data);
-    if (saved) form.reset();
-    setState({ is: saved ? "ready" : "failed" });
+    const added = await onAdd(habit);
+    if (!added) {
+      setState({ is: "failed" });
+      return;
+    }
+    unconfirmed.current = undefined;
+    form.reset();
+    setState({ is: "added", firstDay: added.firstDay });
   }
 
+  const edited = () => setState({ is: "ready" });
+
   return (
-    <form noValidate onSubmit={submit} className="border-t pt-5">
+    <form noValidate onSubmit={submit} className="space-y-3 border-t pt-5">
       <Label htmlFor="habit-name" className="sr-only">
         Habit name
       </Label>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Input
-          ref={input}
-          id="habit-name"
-          name="name"
-          autoComplete="off"
-          readOnly={saving}
-          aria-invalid={state.is === "invalid"}
-          aria-describedby="habit-name-error"
-          onChange={() => setState({ is: "ready" })}
+      <Input
+        ref={input}
+        id="habit-name"
+        name="name"
+        autoComplete="off"
+        readOnly={saving}
+        aria-invalid={invalid === "name"}
+        aria-describedby="habit-error"
+        onChange={edited}
+      />
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between">
+        <WeekdayPicker
+          invalid={invalid === "weekdays"}
+          describedBy="habit-error"
+          disabled={saving}
+          onChange={edited}
         />
         <Button type="submit" aria-disabled={saving}>
           {saving ? "Saving…" : "Add habit"}
         </Button>
       </div>
-      <p
-        id="habit-name-error"
-        role="alert"
-        className="mt-1.5 text-base font-medium text-destructive"
-      >
-        {state.is === "invalid" && state.message}
-        {state.is === "failed" && "Couldn't save. Try again."}
-      </p>
+      <div className="text-base font-medium">
+        <p id="habit-error" role="alert" className="text-destructive">
+          {state.is === "invalid" && state.message}
+          {state.is === "failed" && "Couldn't save. Try again."}
+        </p>
+        <p role="status">
+          {state.is === "added" &&
+            state.firstDay > today &&
+            `First up on ${weekdayLabel(state.firstDay)}.`}
+        </p>
+      </div>
     </form>
   );
 }

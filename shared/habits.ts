@@ -5,7 +5,7 @@ export const calendarDate = z.iso.date();
 
 const maxNameLength = 100;
 
-export const habitName = z
+const habitName = z
   .string("Give the habit a name first.")
   .trim()
   .min(1, "Give the habit a name first.")
@@ -17,15 +17,42 @@ export const habitName = z
     "Use letters, numbers or symbols in the name.",
   );
 
+/** The days a habit is for, from 0 (Sunday) to 6 (Saturday), in that order */
+const habitWeekdays = z
+  .array(
+    z.literal([0, 1, 2, 3, 4, 5, 6], "The days must be numbers from 0 to 6."),
+    "Pick at least one day.",
+  )
+  .min(1, "Pick at least one day.")
+  .refine(
+    (days) => new Set(days).size === days.length,
+    "Send each day only once.",
+  )
+  .transform((days) => days.toSorted());
+export type Weekday = z.infer<typeof habitWeekdays>[number];
+
 export const newHabit = z.object(
-  { name: habitName },
+  {
+    /** Sending the same id again never adds a second habit (AC1.9). */
+    requestId: z.uuid("The request id isn't valid."),
+    name: habitName,
+    weekdays: habitWeekdays,
+  },
   "Send the habit as a JSON object.",
 );
+export type NewHabit = z.infer<typeof newHabit>;
+
+export const addedHabit = z.object({
+  id: z.int(),
+  /** The first day it is due, today or later */
+  firstDay: calendarDate,
+});
+export type AddedHabit = z.infer<typeof addedHabit>;
 
 const habitStatus = z.enum(["open", "done", "skipped"]);
 export type HabitStatus = z.infer<typeof habitStatus>;
 
-export const savedHabit = z.object({
+const savedHabit = z.object({
   id: z.int(),
   name: z.string(),
   /** The status on the day that was asked for */

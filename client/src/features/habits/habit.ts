@@ -1,4 +1,5 @@
 import type {
+  AddedHabit,
   HabitStatus,
   SavedHabit,
   TodayAnswer,
@@ -55,8 +56,13 @@ export function withFailedLoad(old: Today): Today {
     : { state: "failed" };
 }
 
-export function withHabit(old: Today, habit: Habit): Today {
-  return old.state === "ready"
-    ? { ...old, habits: [...old.habits, habit] }
-    : old;
+/** Adds a new habit to the list if it belongs there and isn't there yet. */
+export function withAdded(
+  old: Today,
+  { id, firstDay }: AddedHabit,
+  name: string,
+): Today {
+  if (old.state !== "ready" || firstDay !== old.date) return old;
+  if (old.habits.some((habit) => habit.id === id)) return old;
+  return { ...old, habits: [...old.habits, { id, name, status: "open" }] };
 }

@@ -11,7 +11,7 @@ import {
 } from "vitest";
 import { createApp } from "../src/app.ts";
 import { createDatabase, type Database } from "../src/db/connection.ts";
-import { checkIns, habits } from "../src/db/schema.ts";
+import { checkIns, habitSchedules, habits } from "../src/db/schema.ts";
 import { createLogger } from "../src/logging.ts";
 import { dayAt } from "../src/today.ts";
 import { recordingLogger } from "./recording-logger.ts";
@@ -39,10 +39,32 @@ function api(database = db) {
   );
 }
 
-async function add(name = "Stretch"): Promise<number> {
-  const res = await api().post("/api/habits").send({ name }).expect(201);
+const everyDay = [0, 1, 2, 3, 4, 5, 6];
+const thursday = 4; // 24 December 2026 is a Thursday
+const friday = 5;
+const newHabit = (values = {}) => ({
+  requestId: crypto.randomUUID(),
+  name: "Stretch",
+  weekdays: everyDay,
+  ...values,
+});
+
+async function add(name = "Stretch", weekdays = everyDay): Promise<number> {
+  const res = await api()
+    .post("/api/habits")
+    .send(newHabit({ name, weekdays }))
+    .expect(201);
   return res.body.id;
 }
+
+/** What part 2 of task 3.1 will do: a new schedule from a day on. */
+const addSchedule = (
+  habitId: number,
+  startDate: string,
+  weekdays: number[],
+  archived = false,
+) =>
+  db.insert(habitSchedules).values({ habitId, startDate, weekdays, archived });
 const checkIn = (id: number | string, date = today) =>
   `/api/habits/${id}/check-ins/${date}`;
 const statuses = async () =>
@@ -51,32 +73,69 @@ const statuses = async () =>
   );
 
 describe("adding a habit", () => {
-  it("AC1.1, AC1.2: saves a daily habit that starts today, and lists it", async () => {
+  it("AC1.1, AC1.2: saves a habit that starts today, and lists it", async () => {
     const res = await api()
       .post("/api/habits")
-      .send({ name: "  Read 📚 for 20 minutes " });
+      .send(newHabit({ name: "  Read 📚 for 20 minutes " }));
     expect(res.status).toBe(201);
-    const habit = { id: 1, name: "Read 📚 for 20 minutes", status: "open" };
-    expect(res.body).toEqual(habit);
+    expect(res.body).toEqual({ id: 1, firstDay: today });
 
-    expect(await db.select().from(habits)).toMatchObject([
-      { name: habit.name, scheduleType: "daily", startDate: today },
+    expect(await db.select().from(habitSchedules)).toEqual([
+      { habitId: 1, startDate: today, weekdays: everyDay, archived: false },
     ]);
     const list = await api().get("/api/today").expect(200);
-    expect(list.body).toEqual({ date: today, habits: [habit] });
+    expect(list.body).toEqual({
+      date: today,
+      habits: [{ id: 1, name: "Read 📚 for 20 minutes", status: "open" }],
+    });
+  });
+
+  it("AC1.1: says when a habit for other days comes first", async () => {
+    const res = await api()
+      .post("/api/habits")
+      .send(newHabit({ weekdays: [3, 1] }));
+    expect(res.body).toEqual({ id: 1, firstDay: "2026-12-28" });
+    expect(await db.select().from(habitSchedules)).toMatchObject([
+      { weekdays: [1, 3] },
+    ]);
+    expect(await statuses()).toEqual([]);
+  });
+
+  it("AC1.9: saves a repeated request once, also when both arrive together", async () => {
+    const habit = newHabit();
+    const send = () => api().post("/api/habits").send(habit).expect(201);
+    const answers = [...(await Promise.all([send(), send()])), await send()];
+    for (const { body } of answers) {
+      expect(body).toEqual({ id: answers[0]?.body.id, firstDay: today });
+    }
+    expect(await db.$count(habits)).toBe(1);
+    expect(await db.$count(habitSchedules)).toBe(1);
+
+    await add(habit.name);
+    expect(await db.$count(habits)).toBe(2);
   });
 
   it.each([
     ["no body", undefined, /JSON/],
-    ["a list", ["Stretch"], /JSON/],
-    ["no name", {}, /name first/],
-    ["a number", { name: 5 }, /name first/],
-    ["an empty name", { name: "" }, /name first/],
-    ["only spaces", { name: " \t\u00a0 " }, /name first/],
-    ["only invisible characters", { name: "\u200b\u200d" }, /in the name/],
-    ["a null character", { name: "private\u0000" }, /in the name/],
-    ["half an emoji", { name: "private\ud83d" }, /in the name/],
-    ["a long name", { name: "private".repeat(20) }, /name to 100/],
+    ["a list", [newHabit()], /JSON/],
+    ["no name", newHabit({ name: undefined }), /name first/],
+    ["a number as name", newHabit({ name: 5 }), /name first/],
+    ["an empty name", newHabit({ name: "" }), /name first/],
+    ["only spaces", newHabit({ name: " \t\u00a0 " }), /name first/],
+    ["invisible characters", newHabit({ name: "\u200b\u200d" }), /in the name/],
+    ["a null character", newHabit({ name: "private\u0000" }), /in the name/],
+    ["half an emoji", newHabit({ name: "private\ud83d" }), /in the name/],
+    ["a long name", newHabit({ name: "private".repeat(20) }), /name to 100/],
+    ["no weekdays", newHabit({ weekdays: undefined }), /at least one day/],
+    ["empty weekdays", newHabit({ weekdays: [] }), /at least one day/],
+    ["text as weekdays", newHabit({ weekdays: "private" }), /at least one day/],
+    ["the same day twice", newHabit({ weekdays: [1, 1] }), /day only once/],
+    ["day 7", newHabit({ weekdays: [1, 7] }), /days must be/],
+    ["day -1", newHabit({ weekdays: [-1] }), /days must be/],
+    ["half a day", newHabit({ weekdays: [1.5] }), /days must be/],
+    ["a day as text", newHabit({ weekdays: ["1"] }), /days must be/],
+    ["no request id", newHabit({ requestId: undefined }), /request id/],
+    ["a bad request id", newHabit({ requestId: "private" }), /request id/],
   ])("AC1.3: refuses %s and saves nothing", async (_, body, error) => {
     const res = await api().post("/api/habits").send(body);
     expect(res.status).toBe(400);
@@ -103,20 +162,54 @@ describe("today's list", () => {
       { habitId: done, date: today, status: "done" },
       { habitId: skipped, date: today, status: "skipped" },
     ]);
+    await addSchedule(archived, "2026-12-23", everyDay);
     await db
-      .update(habits)
-      .set({ archivedAt: now })
-      .where(eq(habits.id, archived));
+      .update(habitSchedules)
+      .set({ archived: true })
+      .where(eq(habitSchedules.habitId, archived));
     await db
-      .update(habits)
+      .update(habitSchedules)
       .set({ startDate: tomorrow })
-      .where(eq(habits.id, future));
+      .where(eq(habitSchedules.habitId, future));
 
     const { body } = await api().get("/api/today");
     expect(body.habits).toEqual([
       { id: 1, name: "Open", status: "open" },
       { id: 2, name: "Done", status: "done" },
       { id: 3, name: "Skipped", status: "skipped" },
+    ]);
+  });
+
+  it("AC1.2: shows a habit only on its days", async () => {
+    await add("Thursdays", [thursday]);
+    await add("Fridays", [friday]);
+    const names = async () =>
+      (await api().get("/api/today")).body.habits.map(
+        (habit: { name: string }) => habit.name,
+      );
+    expect(await names()).toEqual(["Thursdays"]);
+    now = new Date("2026-12-25T20:00:00Z");
+    expect(await names()).toEqual(["Fridays"]);
+    now = new Date("2026-12-31T20:00:00Z");
+    expect(await names()).toEqual(["Thursdays"]);
+  });
+
+  it("AC1.8: follows the schedule in force, and keeps a habit that is already checked in", async () => {
+    const yesterday = "2026-12-23";
+    const dropped = await add("Dropped today", [friday]);
+    const ticked = await add("Ticked, then dropped", [friday]);
+    const later = await add("Changes tomorrow", [thursday]);
+    await addSchedule(dropped, yesterday, everyDay);
+    await addSchedule(ticked, yesterday, everyDay);
+    await addSchedule(later, tomorrow, [0]);
+    await db
+      .insert(checkIns)
+      .values({ habitId: ticked, date: today, status: "done" });
+
+    const { body } = await api().get("/api/today");
+    expect(body.habits).toEqual([
+      { id: ticked, name: "Ticked, then dropped", status: "done" },
+      { id: later, name: "Changes tomorrow", status: "open" },
     ]);
   });
 
@@ -167,6 +260,21 @@ describe("checking in", () => {
     expect(await statuses()).toEqual(["done"]);
   });
 
+  it("AC2.9: refuses a day the habit isn't due, but allows undoing", async () => {
+    const id = await add("Fridays", [friday]);
+    await api().put(checkIn(id)).expect(409);
+    expect(await db.$count(checkIns)).toBe(0);
+    await api().delete(checkIn(id)).expect(204);
+
+    await db
+      .insert(checkIns)
+      .values({ habitId: id, date: today, status: "done" });
+    await api().put(checkIn(id)).expect(204);
+    await api().delete(checkIn(id)).expect(204);
+    expect(await db.$count(checkIns)).toBe(0);
+    expect(await statuses()).toEqual([]);
+  });
+
   describe.each(["put", "delete"] as const)("%s", (method) => {
     it.each(["2026-12-23", tomorrow])(
       "refuses %s, because it isn't today",
@@ -180,7 +288,7 @@ describe("checking in", () => {
 
     it("answers 404 for an unknown or archived habit", async () => {
       const id = await add();
-      await db.update(habits).set({ archivedAt: now });
+      await db.update(habitSchedules).set({ archived: true });
       await api()[method](checkIn(id)).expect(404);
       await api()[method](checkIn(99)).expect(404);
       expect(await db.$count(checkIns)).toBe(0);
@@ -207,7 +315,9 @@ it("AC15.1, AC15.3: logs the route patterns, never a name, a date or an id", asy
   await api().get("/api/today");
   await api().put(checkIn(id));
   await api().delete(checkIn(id));
-  await api().post("/api/habits").send({ name: "private\u0000" });
+  await api()
+    .post("/api/habits")
+    .send(newHabit({ name: "private\u0000" }));
 
   await vi.waitFor(() => expect(log.logs()).toHaveLength(5));
   expect(
@@ -231,7 +341,9 @@ it("AC15.3: answers 500 while the database is down, without names in the logs", 
   );
   const answers = [
     await api(down).get("/api/today"),
-    await api(down).post("/api/habits").send({ name: "private-habit" }),
+    await api(down)
+      .post("/api/habits")
+      .send(newHabit({ name: "private-habit" })),
     await api(down).put(checkIn(1)),
     await api(down).delete(checkIn(1)),
   ];

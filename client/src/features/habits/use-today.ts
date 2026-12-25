@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { TodayAnswer } from "../../../../shared/habits";
+import type {
+  AddedHabit,
+  NewHabit,
+  TodayAnswer,
+} from "../../../../shared/habits";
 import { fetchToday, saveHabit, saveStatus } from "./api";
 import {
   type Habit,
   type NewStatus,
   type Today,
+  withAdded,
   withAnswer,
   withFailedLoad,
-  withHabit,
 } from "./habit";
 
 /** Today's habits, and the ways to change them. */
@@ -55,21 +59,18 @@ export function useToday() {
   // Every change is followed by loading the list. That shows a new day, and a
   // change that was saved although its answer got lost.
 
-  /** Says whether the habit was saved. */
-  const add = (name: string): Promise<boolean> => {
-    const known = today.state === "ready" ? today.habits.map((h) => h.id) : [];
-    return inTurn(async () => {
-      const habit = await saveHabit(name).catch(() => undefined);
-      const answer = await load();
-      if (habit && !answer) {
-        setToday((now) => withFailedLoad(withHabit(now, habit)));
+  /** Gives nothing if the habit couldn't be saved. */
+  const add = (habit: NewHabit): Promise<AddedHabit | undefined> =>
+    inTurn(async () => {
+      // If only the answer got lost, asking once more finds the saved habit.
+      const added = await saveHabit(habit)
+        .catch(() => saveHabit(habit))
+        .catch(() => undefined);
+      if (!(await load()) && added) {
+        setToday((now) => withFailedLoad(withAdded(now, added, habit.name)));
       }
-      const listed = answer?.habits.some(
-        (h) => h.name === name && !known.includes(h.id),
-      );
-      return habit !== undefined || listed === true;
+      return added;
     });
-  };
 
   const setStatus = (id: number, date: string, to: NewStatus) => {
     // Does nothing once the page shows another day.
