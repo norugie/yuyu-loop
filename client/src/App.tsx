@@ -1,12 +1,12 @@
 import { useRef } from "react";
 import { ProgressBar } from "@/components/progress-bar";
-import { dayLabel, HabitForm, HabitRow, useToday } from "@/features/habits";
+import { dayLabel, HabitLists, useToday } from "@/features/habits";
 import { ServerStatus } from "@/features/server-status";
 import { ThemeSwitch } from "@/features/theme";
 import { YuyuPanel } from "@/features/yuyu";
 
 export function App() {
-  const { today, reload, add, setStatus } = useToday();
+  const { today, reload, ...changes } = useToday();
   const title = useRef<HTMLHeadingElement>(null);
   const ready = today.state === "ready";
 
@@ -40,7 +40,7 @@ export function App() {
           aria-labelledby="today-title"
           className="lg:col-start-1 lg:row-start-1"
         >
-          {/* Takes focus only when a retry button goes away, so it needs no focus ring. */}
+          {/* Takes focus only when what had it goes away, so it needs no focus ring. */}
           <h1
             ref={title}
             id="today-title"
@@ -57,22 +57,7 @@ export function App() {
           {(today.state === "failed" || (ready && today.outdated)) && (
             <ServerStatus onRetry={reload} focusAfter={title} />
           )}
-          {ready && (
-            <>
-              {habits.length > 0 && (
-                <ul>
-                  {habits.map((habit) => (
-                    <HabitRow
-                      key={habit.id}
-                      habit={habit}
-                      onChange={(to) => setStatus(habit.id, today.date, to)}
-                    />
-                  ))}
-                </ul>
-              )}
-              <HabitForm onAdd={add} />
-            </>
-          )}
+          {ready && <HabitLists today={today} title={title} {...changes} />}
         </section>
       </main>
     </div>

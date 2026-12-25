@@ -3,8 +3,10 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- Phase: 2 (skeleton and first working slice)
-- Next task: 2.6 phase review
+- **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, rename, change, archive, restore, tick and undo. A failed save can be tried again, and Yuyu reacts to the day.
+- **Next:** task 3.2, skipping and filling in past days.
+- **Not built yet:** goals, streaks, skipping, past days, login.
+- **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -14,6 +16,23 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 3.1b, renaming, editing and archiving)
+- **Done:** Clicking a name edits it in place. The pencil opens a form for the name, the days and archiving. "Other habits" holds what isn't due today and what is archived. A change of days, archiving and restoring start a new row in the schedule history today, so past days keep theirs. No migration was needed.
+- **Decided:** Leaving the name field saves it, unless the name is wrong: then the old one comes back. A click elsewhere lands first, so the page can't move under it. Each kind of change has its own request that can be repeated. If the day changed meanwhile, the page sends the change again for the new day, because it always means "from today on".
+- **Broke (and why):** The review found 7 rare ways to lose a change or show a wrong message, mostly around lost answers, midnight and two actions at once. Each now has a test that failed first.
+- **Next:** Task 3.2.
+
+### 2026-12-24 (task 3.1a, schedules)
+- **Done:** A habit is for every day or chosen weekdays, and shows on those days. When it isn't due today, the form says when it comes first. Schedules have their own table with a row per change, so a later change won't touch past days. A new habit carries a request id, so a repeat is saved once. Times per week was dropped (Youmu's choice).
+- **Database:** migration `0001` moves the schedules to the new table. It runs all or nothing, and stops if it finds a weekly habit. Its test compares a filled database before and after.
+- **Broke (and why):** The day buttons could be changed while a habit was being saved, because React reports a checkbox click even when it is cancelled. A test caught it, and they are now disabled while saving.
+- **Next:** Task 3.1b.
+
+### 2026-12-24 (task 2.6, phase review)
+- **Done:** `CLAUDE.md` is shorter, without what the checks already enforce. Docs match the code again, and "Last updated" lines are gone because git knows the dates. New `README.md` with the setup, tried on a fresh copy. The page now checks the health answer with Zod too. The tests share one logger that records.
+- **Broke (and why):** Nothing. No mistake had happened twice without a check already covering it, so there is no new check.
+- **Next:** Task 3.1.
 
 ### 2026-12-24 (task 2.5, first slice)
 - **Done:** Daily habits are real: add, tick, undo, and they are still there after a reload. "Today" follows `APP_TIMEZONE`. A failed save says so and offers "Try again". Yuyu's line follows how much is done. The sample data, goal card and Skip button are gone until Phase 3. The page has its own tests now. No migration was needed.

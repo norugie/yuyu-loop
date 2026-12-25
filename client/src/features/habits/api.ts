@@ -1,10 +1,11 @@
 import {
-  type SavedHabit,
-  savedHabit,
+  type AddedHabit,
+  addedHabit,
+  type NewHabit,
   type TodayAnswer,
   todayAnswer,
 } from "../../../../shared/habits";
-import type { NewStatus } from "./habit";
+import type { HabitChange, NewStatus } from "./habit";
 
 // Something other than our server can answer, such as Vite while the server is
 // down. So each function accepts only the exact answer it expects.
@@ -18,14 +19,32 @@ export async function fetchToday(): Promise<TodayAnswer> {
   return todayAnswer.parse(await res.json());
 }
 
-export async function saveHabit(name: string): Promise<SavedHabit> {
-  const res = await send("/api/habits", {
-    method: "POST",
+const sendJson = (method: string, path: string, body: object) =>
+  send(path, {
+    method,
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(body),
   });
+
+export async function saveHabit(habit: NewHabit): Promise<AddedHabit> {
+  const res = await sendJson("POST", "/api/habits", habit);
   if (res.status !== 201) throw new Error(`answer ${res.status}`);
-  return savedHabit.parse(await res.json());
+  return addedHabit.parse(await res.json());
+}
+
+/** Each part has its own request. Repeating them all after a failure is fine. */
+export async function saveChange(
+  id: number,
+  date: string,
+  { name, weekdays, archived }: HabitChange,
+): Promise<void> {
+  const put = async (path: string, body: object) => {
+    const res = await sendJson("PUT", `/api/habits/${id}/${path}`, body);
+    if (res.status !== 204) throw new Error(`answer ${res.status}`);
+  };
+  if (name !== undefined) await put("name", { name });
+  if (weekdays) await put(`weekdays/${date}`, { weekdays });
+  if (archived !== undefined) await put(`archived/${date}`, { archived });
 }
 
 export async function saveStatus(

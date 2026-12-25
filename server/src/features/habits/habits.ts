@@ -1,66 +1,194 @@
-import { and, asc, eq, isNull, lte } from "drizzle-orm";
-import type { SavedHabit } from "../../../../shared/habits.ts";
+import { and, asc, eq } from "drizzle-orm";
+import type {
+  HabitStatus,
+  NewHabit,
+  SavedHabit,
+  TodayAnswer,
+} from "../../../../shared/habits.ts";
+import { weekdayOf } from "../../../../shared/weekdays.ts";
 import type { Database } from "../../db/connection.ts";
-import { checkIns, habits } from "../../db/schema.ts";
+import { checkIns, habitSchedules, habits } from "../../db/schema.ts";
+import { scheduleOn } from "./schedule.ts";
 
-/** The habits due on a day. Every habit is daily until task 3.1. */
-export async function listDue(
+interface HabitOnDay {
+  habit: SavedHabit;
+  status: HabitStatus;
+  /** Which list it belongs in. A habit with a check-in that day stays "due". */
+  place: "due" | "notDue" | "archived";
+}
+
+/** The habits that have started by a day, or only one of them. */
+async function findOnDay(
   db: Database,
   date: string,
-): Promise<SavedHabit[]> {
+  id?: number,
+): Promise<HabitOnDay[]> {
   const rows = await db
-    .select({ id: habits.id, name: habits.name, status: checkIns.status })
+    .select({
+      id: habits.id,
+      requestId: habits.requestId,
+      name: habits.name,
+      checkIn: checkIns.status,
+      schedule: {
+        startDate: habitSchedules.startDate,
+        weekdays: habitSchedules.weekdays,
+        archived: habitSchedules.archived,
+      },
+    })
     .from(habits)
+    .innerJoin(habitSchedules, eq(habitSchedules.habitId, habits.id))
     .leftJoin(
       checkIns,
       and(eq(checkIns.habitId, habits.id), eq(checkIns.date, date)),
     )
-    .where(and(isNull(habits.archivedAt), lte(habits.startDate, date)))
+    .where(id === undefined ? undefined : eq(habits.id, id))
     .orderBy(asc(habits.id));
-  return rows.map((row) => ({ ...row, status: row.status ?? "open" }));
+
+  // One row per schedule, so the rows of a habit go together.
+  return [...Map.groupBy(rows, (row) => row.id).values()].flatMap((group) => {
+    const schedule = scheduleOn(
+      group.map((row) => row.schedule),
+      date,
+    );
+    const [first] = group;
+    if (!first || !schedule) return [];
+    const { checkIn, requestId, name } = first;
+    const { weekdays, archived } = schedule;
+    const due = checkIn !== null || weekdays.includes(weekdayOf(date));
+    return {
+      habit: { id: first.id, requestId, name, weekdays },
+      status: checkIn ?? "open",
+      place: archived ? "archived" : due ? "due" : "notDue",
+    };
+  });
 }
 
-export async function addDaily(
+export async function listDay(
   db: Database,
-  name: string,
-  startDate: string,
-): Promise<SavedHabit> {
-  const [habit] = await db
-    .insert(habits)
-    .values({ name, scheduleType: "daily", startDate })
-    .returning({ id: habits.id, name: habits.name });
-  if (!habit) throw new Error("the new habit wasn't returned");
-  return { ...habit, status: "open" };
+  date: string,
+): Promise<TodayAnswer> {
+  const all = await findOnDay(db, date);
+  const at = (place: HabitOnDay["place"]) =>
+    all.filter((found) => found.place === place);
+  return {
+    date,
+    habits: at("due").map(({ habit, status }) => ({ ...habit, status })),
+    notDue: at("notDue").map(({ habit }) => habit),
+    archived: at("archived").map(({ habit }) => habit),
+  };
 }
 
-/** False for an unknown or archived habit. */
-export async function isActive(db: Database, id: number): Promise<boolean> {
-  const active = and(eq(habits.id, id), isNull(habits.archivedAt));
-  return (await db.$count(habits, active)) > 0;
+/** Gives the habit's id. Safe to repeat with the same request id (AC1.9). */
+export async function addHabit(
+  db: Database,
+  { requestId, name, weekdays }: NewHabit,
+  startDate: string,
+): Promise<number> {
+  return db.transaction(async (tx) => {
+    // If the same request is being saved right now, this waits until it is done.
+    const [added] = await tx
+      .insert(habits)
+      .values({ requestId, name })
+      .onConflictDoNothing({ target: habits.requestId })
+      .returning({ id: habits.id });
+    if (added) {
+      await tx
+        .insert(habitSchedules)
+        .values({ habitId: added.id, startDate, weekdays });
+      return added.id;
+    }
+    const [existing] = await tx
+      .select({ id: habits.id })
+      .from(habits)
+      .where(eq(habits.requestId, requestId));
+    if (!existing) throw new Error("the new habit wasn't saved");
+    return existing.id;
+  });
+}
+
+/** What came of a change to one habit */
+export type Outcome = "saved" | "unknown" | "not due";
+
+interface HabitDay {
+  id: number;
+  date: string;
 }
 
 /** Safe to repeat: a day has one check-in per habit (AC2.5). */
 export async function markDone(
   db: Database,
-  habitId: number,
-  date: string,
-): Promise<void> {
+  { id, date }: HabitDay,
+): Promise<Outcome> {
+  const [found] = await findOnDay(db, date, id);
+  if (!found || found.place === "archived") return "unknown";
+  if (found.place === "notDue") return "not due";
   await db
     .insert(checkIns)
-    .values({ habitId, date, status: "done" })
+    .values({ habitId: id, date, status: "done" })
     .onConflictDoUpdate({
       target: [checkIns.habitId, checkIns.date],
       set: { status: "done" },
     });
+  return "saved";
 }
 
-/** Safe to repeat: without a check-in there is nothing to remove. */
+/** Safe to repeat, and fine on any day: it only removes what is there (AC2.9). */
 export async function removeCheckIn(
   db: Database,
-  habitId: number,
-  date: string,
-): Promise<void> {
+  { id, date }: HabitDay,
+): Promise<Outcome> {
+  const [found] = await findOnDay(db, date, id);
+  if (!found || found.place === "archived") return "unknown";
   await db
     .delete(checkIns)
-    .where(and(eq(checkIns.habitId, habitId), eq(checkIns.date, date)));
+    .where(and(eq(checkIns.habitId, id), eq(checkIns.date, date)));
+  return "saved";
+}
+
+export async function renameHabit(
+  db: Database,
+  { id }: { id: number },
+  { name }: { name: string },
+): Promise<Outcome> {
+  const renamed = await db
+    .update(habits)
+    .set({ name })
+    .where(eq(habits.id, id))
+    .returning({ id: habits.id });
+  return renamed.length > 0 ? "saved" : "unknown";
+}
+
+/** Starts a new schedule on a day. What isn't in the change stays as it is. */
+export async function changeSchedule(
+  db: Database,
+  { id, date }: HabitDay,
+  change: { weekdays: number[] } | { archived: boolean },
+): Promise<Outcome> {
+  return db.transaction(async (tx) => {
+    // The lock keeps two changes at once from undoing each other.
+    await tx
+      .select({ id: habits.id })
+      .from(habits)
+      .where(eq(habits.id, id))
+      .for("update");
+    const history = await tx
+      .select()
+      .from(habitSchedules)
+      .where(eq(habitSchedules.habitId, id));
+    const current = scheduleOn(history, date);
+    if (!current) return "unknown";
+    const { weekdays, archived } = { ...current, ...change };
+    const isSame =
+      archived === current.archived &&
+      weekdays.join() === current.weekdays.join();
+    if (isSame) return "saved";
+    await tx
+      .insert(habitSchedules)
+      .values({ habitId: id, startDate: date, weekdays, archived })
+      .onConflictDoUpdate({
+        target: [habitSchedules.habitId, habitSchedules.startDate],
+        set: { weekdays, archived },
+      });
+    return "saved";
+  });
 }

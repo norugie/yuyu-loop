@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { RetryButton } from "@/components/retry-button";
-import type { HealthResponse } from "../../../../shared/health";
+import { healthAnswer } from "../../../../shared/health";
 
 const messages = {
   checking: "",
@@ -19,7 +19,7 @@ async function findProblem(): Promise<Status> {
     });
     if (res.ok) return "otherProblem";
     // Something else can answer for a server that is down, so check who it was.
-    const { status }: HealthResponse = await res.json();
+    const { status } = healthAnswer.parse(await res.json());
     return status === "database not responding"
       ? "databaseDown"
       : "unreachable";

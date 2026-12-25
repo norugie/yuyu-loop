@@ -1,31 +1,29 @@
 # ARCHITECTURE — YuyuLoop
 
-Status: **approved** (PR 1, 2026-12-23) · Last updated: 2026-12-24
-
-Rows marked *(proposed)* were suggested by Claude and approved with PR 1. The logs, metrics and traces rows were added after that.
+Status: **approved** (PR 1, 2026-12-23)
 
 ## 1. Stack
 | Part | Choice | Why |
 |---|---|---|
 | Language | TypeScript, `strict`, ES modules | Youmu's choice, for both frontend and backend |
-| Runtime | Node.js 26 LTS *(proposed)* | Current LTS line. Vite, Vitest and the Taste skill all support it |
-| Packages | npm workspaces *(proposed)* | Comes with Node, so there is nothing extra to install |
+| Runtime | Node.js 26 LTS | Current LTS line. Vite, Vitest and the Taste skill all support it |
+| Packages | npm workspaces | Comes with Node, so there is nothing extra to install |
 | Frontend | React 19 + Vite 8 | Youmu's choice |
 | Styling | Tailwind CSS 4 + shadcn/ui on Base UI, with Lucide icons | Youmu's choice. shadcn/ui copies component code into the repo, so it can be restyled freely. Base UI is its default since July 2026 |
 | Design help | [Taste Skill](https://github.com/Leonxlnx/taste-skill) (MIT) | Youmu's choice. It guides Claude and is not part of the app |
 | Backend | Express 5 | Youmu's choice |
-| Database | PostgreSQL 18 *(version proposed)* | Version 19 came out in November 2026, but the Windows installer page still lists 18 as its newest |
+| Database | PostgreSQL 18 | Version 19 came out in November 2026, but the Windows installer page still lists 18 as its newest |
 | Database access | Drizzle ORM 0.45 + Drizzle Kit, with the `pg` driver | Drizzle is Youmu's choice. 0.45 is the stable release; 1.0 is still a release candidate |
-| Validation | Zod *(proposed)* | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
-| Tests | Vitest + Supertest *(proposed)* | Vitest shares Vite's setup. Supertest calls the real Express app |
+| Validation | Zod | Checks request bodies and environment variables, and gives TypeScript types from the same definition |
+| Tests | Vitest + Supertest | Vitest shares Vite's setup. Supertest calls the real Express app |
 | Page tests | Testing Library + happy-dom | They click and type in the real components without a browser. happy-dom needs fewer packages than jsdom |
-| Format and lint | Biome *(proposed)* | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
+| Format and lint | Biome | One free tool for both. `typescript-eslint` doesn't support TypeScript 7 yet |
 | Folder rules | dependency-cruiser 18.9 | Follows every import to the real file, so each rule is written once in `.dependency-cruiser.js` |
 | Unused code | knip 6.58 | Finds files, exports and packages that nothing uses |
 | Copy-paste | jscpd 5.4 | Finds copied blocks of about 50 tokens or more |
-| Logs | Pino *(proposed)* | Writes one JSON object per line, so logs can be searched by field |
-| Metrics and dashboards | Prometheus + Grafana OSS *(proposed, Phase 4)* | Free, widely used, and both run on Windows without Docker |
-| Traces | OpenTelemetry *(proposed, Phase 4)* | An open standard, so the code isn't tied to one tool |
+| Logs | Pino | Writes one JSON object per line, so logs can be searched by field |
+| Metrics and dashboards | Prometheus + Grafana OSS (Phase 4) | Free, widely used, and both run on Windows without Docker |
+| Traces | OpenTelemetry (Phase 4) | An open standard, so the code isn't tied to one tool |
 
 **Not used, on purpose:** any LLM, paid services, Turborepo (two packages don't need it), Docker (can be reconsidered for the VPS), a global state library.
 
@@ -46,19 +44,22 @@ Pure functions -- 5. work out due habits, streaks and rates from the check-ins
 Browser      -- 6. shows the result, and picks Yuyu's line from the character data
 ```
 
-The client and the server share the definition of each request and answer, in `shared/`. If one side changes, the type check fails on the other. The server checks each request against it, and the page checks each habit answer.
+The client and the server share the definition of each request and answer, in `shared/`. If one side changes, the type check fails on the other. The server checks each request against it, and the page checks each answer.
 
 ### Routes
 | Route | Does | Answers |
 |---|---|---|
-| `GET /api/today` | Today's date, and the habits due with their status | 200 |
-| `POST /api/habits` | Adds a daily habit that starts today | 201, or 400 with what is wrong |
+| `GET /api/today` | Today's date, the habits due with their status, the ones not due, and the archived ones | 200 |
+| `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
+| `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
+| `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
+| `PUT /api/habits/:id/archived/:date` | Archives or restores the habit from that day on, which must be today | 204, 400, 404 or 409 |
 | `PUT /api/habits/:id/check-ins/:date` | Marks the habit done | 204, 400, 404 or 409 |
 | `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in | 204, 400, 404 or 409 |
 | `GET /api/health` | Says whether the database responds | 200 or 503 |
 
 - **The page sends the date it shows.** If that day is over, the server answers 409 and the page loads the new day. A tick just after midnight never lands on the wrong day.
-- **PUT and DELETE are safe to repeat,** so a double click or a retry does no harm.
+- **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
 - **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
 - **The page loads the list again** after every change, when the tab is opened again, and every 5 minutes while it is visible. That is how it notices a new day, or a change that was saved although its answer got lost.
 
@@ -66,10 +67,11 @@ In development, Vite forwards `/api` to Express. In production, Express also ser
 
 ### Data model (first version)
 - `goals`: id, title, target number, unit, current number, target date, achieved on, created at. Target number, unit, target date and achieved on can be empty.
-- `habits`: id, goal id (can be empty), name, schedule type, weekdays, weekly target, start date, archived at, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
+- `habits`: id, request id (can be empty), goal id (can be empty), name, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
+- `habit_schedules`: habit id, start date, weekdays, archived. Habit id and start date are unique together. The row in force on a day is the latest one that starts on or before it, so a change never touches the days before it. The first row is the day the habit starts. Archiving and restoring are rows too, so days spent archived don't count as missed.
 - `check_ins`: id, habit id, date, status (`done` or `skipped`), created at. Habit id and date are unique together, which enforces AC2.5.
 
-The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule whose weekdays or weekly target don't fit its type. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). A habit that has check-ins can't be deleted, only archived.
+The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule without weekdays, with one twice, or with one that doesn't exist. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). It can't refuse a habit without any schedule, so a habit and its first row are always saved together. A habit that has check-ins can't be deleted, only archived.
 
 "Missed" is worked out, not stored: it is a past due day without a check-in. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
 
@@ -79,7 +81,7 @@ yuyu-loop/
   client/                 React app
     src/
       features/           one folder per feature: habits, server-status, theme, yuyu
-      components/         what several features use, such as the progress bar
+      components/         what several features use, such as the retry button
       components/ui/      shadcn/ui components
       App.tsx             puts the features on the page
       index.css           the colors and the font
@@ -107,7 +109,7 @@ Rules for the folders. dependency-cruiser checks the first three:
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
 - **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
 
-Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` tests the whole page against a stand-in for the server.
+Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` and `client/src/habit-changes.test.tsx` test the whole page against a stand-in for the server.
 
 ## 4. Key trade-offs
 | Decision | Chosen | Rejected | Why |
@@ -134,6 +136,8 @@ Full check command: `npm run check`. It runs Biome, dependency-cruiser, knip, js
 | Tests | Vitest, Supertest, a PostgreSQL test database | yes | yes |
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
 
+`README.md` says how to set up a fresh copy.
+
 ### Changing the database
 1. Edit `server/src/db/schema.ts`.
 2. `npm run db:generate -- --name what_changed` writes the SQL to `server/drizzle/`. Read it, then commit it.
@@ -144,7 +148,7 @@ Full check command: `npm run check`. It runs Biome, dependency-cruiser, knip, js
 - **Kept out of the logs:** passwords, database addresses, request bodies, URLs, and habit and goal names. Drizzle and PostgreSQL put saved values in their error messages, so a database error is logged with only its type, code, constraint, table and stack frames.
 - **Untrusted input and where it enters:** every request to `/api`. Zod validates it before anything else runs. React escapes text when showing it.
 - **Who can do what:** in development the server listens on `localhost` only. Before going online, the app needs a login (F6), HTTPS, and a database user with only the access it needs.
-- **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing.
+- **Taste Skill:** it includes scripts and a hook that runs when Claude finishes a turn. Read them before installing or updating it.
 
 ## 7. Observability
 | Signal | Question it answers | Example here |
@@ -170,7 +174,7 @@ Express -- log lines ------> terminal (a file or log tool on the VPS)
 - How the VPS will run the app: provider, operating system, and process manager.
 
 ## Sources (checked 2026-12-23)
-- Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.5, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
+- Package versions and supported Node/TypeScript ranges: npm registry (React 19.3.1, Vite 8.4.6, Tailwind CSS 4.3.5, Express 5.3.0, Drizzle ORM 0.45.4, Drizzle Kit 0.31.11, `pg` 8.23.1, TypeScript 7.1.2, Vitest 5.1.2, Zod 4.6.7, Biome 2.6.12, Supertest 7.3.2, `typescript-eslint` 8.77.0, which needs TypeScript below 6.1)
 - dependency-cruiser 18.9.1, knip 6.58.0 and jscpd 5.4.4: npm registry, checked 2026-12-24
 - zod 4.6.7, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 and happy-dom 21.0.4: npm registry, checked 2026-12-24
 - Time zone rules: https://raw.githubusercontent.com/eggert/tz/main/NEWS, checked 2026-12-24

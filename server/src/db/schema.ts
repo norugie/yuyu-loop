@@ -1,15 +1,18 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   integer,
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   smallint,
   text,
   timestamp,
   unique,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 // Calendar dates are "2026-12-24" strings, never a JS Date: a Date is a moment
@@ -18,11 +21,6 @@ const calendarDate = (name: string) => date(name, { mode: "string" });
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-export const scheduleType = pgEnum("schedule_type", [
-  "daily",
-  "weekdays",
-  "weekly",
-]);
 export const checkInStatus = pgEnum("check_in_status", ["done", "skipped"]);
 
 export const goals = pgTable(
@@ -50,32 +48,43 @@ export const habits = pgTable(
   "habits",
   {
     id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    // Made by the page for each new habit, so sending it twice saves it once
+    // (AC1.9). Habits from before this existed have none.
+    requestId: uuid("request_id").unique(),
     // Deleting a goal keeps its habits (AC8.7)
     goalId: integer("goal_id").references(() => goals.id, {
       onDelete: "set null",
     }),
     name: text("name").notNull(),
-    scheduleType: scheduleType("schedule_type").notNull(),
-    weekdays: smallint("weekdays").array(), // 0 is Sunday, 6 is Saturday
-    weeklyTarget: smallint("weekly_target"),
-    startDate: calendarDate("start_date").notNull(),
-    archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
+  (t) => [check("habits_name_not_blank", sql`${t.name} ~ '[^[:space:]]'`)],
+);
+
+// The row in force on a day is the latest one that starts on or before it, so
+// a change never touches the days before it (AC1.8).
+export const habitSchedules = pgTable(
+  "habit_schedules",
+  {
+    habitId: integer("habit_id")
+      .notNull()
+      .references(() => habits.id, { onDelete: "cascade" }),
+    startDate: calendarDate("start_date").notNull(),
+    weekdays: smallint("weekdays").array().notNull(), // 0 is Sunday, 6 is Saturday
+    archived: boolean("archived").notNull().default(false),
+  },
   (t) => [
-    check("habits_name_not_blank", sql`${t.name} ~ '[^[:space:]]'`),
-    // A check passes when its result is null, so each one tests for null first.
+    primaryKey({ columns: [t.habitId, t.startDate] }),
+    // Counting how many of the seven days are in the list finds repeated days.
     check(
-      "habits_weekdays_fit_schedule",
-      sql`case when ${t.scheduleType} = 'weekdays'
-        then ${t.weekdays} is not null and cardinality(${t.weekdays}) > 0 and ${t.weekdays} <@ '{0,1,2,3,4,5,6}'::smallint[]
-        else ${t.weekdays} is null end`,
-    ),
-    check(
-      "habits_weekly_target_fits_schedule",
-      sql`case when ${t.scheduleType} = 'weekly'
-        then ${t.weeklyTarget} is not null and ${t.weeklyTarget} between 1 and 7
-        else ${t.weeklyTarget} is null end`,
+      "habit_schedules_weekdays_valid",
+      sql`cardinality(${t.weekdays}) > 0 and ${t.weekdays} <@ '{0,1,2,3,4,5,6}'::smallint[]
+        and cardinality(${t.weekdays}) = ${sql.join(
+          [0, 1, 2, 3, 4, 5, 6].map(
+            (day) => sql`(${sql.raw(String(day))} = any(${t.weekdays}))::int`,
+          ),
+          sql` + `,
+        )}`,
     ),
   ],
 );

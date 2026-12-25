@@ -26,8 +26,8 @@ function databaseName(url: string): string | undefined {
   }
 }
 
-/** Empties the test database completely, then builds it with the real migrations. */
-export async function createTestDatabase(): Promise<Database> {
+/** Removes every table from the test database. Returns its url. */
+export async function emptyTestDatabase(): Promise<string> {
   const url = checkedTestUrl(process.env.TEST_DATABASE_URL);
   const client = new Client({ connectionString: url });
   await client.connect();
@@ -35,10 +35,18 @@ export async function createTestDatabase(): Promise<Database> {
     "drop schema if exists drizzle cascade; drop schema public cascade; create schema public",
   );
   await client.end();
+  return url;
+}
+
+/** Empties the test database completely, then builds it with the real migrations. */
+export async function createTestDatabase(): Promise<Database> {
+  const url = await emptyTestDatabase();
   await applyMigrations(url);
   return createDatabase(url, createLogger("silent"));
 }
 
 export async function clearTables(db: Database): Promise<void> {
-  await db.execute(sql`truncate goals, habits, check_ins restart identity`);
+  await db.execute(
+    sql`truncate goals, habits, habit_schedules, check_ins restart identity`,
+  );
 }

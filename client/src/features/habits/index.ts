@@ -1,4 +1,3 @@
 export { dayLabel } from "./day-label";
-export { HabitForm } from "./habit-form";
-export { HabitRow } from "./habit-row";
+export { HabitLists } from "./habit-lists";
 export { useToday } from "./use-today";

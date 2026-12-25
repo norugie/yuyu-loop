@@ -7,6 +7,7 @@ import { createApp } from "../src/app.ts";
 import { createDatabase, type Database } from "../src/db/connection.ts";
 import { habits } from "../src/db/schema.ts";
 import { createLogger } from "../src/logging.ts";
+import { recordingLogger } from "./recording-logger.ts";
 import { clearTables, createTestDatabase } from "./test-database.ts";
 
 let testDb: Database;
@@ -20,13 +21,7 @@ const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
 // The real app, plus routes that misbehave on purpose.
 function setup(db = testDb) {
-  let raw = "";
-  const logger = createLogger("trace", {
-    write: (line) => {
-      raw += line;
-    },
-  });
-
+  const { logger, rawLogs, logs } = recordingLogger();
   const testRoutes = Router();
   testRoutes.post("/api/test/echo/:name", (_req, res) => {
     res.json({ ok: true });
@@ -41,24 +36,16 @@ function setup(db = testDb) {
     throw new Error("too late");
   });
   testRoutes.post("/api/test/bad-habit", async (req, res) => {
-    // Refused by the database: a weekly habit needs a weekly target.
-    await db.insert(habits).values({
-      name: req.body.name,
-      scheduleType: "weekly",
-      startDate: "2026-12-24",
-    });
+    // Refused by the database: there is no such goal.
+    await db.insert(habits).values({ name: req.body.name, goalId: 999 });
     res.end();
   });
   testRoutes.get("/api/test/never-answers", () => {});
 
   return {
     app: createApp(logger, db, () => "2026-12-24", [testRoutes]),
-    rawLogs: () => raw,
-    logs: () =>
-      raw
-        .split("\n")
-        .filter(Boolean)
-        .map((line) => JSON.parse(line)),
+    rawLogs,
+    logs,
   };
 }
 
@@ -189,8 +176,8 @@ it("AC15.3: logs a failed query without the values in it", async () => {
     msg: "unexpected error",
     requestId: res.body.requestId,
     error: "DrizzleQueryError",
-    code: "23514",
-    constraint: "habits_weekly_target_fits_schedule",
+    code: "23503",
+    constraint: "habits_goal_id_goals_id_fk",
     table: "habits",
     stack: expect.stringMatching(/^at /),
   });
@@ -236,18 +223,13 @@ it.each([
 );
 
 it("keeps running when an idle database connection is lost", async () => {
-  let raw = "";
-  const logger = createLogger("info", {
-    write: (line) => {
-      raw += line;
-    },
-  });
+  const { logger, rawLogs } = recordingLogger();
   const db = createDatabase(process.env.TEST_DATABASE_URL ?? "", logger);
   const { rows } = await db.execute("select pg_backend_pid() as pid");
   await testDb.execute(`select pg_terminate_backend(${rows[0]?.pid})`);
 
   // 57P01 is PostgreSQL's code for "closed by an administrator".
-  await vi.waitFor(() => expect(raw).toContain('"code":"57P01"'));
+  await vi.waitFor(() => expect(rawLogs()).toContain('"code":"57P01"'));
   await db.execute("select 1");
   await db.$client.end();
 });

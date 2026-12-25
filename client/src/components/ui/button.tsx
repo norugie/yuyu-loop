@@ -10,6 +10,7 @@ const buttonVariants = cva(
         default: "bg-primary text-primary-foreground hover:bg-primary-hover",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary-hover",
+        icon: "w-11 px-0 text-muted-foreground hover:bg-secondary hover:text-secondary-foreground",
         ghost:
           "text-foreground underline decoration-input underline-offset-4 hover:bg-secondary hover:text-secondary-foreground",
       },

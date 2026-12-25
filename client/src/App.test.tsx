@@ -8,69 +8,10 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { SavedHabit } from "../../shared/habits";
 import { App } from "./App";
+import { fakeServer, listed } from "./fake-server";
 
-// A small stand-in for the server. It keeps what was saved, and `hold` keeps
-// back its answers until the test lets them go.
 let server: ReturnType<typeof fakeServer>;
-
-function fakeServer() {
-  const state = {
-    date: "2026-12-24",
-    habits: [
-      { id: 1, name: "Stretch", status: "open" },
-      { id: 2, name: "Read", status: "open" },
-    ] as SavedHabit[],
-    down: false,
-    requests: [] as string[],
-    waiting: [] as (() => void)[],
-    hold: false,
-  };
-  const json = (status: number, body: unknown) =>
-    new Response(JSON.stringify(body), { status });
-
-  function answer(method: string, path: string, body: string): Response {
-    // What Vite answers while our server is down
-    if (state.down) return new Response("", { status: 500 });
-    if (path === "/api/health") return json(200, { status: "ok" });
-    if (path === "/api/today") {
-      return json(200, { date: state.date, habits: state.habits });
-    }
-    if (path === "/api/habits") {
-      const { name } = JSON.parse(body);
-      const habit = { id: state.habits.length + 1, name, status: "open" };
-      state.habits = [...state.habits, habit as SavedHabit];
-      return json(201, habit);
-    }
-    const [, id, date] = path.match(/habits\/(\d+)\/check-ins\/(.+)$/) ?? [];
-    if (date !== state.date) return json(409, {});
-    if (!state.habits.some((h) => h.id === Number(id))) return json(404, {});
-    state.habits = state.habits.map((h) =>
-      h.id === Number(id)
-        ? { ...h, status: method === "PUT" ? "done" : "open" }
-        : h,
-    );
-    return new Response(null, { status: 204 });
-  }
-
-  const fetch = async (path: string, init: RequestInit = {}) => {
-    const method = init.method ?? "GET";
-    state.requests.push(`${method} ${path}`);
-    if (state.hold) {
-      await new Promise<void>((resolve) => state.waiting.push(resolve));
-    }
-    return answer(method, path, String(init.body));
-  };
-  return Object.assign(state, {
-    fetch,
-    letGo() {
-      state.hold = false;
-      for (const resolve of state.waiting.splice(0)) resolve();
-    },
-  });
-}
-
 beforeEach(() => {
   server = fakeServer();
   vi.stubGlobal("fetch", server.fetch);
@@ -90,6 +31,14 @@ const row = (name: string) => {
 };
 const status = (name: string) => row(name).getByRole("status").textContent;
 const nameInput = () => screen.getByLabelText<HTMLInputElement>("Habit name");
+const days = () => screen.getAllByRole<HTMLInputElement>("checkbox");
+const pick = (...names: string[]) => {
+  for (const day of days()) {
+    if (day.checked !== names.includes(day.getAttribute("aria-label") ?? "")) {
+      fireEvent.click(day);
+    }
+  }
+};
 const alert = () => screen.getByRole("alert").textContent;
 const changes = () => server.requests.filter((r) => !r.startsWith("GET"));
 const count = () =>
@@ -129,7 +78,7 @@ describe("checking in", () => {
   });
 
   it("AC2.4: undoes a check-in", async () => {
-    server.habits = [{ id: 1, name: "Stretch", status: "done" }];
+    server.habits = [listed(1, "Stretch", "done")];
     await open();
     fireEvent.click(box("Stretch"));
     await waitFor(() => expect(isDone("Stretch")).toBe(false));
@@ -137,7 +86,7 @@ describe("checking in", () => {
   });
 
   it("AC5.3: says so when saving fails, and tries the same change again", async () => {
-    server.habits = [{ id: 1, name: "Stretch", status: "done" }];
+    server.habits = [listed(1, "Stretch", "done")];
     await open();
     server.down = true;
     fireEvent.click(box("Stretch"));
@@ -214,7 +163,7 @@ describe("checking in", () => {
     fireEvent.click(box("Stretch"));
     await screen.findByLabelText("Try again: Stretch");
     server.down = false;
-    server.habits.push({ id: 3, name: "Draw", status: "open" });
+    server.habits.push(listed(3, "Draw"));
     comeBack();
     await screen.findByLabelText("Draw: done");
     expect(status("Stretch")).toBe("Couldn't save");
@@ -312,7 +261,7 @@ describe("coming back to the tab", () => {
     box("Stretch");
 
     server.down = false;
-    server.habits.push({ id: 3, name: "Draw", status: "open" });
+    server.habits.push(listed(3, "Draw"));
     fireEvent.click(box("Stretch"));
     await waitFor(() => expect(isDone("Stretch")).toBe(true));
     await screen.findByLabelText("Draw: done");
@@ -332,7 +281,7 @@ describe("coming back to the tab", () => {
     fireEvent.click(box("Stretch"));
     (await screen.findByLabelText("Try again: Stretch")).focus();
     server.down = false;
-    server.habits = [{ id: 1, name: "Stretch", status: "done" }];
+    server.habits = [listed(1, "Stretch", "done")];
     comeBack();
     await waitFor(() => expect(isDone("Stretch")).toBe(true));
     expect(document.activeElement).toBe(box("Stretch"));
@@ -367,13 +316,113 @@ describe("adding a habit", () => {
     },
   );
 
-  it("keeps the typed name when saving fails", async () => {
+  it("AC1.2: starts with every day on, Sunday first, under full names", async () => {
+    await open();
+    const group = within(screen.getByRole("group", { name: "Days" }));
+    expect(
+      group.getAllByRole("checkbox").map((d) => d.getAttribute("aria-label")),
+    ).toEqual([
+      "Sunday",
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+    ]);
+    submitName("Draw");
+    await screen.findByLabelText("Draw: done");
+    expect(server.sent[0]?.weekdays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(screen.queryByText(/^First up/)).toBeNull();
+  });
+
+  it("AC1.1: says when a habit for other days comes first, and resets the days", async () => {
+    await open();
+    pick("Monday", "Wednesday");
+    submitName("Draw");
+    const line = await screen.findByText("First up on Monday.");
+    expect(line.getAttribute("role")).toBe("status");
+    expect(server.sent[0]?.weekdays).toEqual([1, 3]);
+    expect(screen.queryByLabelText("Draw: done")).toBeNull();
+    expect(days().every((day) => day.checked)).toBe(true);
+    expect(document.activeElement).toBe(nameInput());
+
+    fireEvent.change(nameInput(), { target: { value: "R" } });
+    expect(line.textContent).toBe("");
+  });
+
+  it("AC1.3: asks for a day when none is chosen, and sends nothing", async () => {
+    await open();
+    pick();
+    submitName("Draw");
+    expect(alert()).toBe("Pick at least one day.");
+    expect(document.activeElement).toBe(days()[0]);
+    expect(days()[0]?.getAttribute("aria-invalid")).toBe("true");
+    expect(nameInput().getAttribute("aria-invalid")).toBe("false");
+    expect(nameInput().value).toBe("Draw");
+    expect(changes()).toEqual([]);
+
+    pick("Thursday");
+    expect(alert()).toBe("");
+  });
+
+  it("keeps what was filled in when saving fails", async () => {
     await open();
     server.down = true;
+    pick("Thursday");
     submitName("Draw");
     await waitFor(() => expect(alert()).toBe("Couldn't save. Try again."));
     expect(nameInput().value).toBe("Draw");
+    expect(days().filter((day) => day.checked)).toHaveLength(1);
     expect(screen.queryByLabelText("Draw: done")).toBeNull();
+  });
+
+  it("AC1.9: adds a habit once when it is tried again, but a changed one is new", async () => {
+    await open();
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      const answer = await server.fetch(path, init);
+      // Neither the answer nor the list says that it was saved.
+      if (path !== "/api/health") throw new TypeError("connection lost");
+      return answer;
+    });
+    const fail = async (name: string) => {
+      submitName(name);
+      await waitFor(() => expect(alert()).toBe("Couldn't save. Try again."));
+    };
+    const ids = () => new Set(server.sent.map((h) => h.requestId)).size;
+    pick("Friday");
+    await fail("Draw");
+    fireEvent.change(nameInput(), { target: { value: "Dra" } });
+    await fail("Draw");
+    expect(ids()).toBe(1);
+    await fail("Drawing");
+    pick("Saturday");
+    await fail("Drawing");
+    expect(ids()).toBe(3);
+
+    // Going back to an earlier one is trying that one again.
+    vi.stubGlobal("fetch", server.fetch);
+    pick("Friday");
+    submitName("Draw");
+    await screen.findByText("First up on Friday.");
+    expect(ids()).toBe(3);
+
+    // Once it is confirmed, the same habit on purpose is a new one.
+    pick("Friday");
+    submitName("Draw");
+    await waitFor(() => expect(ids()).toBe(4));
+    await screen.findByText("First up on Friday.");
+  });
+
+  it("keeps the days as they were sent while saving", async () => {
+    await open();
+    server.hold = true;
+    submitName("Draw");
+    pick("Thursday");
+    expect(days().every((day) => day.checked)).toBe(true);
+    screen.getByRole("button", { name: "Saving…" });
+    server.letGo();
+    await screen.findByLabelText("Draw: done");
   });
 
   it("notices that a habit was saved when only the answer got lost", async () => {
@@ -381,7 +430,7 @@ describe("adding a habit", () => {
     let lost = false;
     vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
       const answer = await server.fetch(path, init);
-      if (init?.method !== "POST") return answer;
+      if (init?.method !== "POST" || lost) return answer;
       lost = true;
       throw new TypeError("connection lost");
     });
@@ -390,6 +439,20 @@ describe("adding a habit", () => {
     await waitFor(() => expect(nameInput().value).toBe(""));
     expect(lost).toBe(true);
     expect(alert()).toBe("");
+  });
+
+  it("AC1.9: trusts the list when every answer to a new habit got lost", async () => {
+    server.habits = [listed(1, "Draw")];
+    await open();
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      const answer = await server.fetch(path, init);
+      if (init?.method === "POST") throw new TypeError("connection lost");
+      return answer;
+    });
+    submitName("Draw");
+    await waitFor(() => expect(nameInput().value).toBe(""));
+    expect(alert()).toBe("");
+    expect(screen.getAllByLabelText("Draw: done")).toHaveLength(2);
   });
 
   it("shows the new day when a habit is added just after midnight", async () => {
@@ -441,8 +504,18 @@ describe("loading", () => {
     expect(document.activeElement).toBe(screen.getByRole("heading"));
   });
 
+  it("says when the server is up but its database isn't", async () => {
+    vi.stubGlobal("fetch", async (path: string) =>
+      path === "/api/health"
+        ? Response.json({ status: "database not responding" }, { status: 503 })
+        : new Response("", { status: 500 }),
+    );
+    render(<App />);
+    await screen.findByText("The database isn't responding.");
+  });
+
   it("refuses an answer that isn't what was agreed", async () => {
-    server.habits = [{ id: 1, name: "Stretch", status: "maybe" as "open" }];
+    server.habits = [listed(1, "Stretch", "maybe" as "open")];
     render(<App />);
     await screen.findByText("Something went wrong on the server.");
   });

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { dayLabel } from "./day-label";
+import { dayLabel, weekdayLabel } from "./day-label";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -8,5 +8,6 @@ it.each(["Pacific/Honolulu", "UTC", "Pacific/Kiritimati"])(
   (zone) => {
     vi.stubEnv("TZ", zone);
     expect(dayLabel("2026-12-24")).toBe("Thursday 24 December");
+    expect(weekdayLabel("2026-12-24")).toBe("Thursday");
   },
 );

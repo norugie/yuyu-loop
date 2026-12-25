@@ -1,27 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { TodayAnswer } from "../../../../shared/habits";
-import { fetchToday, saveHabit, saveStatus } from "./api";
+import { useCallback, useEffect, useState } from "react";
+import type {
+  AddedHabit,
+  NewHabit,
+  TodayAnswer,
+} from "../../../../shared/habits";
+import { firstDayOf } from "../../../../shared/weekdays";
+import { fetchToday, saveChange, saveHabit, saveStatus } from "./api";
 import {
   type Habit,
+  type HabitChange,
   type NewStatus,
+  shows,
   type Today,
+  withAdded,
   withAnswer,
+  withChange,
   withFailedLoad,
-  withHabit,
 } from "./habit";
+import { useQueue } from "./use-queue";
 
 /** Today's habits, and the ways to change them. */
 export function useToday() {
   const [today, setToday] = useState<Today>({ state: "loading" });
 
-  // Requests go one at a time, in the order of the clicks. That way an old
-  // answer can never arrive after a newer one and undo it. Jobs never throw.
-  const lastJob = useRef<Promise<unknown>>(Promise.resolve());
-  const inTurn = useCallback(<T>(job: () => Promise<T>): Promise<T> => {
-    const result = lastJob.current.then(job);
-    lastJob.current = result;
-    return result;
-  }, []);
+  const inTurn = useQueue();
 
   /** Gives nothing if it failed, and then the page stays as it was. */
   const load = useCallback(async (): Promise<TodayAnswer | undefined> => {
@@ -55,21 +57,31 @@ export function useToday() {
   // Every change is followed by loading the list. That shows a new day, and a
   // change that was saved although its answer got lost.
 
-  /** Says whether the habit was saved. */
-  const add = (name: string): Promise<boolean> => {
-    const known = today.state === "ready" ? today.habits.map((h) => h.id) : [];
-    return inTurn(async () => {
-      const habit = await saveHabit(name).catch(() => undefined);
+  /** Gives nothing if the habit couldn't be saved. */
+  const add = (habit: NewHabit): Promise<AddedHabit | undefined> =>
+    inTurn(async () => {
+      // If only the answer got lost, asking once more finds the saved habit.
+      const added = await saveHabit(habit)
+        .catch(() => saveHabit(habit))
+        .catch(() => undefined);
       const answer = await load();
-      if (habit && !answer) {
-        setToday((now) => withFailedLoad(withHabit(now, habit)));
+      if (added && !answer) {
+        setToday((now) => withFailedLoad(withAdded(now, added, habit)));
       }
-      const listed = answer?.habits.some(
-        (h) => h.name === name && !known.includes(h.id),
+      // Every answer can get lost while the list shows that it was saved.
+      const listed =
+        answer &&
+        [...answer.habits, ...answer.notDue].find(
+          ({ requestId }) => requestId === habit.requestId,
+        );
+      return (
+        added ??
+        (listed && {
+          id: listed.id,
+          firstDay: firstDayOf(listed.weekdays, answer.date),
+        })
       );
-      return habit !== undefined || listed === true;
     });
-  };
 
   const setStatus = (id: number, date: string, to: NewStatus) => {
     // Does nothing once the page shows another day.
@@ -98,5 +110,31 @@ export function useToday() {
     });
   };
 
-  return { today, reload, add, setStatus };
+  /** Says whether the change was saved. */
+  const change = (
+    id: number,
+    date: string,
+    values: HabitChange,
+  ): Promise<boolean> =>
+    inTurn(async () => {
+      const send = (day: string) =>
+        saveChange(id, day, values).then(
+          () => true,
+          () => false,
+        );
+      let accepted = await send(date);
+      let answer = await load();
+      // Unlike a tick, a change always means "from today on". So when the page
+      // still showed yesterday, it is sent again for the new day.
+      if (!accepted && answer && answer.date !== date) {
+        accepted = await send(answer.date);
+        answer = await load();
+      }
+      if (accepted && !answer) {
+        setToday((now) => withFailedLoad(withChange(now, id, values)));
+      }
+      return accepted || (answer !== undefined && shows(answer, id, values));
+    });
+
+  return { today, reload, add, change, setStatus };
 }

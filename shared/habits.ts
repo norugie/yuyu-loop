@@ -17,24 +17,74 @@ export const habitName = z
     "Use letters, numbers or symbols in the name.",
   );
 
-export const newHabit = z.object(
-  { name: habitName },
-  "Send the habit as a JSON object.",
-);
+/** The days a habit is for, from 0 (Sunday) to 6 (Saturday), in that order */
+const habitWeekdays = z
+  .array(
+    z.literal([0, 1, 2, 3, 4, 5, 6], "The days must be numbers from 0 to 6."),
+    "Pick at least one day.",
+  )
+  .min(1, "Pick at least one day.")
+  .refine(
+    (days) => new Set(days).size === days.length,
+    "Send each day only once.",
+  )
+  .transform((days) => days.toSorted());
+
+const jsonObject = <T extends z.ZodRawShape>(shape: T) =>
+  z.object(shape, "Send a JSON object.");
+
+/** What the form for a habit fills in */
+export const habitDetails = jsonObject({
+  name: habitName,
+  weekdays: habitWeekdays,
+});
+export type HabitDetails = z.infer<typeof habitDetails>;
+
+export const newHabit = jsonObject({
+  ...habitDetails.shape,
+  /** Sending the same id again never adds a second habit (AC1.9). */
+  requestId: z.uuid("The request id isn't valid."),
+});
+export type NewHabit = z.infer<typeof newHabit>;
+
+// Each change has its own address and can be repeated without harm.
+export const nameChange = jsonObject({ name: habitName });
+export const weekdaysChange = jsonObject({ weekdays: habitWeekdays });
+export const archivedChange = jsonObject({
+  archived: z.boolean("Say true or false for archived."),
+});
+
+export const addedHabit = z.object({
+  id: z.int(),
+  /** The first day it is due, today or later */
+  firstDay: calendarDate,
+});
+export type AddedHabit = z.infer<typeof addedHabit>;
 
 const habitStatus = z.enum(["open", "done", "skipped"]);
 export type HabitStatus = z.infer<typeof habitStatus>;
 
-export const savedHabit = z.object({
+const savedHabit = z.object({
   id: z.int(),
+  /** What it was added with. Habits from before this existed have none. */
+  requestId: z.uuid().nullable(),
   name: z.string(),
-  /** The status on the day that was asked for */
-  status: habitStatus,
+  /** The days it is for now. Past days can have had others. */
+  weekdays: z.array(z.int().min(0).max(6)),
 });
 export type SavedHabit = z.infer<typeof savedHabit>;
 
+const listedHabit = savedHabit.extend({
+  /** The status on the day that was asked for */
+  status: habitStatus,
+});
+export type ListedHabit = z.infer<typeof listedHabit>;
+
 export const todayAnswer = z.object({
   date: calendarDate,
-  habits: z.array(savedHabit),
+  /** Due today, or already checked in today */
+  habits: z.array(listedHabit),
+  notDue: z.array(savedHabit),
+  archived: z.array(savedHabit),
 });
 export type TodayAnswer = z.infer<typeof todayAnswer>;
