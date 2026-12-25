@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { useQueue } from "@/use-queue";
 import type {
   AddedHabit,
   DayAnswer,
@@ -26,7 +27,6 @@ import {
   withChange,
   withFailedLoad,
 } from "./habit";
-import type { useQueue } from "./use-queue";
 
 const worked = (request: Promise<unknown>): Promise<boolean> =>
   request.then(

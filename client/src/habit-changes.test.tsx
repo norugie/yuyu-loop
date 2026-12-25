@@ -535,7 +535,8 @@ describe("AC1.10: a habit for other days", () => {
     fireEvent.click(button("Add habit"));
     await waitFor(() => expect(name.value).toBe(""));
     screen.getByText("First up on Friday.");
-    expect(screen.getByRole("alert").textContent).toBe("");
+    const menu = within(screen.getByRole("region", { name: /menu$/ }));
+    expect(menu.getByRole("alert").textContent).toBe("");
     goTo("Habits");
     await screen.findByRole("button", { name: "Edit: Draw" });
   });

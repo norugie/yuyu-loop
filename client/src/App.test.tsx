@@ -39,7 +39,9 @@ const pick = (...names: string[]) => {
     }
   }
 };
-const alert = () => screen.getByRole("alert").textContent;
+/** The day's habits, without the month and the numbers beside them */
+const menu = () => within(screen.getByRole("region", { name: /menu$/ }));
+const alert = () => menu().getByRole("alert").textContent;
 const changes = () => server.requests.filter((r) => !r.startsWith("GET"));
 const count = () =>
   screen.getByRole("progressbar").getAttribute("aria-valuetext");
@@ -231,9 +233,11 @@ describe("a new day", () => {
     const stop = vi.fn(
       async (_path: string) => new Response("", { status: 500 }),
     );
-    // The month graph asks for itself.
+    // The month graph and the daily numbers ask for themselves.
     const requests = () =>
-      stop.mock.calls.filter(([path]) => !path.startsWith("/api/months/"));
+      stop.mock.calls.filter(
+        ([path]) => !/^\/api\/(months|numbers)\//.test(path),
+      );
     vi.stubGlobal("fetch", stop);
     server.letGo();
     await screen.findByText("Friday 25 December");
@@ -484,8 +488,7 @@ describe("loading", () => {
     await open();
     screen.getByText(/^Nothing on the menu today\./);
     expect(nameInput()).toBeTruthy();
-    const page = within(screen.getByRole("main"));
-    expect(page.queryByRole("list")).toBeNull();
+    expect(menu().queryByRole("list")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 

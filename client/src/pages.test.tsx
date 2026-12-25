@@ -18,8 +18,10 @@ beforeEach(() => {
   server = fakeServer();
   vi.stubGlobal("fetch", server.fetch);
 });
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // What is still being loaded ends here, not at a real server.
+  await new Promise((resolve) => setTimeout(resolve, 5));
   vi.unstubAllGlobals();
   window.history.replaceState(null, "", "/");
 });

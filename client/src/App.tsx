@@ -5,13 +5,15 @@ import {
   useRef,
   useState,
 } from "react";
-import { useDay, useQueue } from "@/features/habits";
+import { useDay } from "@/features/habits";
 import { PageLink, PageList, pages, usePage } from "@/features/navigation";
+import { useNumbers } from "@/features/numbers";
 import { ThemeSwitch } from "@/features/theme";
 import { EmptyPage } from "@/pages/empty-page";
 import { Habits } from "@/pages/habits";
 import { NotFound } from "@/pages/not-found";
 import { Overview } from "@/pages/overview";
+import { useQueue } from "@/use-queue";
 
 export function App() {
   const page = usePage();
@@ -19,6 +21,12 @@ export function App() {
   const inTurn = useQueue();
   const overview = useDay(inTurn, page === "overview");
   const habits = useDay(inTurn, page === "habits");
+  const numbers = useNumbers(
+    overview.day.state === "ready"
+      ? overview.day
+      : { date: undefined, loads: 0 },
+    page === "overview",
+  );
   const main = useRef<HTMLElement>(null);
   const name = page ? pages[page].name : "Page not found";
 
@@ -48,10 +56,12 @@ export function App() {
         aria-label={name}
         className="w-full max-w-6xl flex-1 px-4 pt-2 pb-10 outline-none sm:px-6 lg:pt-4"
       >
-        {overview.failedUnseen && <FailedOn page="overview" />}
+        {(overview.failedUnseen || numbers.failedUnseen) && (
+          <FailedOn page="overview" />
+        )}
         {habits.failedUnseen && <FailedOn page="habits" />}
         <KeptPage open={page === "overview"}>
-          <Overview {...overview} />
+          <Overview {...overview} numbers={numbers} />
         </KeptPage>
         <KeptPage open={page === "habits"}>
           <Habits {...habits} />

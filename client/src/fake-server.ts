@@ -7,6 +7,7 @@ import type {
 } from "../../shared/habits";
 import type { MonthAnswer } from "../../shared/month";
 import { daysOfMonth, firstDayOf, weekdayOf } from "../../shared/weekdays";
+import { fakeNumbers } from "./fake-numbers";
 
 type HabitChange = Partial<HabitDetails & { archived: boolean }>;
 
@@ -37,6 +38,7 @@ export const withStreak = (habit: ListedHabit, streak: number) => ({
  * saved, and `hold` keeps back its answers until the test lets them go.
  */
 export function fakeServer() {
+  const numbers = fakeNumbers();
   const state = {
     date: "2026-12-24",
     habits: [listed(1, "Stretch"), listed(2, "Read")],
@@ -155,7 +157,11 @@ export function fakeServer() {
         const list = date === today ? habits : (past[date] ?? []);
         const counted = list.filter(({ status }) => status !== "skipped");
         const done = counted.filter(({ status }) => status === "done").length;
-        const total = totals[date] ?? { done, counted: counted.length };
+        const targets = numbers.total(date);
+        const total = totals[date] ?? {
+          done: done + targets.done,
+          counted: counted.length + targets.counted,
+        };
         return { date, ...total };
       });
     return json(200, { month, days } satisfies MonthAnswer);
@@ -173,6 +179,9 @@ export function fakeServer() {
   const fetch = async (path: string, init: RequestInit = {}) => {
     const [, month] = path.match(/^\/api\/months\/(.+)$/) ?? [];
     if (month) return state.down ? answer("GET", path, "") : showMonth(month);
+    if (path.startsWith("/api/numbers/") && !state.down) {
+      return numbers.answer(path, init);
+    }
     const method = init.method ?? "GET";
     state.requests.push(`${method} ${path}`);
     if (state.hold) {
@@ -182,6 +191,7 @@ export function fakeServer() {
   };
   return Object.assign(state, {
     fetch,
+    numbers,
     /** Midnight passes: what was today is a past day now. */
     startDay(date: string) {
       state.past[state.date] = state.habits;
