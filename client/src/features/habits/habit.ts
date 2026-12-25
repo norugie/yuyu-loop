@@ -1,18 +1,15 @@
 import type {
   AddedHabit,
+  DayAnswer,
   HabitDetails,
   HabitStatus,
   ListedHabit,
   NewHabit,
-  TodayAnswer,
 } from "../../../../shared/habits";
-
-/** What the box can change a habit to. Skipping comes with task 3.2. */
-export type NewStatus = Exclude<HabitStatus, "skipped">;
 
 /** A change that isn't saved. It keeps its target, so "Try again" repeats the right one. */
 interface UnsavedChange {
-  to: NewStatus;
+  to: HabitStatus;
   state: "saving" | "failed";
 }
 
@@ -24,25 +21,41 @@ export interface Habit extends ListedHabit {
 /** What can be changed about a habit. Only what is given changes. */
 export type HabitChange = Partial<HabitDetails & { archived: boolean }>;
 
-export type Today = { state: "loading" } | { state: "failed" } | ReadyToday;
+export type Day = { state: "loading" } | { state: "failed" } | ReadyDay;
 
-export interface ReadyToday extends TodayAnswer {
+export interface ReadyDay extends DayAnswer {
   state: "ready";
   habits: Habit[];
   /** The list couldn't be loaded again, so it can be old. */
   outdated: boolean;
+  /** The day that was asked for, a date or "today", until it is shown */
+  goingTo?: string;
+}
+
+export const isPast = ({ date, today }: ReadyDay) => date !== today;
+
+/** Which day to load again: a date, or "today" to move on with the clock. */
+export function dayToReload(day: Day): string {
+  if (day.state !== "ready") return "today";
+  // Moving on would take away a failed change that can still be tried again.
+  const failed = day.habits.some(({ change }) => change?.state === "failed");
+  return isPast(day) || failed ? day.date : "today";
 }
 
 /** Takes over a new answer. Unsaved changes stay, unless they belong to another day. */
-export function withAnswer(old: Today, answer: TodayAnswer): Today {
+export function withAnswer(old: Day, answer: DayAnswer): Day {
   const { date, habits } = answer;
   const sameDay = old.state === "ready" && old.date === date;
   const changes = new Map(
     sameDay ? old.habits.map((habit) => [habit.id, habit.change]) : [],
   );
+  const goingTo = old.state === "ready" ? old.goingTo : undefined;
+  const arrived =
+    goingTo === date || (goingTo === "today" && date === answer.today);
   return {
     state: "ready",
     outdated: false,
+    goingTo: arrived ? undefined : goingTo,
     ...answer,
     habits: habits.map((habit) => {
       const change = changes.get(habit.id);
@@ -54,15 +67,15 @@ export function withAnswer(old: Today, answer: TodayAnswer): Today {
 }
 
 /** Keeps a list that is already shown, but marks it as possibly old. */
-export function withFailedLoad(old: Today): Today {
+export function withFailedLoad(old: Day): Day {
   return old.state === "ready"
-    ? { ...old, outdated: true }
+    ? { ...old, outdated: true, goingTo: undefined }
     : { state: "failed" };
 }
 
 /** Whether an answer shows that a change was saved */
 export function shows(
-  { habits, notDue, archived }: TodayAnswer,
+  { habits, notDue, archived }: DayAnswer,
   id: number,
   change: HabitChange,
 ): boolean {
@@ -84,10 +97,10 @@ export function shows(
  * list until then: which one it belongs in now is for the server to say.
  */
 export function withChange(
-  old: Today,
+  old: Day,
   id: number,
   { archived: _, ...details }: HabitChange,
-): Today {
+): Day {
   if (old.state !== "ready") return old;
   const update = <T extends { id: number }>(list: T[]) =>
     list.map((habit) => (habit.id === id ? { ...habit, ...details } : habit));
@@ -101,10 +114,10 @@ export function withChange(
 
 /** Adds a new habit to the list it belongs in, if it isn't there yet. */
 export function withAdded(
-  old: Today,
+  old: Day,
   { id, firstDay }: AddedHabit,
   { requestId, name, weekdays }: NewHabit,
-): Today {
+): Day {
   if (old.state !== "ready") return old;
   if ([...old.habits, ...old.notDue].some((habit) => habit.id === id)) {
     return old;
@@ -120,13 +133,13 @@ export function withAdded(
  * renamed, changed or archived, the same words mean another new habit.
  */
 export function canRepeat(
-  today: TodayAnswer,
+  day: DayAnswer,
   requestId: string,
   details: HabitDetails,
 ): boolean {
-  const { habits, notDue, archived } = today;
+  const { habits, notDue, archived } = day;
   const saved = [...habits, ...notDue, ...archived].find(
     (habit) => habit.requestId === requestId,
   );
-  return !saved || shows(today, saved.id, { ...details, archived: false });
+  return !saved || shows(day, saved.id, { ...details, archived: false });
 }

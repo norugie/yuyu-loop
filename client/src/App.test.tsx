@@ -171,23 +171,20 @@ describe("checking in", () => {
 });
 
 describe("a new day", () => {
-  it("loads the new day instead of saving a late tick on it", async () => {
+  it("AC2.12: saves a late tick on the old day, then moves on to the new one", async () => {
     await open();
-    server.date = "2026-12-25";
+    server.startDay("2026-12-25");
     fireEvent.click(box("Stretch"));
     await screen.findByText("Friday 25 December");
     expect(isDone("Stretch")).toBe(false);
     expect(status("Stretch")).toBe("");
     expect(server.habits[0]?.status).toBe("open");
+    expect(server.past["2026-12-24"]?.[0]?.status).toBe("done");
   });
 
-  it("says a late tick failed when the new day can't be loaded", async () => {
+  it("says a late tick failed when nothing can be loaded either", async () => {
     await open();
-    vi.stubGlobal("fetch", async (path: string) =>
-      path === "/api/today"
-        ? new Response("", { status: 500 })
-        : new Response("", { status: 409 }),
-    );
+    server.down = true;
     fireEvent.click(box("Stretch"));
     await screen.findByLabelText("Try again: Stretch");
   });
@@ -196,7 +193,7 @@ describe("a new day", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     try {
       await open();
-      server.date = "2026-12-25";
+      server.startDay("2026-12-25");
       vi.advanceTimersByTime(5 * 60 * 1000);
       await screen.findByText("Friday 25 December");
     } finally {
@@ -218,7 +215,7 @@ describe("a new day", () => {
 
   it("loads the new day when the tab is opened again", async () => {
     await open();
-    server.date = "2026-12-25";
+    server.startDay("2026-12-25");
     comeBack();
     await screen.findByText("Friday 25 December");
   });
@@ -226,7 +223,7 @@ describe("a new day", () => {
   it("doesn't mark the new day when a tick for the old one fails", async () => {
     await open();
     server.hold = true;
-    server.date = "2026-12-25";
+    server.startDay("2026-12-25");
     comeBack();
     await waitFor(() => expect(server.waiting).toHaveLength(1));
     fireEvent.click(box("Stretch"));
@@ -457,7 +454,7 @@ describe("adding a habit", () => {
 
   it("shows the new day when a habit is added just after midnight", async () => {
     await open();
-    server.date = "2026-12-25";
+    server.startDay("2026-12-25");
     submitName("Draw");
     await screen.findByText("Friday 25 December");
     screen.getByLabelText("Draw: done");

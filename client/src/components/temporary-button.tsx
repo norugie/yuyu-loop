@@ -11,7 +11,8 @@ interface Props extends ComponentProps<typeof Button> {
   focusAfter: RefObject<HTMLElement | null>;
 }
 
-export function RetryButton({ focusAfter, ...props }: Props) {
+/** A button that goes away, for example because its work is done */
+export function TemporaryButton({ focusAfter, ...props }: Props) {
   const button = useRef<HTMLButtonElement>(null);
 
   // A layout effect cleans up just before the button leaves the page.
@@ -22,9 +23,5 @@ export function RetryButton({ focusAfter, ...props }: Props) {
     };
   }, [focusAfter]);
 
-  return (
-    <Button ref={button} {...props}>
-      Try again
-    </Button>
-  );
+  return <Button ref={button} {...props} />;
 }

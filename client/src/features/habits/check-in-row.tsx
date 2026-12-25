@@ -1,13 +1,15 @@
 import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
-import { RetryButton } from "@/components/retry-button";
+import { TemporaryButton } from "@/components/temporary-button";
 import type { HabitStatus } from "../../../../shared/habits";
-import type { Habit, NewStatus } from "./habit";
+import type { Habit } from "./habit";
 import { HabitRow, type RowActions } from "./habit-row";
 
 interface Props extends RowActions {
   habit: Habit;
-  onStatus: (to: NewStatus) => void;
+  /** On a past day, the habit itself can't be changed. */
+  readOnly: boolean;
+  onStatus: (to: HabitStatus) => void;
 }
 
 const boxStyle: Record<HabitStatus, string> = {
@@ -16,7 +18,17 @@ const boxStyle: Record<HabitStatus, string> = {
   skipped: "border-secondary bg-secondary text-secondary-foreground",
 };
 
-/** A habit on today's list, with the box that ticks it off */
+/** The button at the end of the row. The box is enough for a done habit. */
+const buttons: Record<
+  HabitStatus,
+  { label: string; to: HabitStatus } | undefined
+> = {
+  open: { label: "Skip", to: "skipped" },
+  skipped: { label: "Undo", to: "open" },
+  done: undefined,
+};
+
+/** A habit on the list of a day, with the box that ticks it off */
 export function CheckInRow({ habit, onStatus, ...actions }: Props) {
   const { name, status, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
@@ -24,6 +36,10 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
   const skipped = status === "skipped";
   const saving = change?.state === "saving";
   const failed = change?.state === "failed";
+  // One button at a time, so there is room for the name on a phone.
+  const button = failed
+    ? { label: "Try again", to: change.to }
+    : buttons[status];
 
   return (
     <HabitRow
@@ -69,14 +85,17 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
         </>
       }
       action={
-        failed && (
-          <RetryButton
+        button && (
+          <TemporaryButton
             focusAfter={box}
-            variant="secondary"
-            aria-label={`Try again: ${name}`}
+            variant={failed ? "secondary" : "ghost"}
+            aria-label={`${button.label}: ${name}`}
+            aria-disabled={saving}
             className="px-3"
-            onClick={() => onStatus(change.to)}
-          />
+            onClick={() => !saving && onStatus(button.to)}
+          >
+            {button.label}
+          </TemporaryButton>
         )
       }
     />

@@ -1,9 +1,9 @@
 import type {
+  DayAnswer,
   HabitDetails,
   ListedHabit,
   NewHabit,
   SavedHabit,
-  TodayAnswer,
 } from "../../shared/habits";
 import { firstDayOf, weekdayOf } from "../../shared/weekdays";
 
@@ -27,6 +27,9 @@ export function fakeServer() {
     habits: [listed(1, "Stretch"), listed(2, "Read")],
     notDue: [] as SavedHabit[],
     archived: [] as SavedHabit[],
+    firstDay: "2026-12-24",
+    /** The habits of days before `date` */
+    past: {} as Record<string, ListedHabit[]>,
     down: false,
     requests: [] as string[],
     /** Every new habit that arrived, also when it was already saved */
@@ -61,11 +64,16 @@ export function fakeServer() {
     return json(201, { id, firstDay: firstDayOf(habit.weekdays, state.date) });
   }
 
-  function tick(id: number, done: boolean) {
-    const status = done ? "done" : "open";
-    state.habits = state.habits.map((habit) =>
+  function checkIn(id: number, date: string, status: ListedHabit["status"]) {
+    if (date > state.date) return json(409, {});
+    const list = date === state.date ? state.habits : state.past[date];
+    if (!list?.some((habit) => habit.id === id)) return json(404, {});
+    const changed = list.map((habit) =>
       habit.id === id ? { ...habit, status } : habit,
     );
+    if (date === state.date) state.habits = changed;
+    else state.past[date] = changed;
+    return new Response(null, { status: 204 });
   }
 
   function edit(habit: SavedHabit, values: HabitChange) {
@@ -78,15 +86,29 @@ export function fakeServer() {
   function change(method: string, path: string, body: string): Response {
     const [, id, what, date] =
       path.match(/^\/api\/habits\/(\d+)\/([a-z-]+)(?:\/(.+))?$/) ?? [];
+    if (what === "check-ins" && date) {
+      const status = method === "PUT" ? JSON.parse(body).status : "open";
+      return checkIn(Number(id), date, status);
+    }
     if (date !== undefined && date !== state.date) return json(409, {});
     const { habits, notDue, archived } = state;
     const habit = [...habits, ...notDue, ...archived].find(
       (h) => h.id === Number(id),
     );
     if (!habit) return json(404, {});
-    if (what === "check-ins") tick(habit.id, method === "PUT");
-    else edit(habit, JSON.parse(body));
+    edit(habit, JSON.parse(body));
     return new Response(null, { status: 204 });
+  }
+
+  function showDay(date: string): Response {
+    const { date: today, firstDay, habits, notDue, archived } = state;
+    const now = { date: today, today, firstDay, habits, notDue, archived };
+    if (date === today || date === "today") {
+      return json(200, now satisfies DayAnswer);
+    }
+    if (date > today) return json(409, {});
+    const past = { habits: state.past[date] ?? [], notDue: [], archived: [] };
+    return json(200, { ...now, ...past, date } satisfies DayAnswer);
   }
 
   function answer(method: string, path: string, body: string): Response {
@@ -94,9 +116,8 @@ export function fakeServer() {
     if (state.down) return new Response("", { status: 500 });
     if (path === "/api/health") return json(200, { status: "ok" });
     if (path === "/api/habits") return addHabit(JSON.parse(body));
-    if (path !== "/api/today") return change(method, path, body);
-    const { date, habits, notDue, archived } = state;
-    return json(200, { date, habits, notDue, archived } satisfies TodayAnswer);
+    const [, date] = path.match(/^\/api\/(?:days\/)?(today|[\d-]+)$/) ?? [];
+    return date ? showDay(date) : change(method, path, body);
   }
 
   const fetch = async (path: string, init: RequestInit = {}) => {
@@ -109,6 +130,12 @@ export function fakeServer() {
   };
   return Object.assign(state, {
     fetch,
+    /** Midnight passes: what was today is a past day now. */
+    startDay(date: string) {
+      state.past[state.date] = state.habits;
+      state.date = date;
+      state.habits = state.habits.map((h) => ({ ...h, status: "open" }));
+    },
     letGo() {
       state.hold = false;
       for (const resolve of state.waiting.splice(0)) resolve();

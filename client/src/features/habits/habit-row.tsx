@@ -22,6 +22,8 @@ export interface RowActions {
 interface Props extends RowActions {
   habit: SavedHabit;
   archived?: boolean;
+  /** Without renaming and editing */
+  readOnly?: boolean;
   nameStyle?: string;
   /** Lines the name field up with a name that has space around it */
   fieldStyle?: string;
@@ -35,7 +37,7 @@ interface Props extends RowActions {
 
 /** A habit that can be renamed, changed, archived and restored where it stands */
 export function HabitRow(props: Props) {
-  const { habit, archived = false, onChange, onLeave } = props;
+  const { habit, archived = false, readOnly, onChange, onLeave } = props;
   const { id, name, weekdays } = habit;
   /** What is open, and the name typed into it so far */
   const [open, setOpen] = useState<{ is: "name" | "form"; draft: string }>();
@@ -116,7 +118,7 @@ export function HabitRow(props: Props) {
               </span>
             )}{" "}
             {props.note}
-            {!open && (
+            {!open && !readOnly && (
               // Lies over the name, so the name can wrap like any other text.
               <button
                 ref={focus.name}
@@ -146,7 +148,7 @@ export function HabitRow(props: Props) {
           )}
         </div>
         {props.action}
-        {archived ? (
+        {readOnly ? null : archived ? (
           <Button
             variant="secondary"
             aria-label={`Restore: ${name}`}
