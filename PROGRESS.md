@@ -6,7 +6,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, rename, change, archive, restore, tick, skip and undo, today and on past days. A failed save can be tried again, and Yuyu reacts to the day.
 - **Next:** task 3.3, streaks and completion rates.
 - **Not built yet:** goals, streaks, login.
-- **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. Reloading the page goes back to today, because the day isn't in the address. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
+- **Known gaps:** an open edit form closes unsaved when going to another day. A name or form that is open at midnight does too, if the new day moves its habit to another list or a failed tick keeps the page on the old day. Reloading the page goes back to today, because the day isn't in the address. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -21,7 +21,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Done:** Open habits have a "Skip" button and skipped ones an "Undo". Arrows beside the date go to past days, back to the first habit's first day, to tick, skip or undo there. "Today" goes back. No migration or new package was needed.
 - **Changed on purpose:** The server used to refuse a check-in for any day but today, so a tick just after midnight had to be repeated and could only land on the new day. Now it is saved on the day the page showed (AC2.12). The tests that expected the refusal say this now. Future days are still refused.
 - **Decided:** A day and its habits arrive together, and the old day stays until then. If something can't be saved, the page stays on that day so the message is seen. Yuyu is quiet on past days, because her lines are about today. The day isn't in the address: moving waits for saves and can be refused, which doesn't fit the browser's back button.
-- **Broke (and why):** Nothing.
+- **Broke (and why):** The review found that a tick could fail without a message if the page moved on at midnight just before, and that a late tick with a lost answer left the page on yesterday. Both came from deciding which day to load without looking at the tick. Each now has a test that failed first. The year 0 gave a server error, and is now refused as a date.
 - **Next:** Task 3.3.
 
 ### 2026-12-24 (task 3.1b, renaming, editing and archiving)

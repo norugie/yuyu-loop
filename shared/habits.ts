@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 /** A calendar day, such as "2026-12-24". It has no time and no time zone. */
-export const calendarDate = z.iso.date();
+export const calendarDate = z.iso
+  .date()
+  // PostgreSQL has no year 0.
+  .refine((date) => date >= "0001-01-01");
 
 const maxNameLength = 100;
 

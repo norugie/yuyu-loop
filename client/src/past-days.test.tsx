@@ -281,6 +281,73 @@ describe("midnight", () => {
     await screen.findByText("Friday 25 December");
   });
 
+  /** The second change to arrive fails. Everything else works. */
+  const failSecondChange = () => {
+    let count = 0;
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      init?.method && ++count === 2
+        ? Promise.resolve(new Response("", { status: 500 }))
+        : server.fetch(path, init),
+    );
+  };
+
+  it("AC5.3: goes back to a tick that failed after the page moved on", async () => {
+    await open();
+    server.startDay("2026-12-25");
+    failSecondChange();
+    fireEvent.click(button("Stretch: done"));
+    fireEvent.click(button("Read: done"));
+    const again = await screen.findByRole("button", {
+      name: "Try again: Read",
+    });
+    screen.getByText("Thursday 24 December");
+    fireEvent.click(again);
+    await waitFor(() => expect(count()).toBe("2 of 2"));
+    expect(server.habits.map((h) => h.status)).toEqual(["open", "open"]);
+  });
+
+  it("AC5.3: does so too when a reload was moving it on", async () => {
+    await open();
+    server.startDay("2026-12-25");
+    server.hold = true;
+    comeBack();
+    await waitFor(() => expect(server.waiting).toHaveLength(1));
+    fireEvent.click(button("Read: done"));
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      init?.method
+        ? Promise.resolve(new Response("", { status: 500 }))
+        : server.fetch(path, init),
+    );
+    server.letGo();
+    await screen.findByRole("button", { name: "Try again: Read" });
+    screen.getByText("Thursday 24 December");
+  });
+
+  it.each([
+    ["today", "Friday 25 December"],
+    ["a past day", "Wednesday 23 December"],
+  ])(
+    "AC2.12: after a late tick on %s whose answer got lost, shows %s",
+    async (from, shown) => {
+      await open();
+      if (from !== "today") {
+        fireEvent.click(back());
+        await heading("Yesterday's menu");
+      }
+      server.startDay("2026-12-25");
+      vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+        const answer = await server.fetch(path, init);
+        if (init?.method) throw new TypeError("connection lost");
+        return answer;
+      });
+      fireEvent.click(button("Stretch: done"));
+      await screen.findByText(shown);
+      await tick();
+      screen.getByText(shown);
+      none(/^Try again/);
+    },
+  );
+
   it("AC5.3: keeps a tick that failed on its day, and saves it there", async () => {
     await open();
     server.startDay("2026-12-25");

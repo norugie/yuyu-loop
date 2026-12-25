@@ -330,6 +330,7 @@ describe("checking in", () => {
       ["-1", today],
       ["2147483648", today],
       ["1", "2026-02-30"],
+      ["1", "0000-01-01"],
       ["1", "private"],
     ])("answers 400 for habit %s on %s", async (id, date) => {
       const res = await api()[method](checkIn(id, date)).send(done);
@@ -413,6 +414,8 @@ describe("a past day", () => {
   it.each([
     [tomorrow, 409],
     ["2026-02-30", 400],
+    ["0000-01-01", 400],
+    ["0001-01-01", 200],
     ["private", 400],
   ])("answers %s with %i", async (date, status) => {
     const res = await api().get(`/api/days/${date}`).expect(status);

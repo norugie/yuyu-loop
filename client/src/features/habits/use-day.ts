@@ -12,6 +12,8 @@ import {
   dayToReload,
   type Habit,
   type HabitChange,
+  hasFailed,
+  isPast,
   shows,
   withAdded,
   withAnswer,
@@ -137,16 +139,32 @@ export function useDay() {
           : now,
       );
 
+    const { current: now } = latest;
+    const wasToday = now.state === "ready" && !isPast(now);
+    const failed: Partial<Habit> = { change: { to, state: "failed" } };
+
+    /** A tick that seemed to fail: shows whether it did, on its own day. */
+    const checkFailure = async () => {
+      const answer = await load(date);
+      const saved = answer?.habits.find((habit) => habit.id === id);
+      if (saved?.status !== to) {
+        failures.current++;
+        // The page may have moved on already, and is back on that day now.
+        updateHabit(failed);
+        return;
+      }
+      const { current: shown } = latest;
+      const canMoveOn = shown.state === "ready" && !hasFailed(shown);
+      if (wasToday && canMoveOn && isPast(shown)) await load("today");
+    };
+
     updateHabit({ change: { to, state: "saving" } });
     void inTurn(async () => {
       const saved = await worked(saveStatus(id, date, to));
-      if (saved) updateHabit({ status: to, change: undefined });
-      else updateHabit({ change: { to, state: "failed" } });
-      const answer = await load();
+      updateHabit(saved ? { status: to, change: undefined } : failed);
       // After a failed save, the message beside the habit is enough.
-      if (!answer && saved) update(withFailedLoad);
-      const now = answer?.habits.find((habit) => habit.id === id);
-      if (!saved && now?.status !== to) failures.current++;
+      if (!saved) await checkFailure();
+      else if (!(await load())) update(withFailedLoad);
     });
   };
 

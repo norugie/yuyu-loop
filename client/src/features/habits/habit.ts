@@ -34,12 +34,14 @@ export interface ReadyDay extends DayAnswer {
 
 export const isPast = ({ date, today }: ReadyDay) => date !== today;
 
+export const hasFailed = ({ habits }: ReadyDay) =>
+  habits.some(({ change }) => change?.state === "failed");
+
 /** Which day to load again: a date, or "today" to move on with the clock. */
 export function dayToReload(day: Day): string {
   if (day.state !== "ready") return "today";
   // Moving on would take away a failed change that can still be tried again.
-  const failed = day.habits.some(({ change }) => change?.state === "failed");
-  return isPast(day) || failed ? day.date : "today";
+  return isPast(day) || hasFailed(day) ? day.date : "today";
 }
 
 /** Takes over a new answer. Unsaved changes stay, unless they belong to another day. */
