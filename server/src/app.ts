@@ -4,6 +4,7 @@ import type { Database } from "./db/connection.ts";
 import { habitRoutes } from "./features/habits/index.ts";
 import { healthRoutes } from "./features/health/index.ts";
 import { monthRoutes } from "./features/month/index.ts";
+import { numberRoutes } from "./features/numbers/index.ts";
 import { handleErrors, logRequests } from "./logging.ts";
 
 /**
@@ -26,6 +27,7 @@ export function createApp(
     healthRoutes(db, logger),
     habitRoutes(db, today),
     monthRoutes(db, today),
+    numberRoutes(db, today),
     ...extraRoutes,
   );
   app.use(handleErrors(logger));

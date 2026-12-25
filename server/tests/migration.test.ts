@@ -21,17 +21,20 @@ beforeEach(async () => {
   url = await emptyTestDatabase();
   client = new Client({ connectionString: url });
   await client.connect();
-  await migrateToFirstVersion();
+  await migrateToVersion(1);
 });
 afterEach(() => client.end());
 
-/** Builds the database as it was before schedules had a history. */
-async function migrateToFirstVersion() {
+/**
+ * Builds the database as it was after the first few migrations. After one,
+ * schedules had no history yet.
+ */
+async function migrateToVersion(count: number) {
   const folder = await mkdtemp(join(tmpdir(), "yuyu-loop-"));
   await cp(migrations, folder, { recursive: true });
   const journalFile = join(folder, "meta/_journal.json");
   const journal = JSON.parse(await readFile(journalFile, "utf8"));
-  journal.entries = journal.entries.slice(0, 1);
+  journal.entries = journal.entries.slice(0, count);
   await writeFile(journalFile, JSON.stringify(journal));
   await migrate(drizzle({ client }), { migrationsFolder: folder });
   await rm(folder, { recursive: true });
@@ -74,6 +77,8 @@ it("updates an empty database", async () => {
   await applyMigrations(url);
   expect(await tables()).toEqual([
     "check_ins",
+    "daily_numbers",
+    "daily_targets",
     "goals",
     "habit_schedules",
     "habits",
@@ -160,4 +165,21 @@ it("changes nothing when there is a weekly habit, and says which", async () => {
   await client.query("delete from habits where id = 5");
   await applyMigrations(url);
   expect(await rows("select from habits")).toHaveLength(4);
+});
+
+it("adds the daily numbers without touching what is there", async () => {
+  await fill();
+  await migrateToVersion(2);
+  const schedules = "select * from habit_schedules order by 1, 2";
+  const before = { ...(await readKept()), schedules: await rows(schedules) };
+  expect(before.schedules).toHaveLength(5);
+  expect(await tables()).not.toContain("daily_numbers");
+
+  await applyMigrations(url);
+
+  expect({ ...(await readKept()), schedules: await rows(schedules) }).toEqual(
+    before,
+  );
+  expect(await rows("select from daily_numbers")).toHaveLength(0);
+  expect(await rows("select from daily_targets")).toHaveLength(0);
 });

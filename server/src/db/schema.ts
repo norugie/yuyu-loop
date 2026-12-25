@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -14,6 +15,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { largest, measures } from "../../../shared/numbers.ts";
 
 // Calendar dates are "2026-12-24" strings, never a JS Date: a Date is a moment
 // in time, so converting it could move a check-in to the day before or after.
@@ -103,4 +105,53 @@ export const checkIns = pgTable(
   },
   // One check-in per habit per day (AC2.5)
   (t) => [unique("check_ins_habit_id_date_unique").on(t.habitId, t.date)],
+);
+
+// Three fixed kinds of numbers that are typed in by hand: glasses, steps and
+// minutes of focus. A day without a row counts as 0.
+export const measure = pgEnum("measure", measures);
+
+/** Refuses anything outside the limits that the server and the page have too. */
+const withinLimits = (
+  kind: AnyPgColumn,
+  value: AnyPgColumn,
+  smallest: number,
+) =>
+  sql`${value} between ${sql.raw(String(smallest))} and case ${kind} ${sql.join(
+    measures.map((name) => sql.raw(`when '${name}' then ${largest[name]}`)),
+    sql` `,
+  )} end`;
+
+export const dailyNumbers = pgTable(
+  "daily_numbers",
+  {
+    measure: measure("measure").notNull(),
+    date: calendarDate("date").notNull(),
+    amount: integer("amount").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.measure, t.date] }),
+    check(
+      "daily_numbers_amount_possible",
+      withinLimits(t.measure, t.amount, 0),
+    ),
+  ],
+);
+
+// Like a schedule: the row in force on a day is the latest one that starts on
+// or before it (AC17.5). A row without a target ends the one before.
+export const dailyTargets = pgTable(
+  "daily_targets",
+  {
+    measure: measure("measure").notNull(),
+    startDate: calendarDate("start_date").notNull(),
+    target: integer("target"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.measure, t.startDate] }),
+    check(
+      "daily_targets_target_possible",
+      withinLimits(t.measure, t.target, 1),
+    ),
+  ],
 );

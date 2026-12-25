@@ -2,7 +2,14 @@ import { sql } from "drizzle-orm";
 import { Client } from "pg";
 import { createDatabase, type Database } from "../src/db/connection.ts";
 import { applyMigrations } from "../src/db/migrate.ts";
-import { checkIns, goals, habitSchedules, habits } from "../src/db/schema.ts";
+import {
+  checkIns,
+  dailyNumbers,
+  dailyTargets,
+  goals,
+  habitSchedules,
+  habits,
+} from "../src/db/schema.ts";
 import { createLogger } from "../src/logging.ts";
 
 /** Returns the url only if it is safe to empty that database. Never shows the url. */
@@ -53,6 +60,8 @@ export async function clearTables(db: Database): Promise<void> {
   await db.delete(habitSchedules);
   await db.delete(habits);
   await db.delete(goals);
+  await db.delete(dailyNumbers);
+  await db.delete(dailyTargets);
   await db.execute(
     sql`select setval(pg_get_serial_sequence(name, 'id'), 1, false)
       from unnest(array['goals', 'habits', 'check_ins']) as name`,
