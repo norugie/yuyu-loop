@@ -19,10 +19,10 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ### 2026-12-25 (task 3.3, streaks and completion rates)
 - **Done:** Today's list shows each habit's streak beside its name. The longest streak and the rate for the last 30 days are calculated too, and will be shown in 3.4. No migration or new package was needed.
-- **E1: 40 of 40 match (100%).** The table was committed before the code, and no answer had to be changed. Then 14 rules were broken on purpose, one at a time, and E1 caught each one. `ARCHITECTURE.md` section 5 explains how it works.
+- **E1: 46 of 46 match (100%).** The first 40 were committed before the code. The independent review worked them out again and agreed on all 40, and named kinds of history that were missing, so 6 more were added. No answer had to be changed. Then 14 rules were broken on purpose, one at a time, and E1 caught each one. `ARCHITECTURE.md` section 5 explains how it works.
 - **Decided:** A day spent archived never counts, not even with a tick from earlier that day. If Youmu restores the habit the same day, the tick counts again. There is no second implementation to compare with on random histories, because every rule broken on purpose was already caught by the table.
 - **Speed:** The server works out today's list in about 30 ms with 20 habits and 3 years of check-ins. A past day takes 2 ms.
-- **Broke (and why):** Nothing.
+- **Broke (and why):** The review found that the eval could skip or misread a badly written row, for example with a forgotten comma. It now refuses every line it can't read exactly. An old streak also stayed beside a changed tick when the list couldn't be loaded again; now it shows none.
 - **Next:** Task 3.4.
 
 ### 2026-12-25 (task 3.2, skipping and past days)

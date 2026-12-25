@@ -129,6 +129,20 @@ describe("streaks", () => {
     screen.getByText("5 days");
   });
 
+  it("shows no streak, instead of an old one, when it can't be loaded again", async () => {
+    server.habits = [{ ...listed(1, "Stretch", "done"), streak: 7 }];
+    await open();
+    screen.getByText("7 days");
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      init?.method
+        ? server.fetch(path, init)
+        : Promise.resolve(new Response("", { status: 500 })),
+    );
+    fireEvent.click(button("Stretch: done"));
+    await screen.findByRole("button", { name: "Skip: Stretch" });
+    await waitFor(() => expect(screen.queryByText("7 days")).toBeNull());
+  });
+
   it("AC3.8: isn't shown on a past day", async () => {
     server.habits = [{ ...listed(1, "Stretch"), streak: 5 }];
     await openYesterday();

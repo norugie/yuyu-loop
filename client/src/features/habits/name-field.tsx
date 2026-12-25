@@ -92,7 +92,7 @@ export function NameField(props: Props) {
           aria-hidden="true"
           className="invisible block whitespace-pre-wrap"
         >
-          {draft || " "} {props.afterName}
+          <span className="mr-1.5">{draft || " "}</span> {props.afterName}
         </span>
         <textarea
           ref={field}
