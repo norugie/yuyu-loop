@@ -21,7 +21,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Done:** The pencil opens a habit's form with its history under it: the longest streak, the last 30 days, and a month calendar. Clicking a past day goes to that day's list to correct it. No migration or new package was needed.
 - **Verified:** One month in the app was compared with the database by hand, with done, skipped and missed days, a change of schedule and an archived stretch in it. All days and both numbers matched. The marks can be told apart in grayscale.
 - **Decided:** The calendar, the streaks and the rate share one function that says what a day was, and E1 still matches 46 of 46. A missed day is called "open", as on that day's list. Today's list stays on the page, hidden, while a past day is shown, so an open form is never lost by going to another day.
-- **Broke (and why):** Nothing.
+- **Broke (and why):** The review found that the keyboard's place could get lost when the calendar went away, and could jump into a half-typed name on the way back to today. The calendar also kept old marks after a tick when the list couldn't be loaded again. Each now has a test that failed first.
 - **Next:** Plan the new pages.
 
 ### 2026-12-25 (task 3.3, streaks and completion rates)

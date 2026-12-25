@@ -51,9 +51,9 @@ export function HabitLists(props: Props) {
   const actionsOn = ({ date, loads }: ReadyDay): RowActions => ({
     onChange: (id: number, values: HabitChange) => change(id, date, values),
     onLeave,
-    history: (id) => (
+    history: (habit) => (
       <HabitHistory
-        habitId={id}
+        habit={habit}
         today={date}
         loads={loads}
         onGo={(to) => {

@@ -1,4 +1,10 @@
-import { type KeyboardEvent, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type { DayState, HabitStatus } from "../../../../shared/habits";
 import { daysOfMonth, weekdayOf } from "../../../../shared/weekdays";
 import { dayLabel, monthLabel } from "./day-label";
@@ -37,13 +43,16 @@ interface Props {
   /** Empty until they are loaded. The days themselves are there already. */
   states: ReadonlyMap<string, DayState>;
   onGo: (date: string) => void;
+  /** Takes the focus over when the calendar goes away while it has the focus */
+  focusAfter: RefObject<HTMLElement | null>;
 }
 
 /**
  * A month from Sunday to Saturday. The days that can be opened are one stop for
  * the Tab key together, and the arrow keys go from one to the next.
  */
-export function MonthGrid({ month, today, states, onGo }: Props) {
+export function MonthGrid(props: Props) {
+  const { month, today, states, onGo, focusAfter } = props;
   const table = useRef<HTMLTableElement>(null);
   const [focused, setFocused] = useState("");
   const days = daysOfMonth(month);
@@ -56,9 +65,19 @@ export function MonthGrid({ month, today, states, onGo }: Props) {
       ? focused
       : days.findLast(canOpen);
 
+  useLayoutEffect(() => {
+    const element = table.current;
+    return () => {
+      if (element?.contains(document.activeElement))
+        focusAfter.current?.focus();
+    };
+  }, [focusAfter]);
+
   function move(event: KeyboardEvent) {
     const step = steps[event.key];
-    if (!step || !tabStop) return;
+    // With Alt, for example, the arrow keys belong to the browser.
+    const isShortcut = event.altKey || event.ctrlKey || event.metaKey;
+    if (!step || !tabStop || isShortcut) return;
     event.preventDefault();
     let to = days.indexOf(tabStop) + step;
     while (days[to] && !canOpen(days[to])) to += step;

@@ -19,6 +19,7 @@ import {
   withAnswer,
   withChange,
   withFailedLoad,
+  withFailedReload,
 } from "./habit";
 import { useQueue } from "./use-queue";
 
@@ -167,7 +168,7 @@ export function useDay() {
       else if (!(await load())) {
         // Only the server knows the new streak.
         updateHabit({ streak: null });
-        update(withFailedLoad);
+        update(withFailedReload);
       }
     });
   };
@@ -188,7 +189,7 @@ export function useDay() {
         answer = await load();
       }
       if (accepted && !answer) {
-        update((now) => withFailedLoad(withChange(now, id, values)));
+        update((now) => withFailedReload(withChange(now, id, values)));
       }
       const saved =
         accepted || (answer !== undefined && shows(answer, id, values));

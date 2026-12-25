@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { TemporaryButton } from "@/components/temporary-button";
-import type { MonthAnswer } from "../../../../shared/habits";
+import type { MonthAnswer, SavedHabit } from "../../../../shared/habits";
 import { addMonths } from "../../../../shared/weekdays";
 import { fetchMonth } from "./api";
 import { dayCount, monthLabel } from "./day-label";
@@ -8,7 +8,7 @@ import { MonthGrid } from "./month-grid";
 import { StepArrows } from "./step-arrows";
 
 interface Props {
-  habitId: number;
+  habit: SavedHabit;
   today: string;
   /** Loads the month again when this changes */
   loads: number;
@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** What one habit's days were, a month at a time, and its numbers up to today */
-export function HabitHistory({ habitId, today, loads, onGo }: Props) {
+export function HabitHistory({ habit, today, loads, onGo }: Props) {
   const thisMonth = today.slice(0, 7);
   const [month, setMonth] = useState(thisMonth);
   /** The last one that arrived. Its numbers are the same for every month. */
@@ -28,7 +28,7 @@ export function HabitHistory({ habitId, today, loads, onGo }: Props) {
   // `loads` and `tries` only say when to load again.
   useEffect(() => {
     let current = true;
-    fetchMonth(habitId, month).then(
+    fetchMonth(habit.id, month).then(
       (loaded) => {
         // Answers can arrive in another order than they were asked for.
         if (!current) return;
@@ -40,7 +40,7 @@ export function HabitHistory({ habitId, today, loads, onGo }: Props) {
     return () => {
       current = false;
     };
-  }, [habitId, month, loads, tries]);
+  }, [habit.id, month, loads, tries]);
 
   const shown = answer?.month === month ? answer : undefined;
   const states = new Map(shown?.days.map(({ date, state }) => [date, state]));
@@ -52,7 +52,7 @@ export function HabitHistory({ habitId, today, loads, onGo }: Props) {
 
   return (
     <section
-      aria-label="History"
+      aria-label={`History: ${habit.name}`}
       className="flex flex-col gap-x-10 gap-y-3 sm:flex-row"
     >
       <dl className="flex min-h-14 gap-x-10 gap-y-4 sm:order-last sm:flex-col sm:pt-2">
@@ -103,6 +103,7 @@ export function HabitHistory({ habitId, today, loads, onGo }: Props) {
               today={today}
               states={states}
               onGo={onGo}
+              focusAfter={back}
             />
           )}
         </div>

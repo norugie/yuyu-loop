@@ -40,7 +40,7 @@ const off = (element: HTMLElement) =>
   element.getAttribute("aria-disabled") === "true";
 const months = () =>
   server.requests.flatMap((r) => r.match(/months\/(.+)/)?.[1] ?? []);
-const history = () => screen.getByRole("region", { name: "History" });
+const history = () => screen.getByRole("region", { name: "History: Stretch" });
 /** Every request for a month waits until the test answers it. */
 function holdMonths() {
   const waiting: { path: string; answer: () => void; fail: () => void }[] = [];
@@ -191,6 +191,62 @@ describe("the calendar", () => {
     await press("ArrowUp", "Thursday 3 December, done");
     await press("ArrowDown", "Thursday 10 December, open");
   });
+});
+
+describe("the keyboard's place", () => {
+  it("goes to the arrows when the calendar can't be loaded again", async () => {
+    await open();
+    (await day("Tuesday 22 December, done")).focus();
+    const waiting = holdMonths();
+    fireEvent(document, new Event("visibilitychange"));
+    await waitFor(() => expect(waiting).toHaveLength(1));
+    waiting[0]?.fail();
+    await screen.findByText("Couldn't load this month");
+    expect(document.activeElement).toBe(button("Previous month"));
+  });
+
+  it("leaves the browser's own shortcuts alone", async () => {
+    await open();
+    const last = await day("Wednesday 23 December, skipped");
+    last.focus();
+    // False would mean that the browser no longer gets the key.
+    expect(fireEvent.keyDown(last, { key: "ArrowLeft", altKey: true })).toBe(
+      true,
+    );
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("stays on the arrow when a name is still open on the way back", async () => {
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Rename: Stretch" }),
+    );
+    server.down = true;
+    const field = screen.getByLabelText("New name");
+    fireEvent.change(field, { target: { value: "Stretch well" } });
+    // Leaving the field saves it, and that fails.
+    button("Previous day").focus();
+    await screen.findByText("Couldn't save");
+    server.down = false;
+    fireEvent.click(button("Previous day"));
+    await screen.findByRole("heading", { name: "Yesterday's menu" });
+    button("Next day").focus();
+    fireEvent.click(button("Next day"));
+    await screen.findByRole("heading", { name: "Today's menu" });
+    expect(document.activeElement).toBe(button("Next day"));
+  });
+});
+
+it("never shows old marks beside a tick when the list can't be loaded", async () => {
+  await open();
+  await day("Tuesday 22 December, done");
+  vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+    init?.method
+      ? server.fetch(path, init)
+      : Promise.reject(new TypeError("connection lost")),
+  );
+  fireEvent.click(button("Stretch: done"));
+  await screen.findByText("Couldn't load this month");
 });
 
 describe("clicking a day", () => {

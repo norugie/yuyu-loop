@@ -30,7 +30,11 @@ export function NameField(props: Props) {
   const field = useRef<HTMLTextAreaElement>(null);
   const pointerIsDown = useRef(false);
 
+  const hadFocus = useRef(false);
   useLayoutEffect(() => {
+    // This also runs when today's list is shown again after a past day.
+    if (hadFocus.current) return;
+    hadFocus.current = true;
     const element = field.current;
     element?.focus();
     element?.setSelectionRange(element.value.length, element.value.length);
