@@ -104,6 +104,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 ## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
 - Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A failed save is always in words.
+- A habit's streak is quiet text after its name, such as "6 days". Screen readers hear "6 days in a row". When a streak ends, the text is simply gone: no message and no color.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves the list, it moves to "Other habits", or to the page title if that isn't there.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
 - Animations respect the reduced motion setting.

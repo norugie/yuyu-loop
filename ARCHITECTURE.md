@@ -49,8 +49,8 @@ The client and the server share the definition of each request and answer, in `s
 ### Routes
 | Route | Does | Answers |
 |---|---|---|
-| `GET /api/today` | Today's date, the first habit's first day, the habits due with their status, the ones not due, and the archived ones | 200 |
-| `GET /api/days/:date` | The same for any day up to today, by the schedules in force then. Before the first habit, the lists are empty | 200, 400 or 409 |
+| `GET /api/today` | Today's date, the first habit's first day, the habits due with their status and streak, the ones not due, and the archived ones | 200 |
+| `GET /api/days/:date` | The same for any day up to today, by the schedules in force then, without streaks. Before the first habit, the lists are empty | 200, 400 or 409 |
 | `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
 | `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
 | `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
@@ -140,6 +140,16 @@ Full check command: `npm run check`. It runs Biome, dependency-cruiser, knip, js
 | Secret scan, vulnerable packages | Gitleaks, `npm audit` | optional | yes |
 
 `README.md` says how to set up a fresh copy.
+
+### How our evals work
+A test asks "does this piece do what I meant?" An eval asks "how good is the result, measured against answers we trust?" It gives a score with a target (PRD section 6). Two things make the answers worth trusting: they come from the rules, not from the code, and they exist before the code does. Otherwise it's easy to copy a wrong result into the expected answers, and the eval would then protect the mistake.
+
+**E1, the streak rules.** [`progress.eval.md`](server/src/features/habits/progress.eval.md) is a table of small histories. Each row has the days, the streak, the longest streak and the rate worked out by hand, and one line that says why. `progress.eval.test.ts` reads the table and runs each row through the real code. The commit with the table comes before the commit with the code.
+
+- **Run only E1:** `npm run eval`. It is part of `npm run check` too, because these rules are exact and should never drop below 100%. Evals without exact answers, such as whether Yuyu's lines are funny (E4), are scored by a person instead.
+- **Add an example:** work out the answer from the rules in PRD F3, and add a row to the table. No code is needed.
+- **When a row fails:** work it out again from the rules. If the code is wrong, fix the code. If the answer was wrong, fix the answer and say why in the commit.
+- **Test the eval itself:** break a rule on purpose and see whether a row fails. If none does, an example is missing.
 
 ### Changing the database
 1. Edit `server/src/db/schema.ts`.

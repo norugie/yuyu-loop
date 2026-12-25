@@ -4,8 +4,8 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, rename, change, archive, restore, tick, skip and undo, today and on past days. A failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** task 3.3, streaks and completion rates.
-- **Not built yet:** goals, streaks, login.
+- **Next:** task 3.4, habit details with the month calendar, the longest streak and the completion rate.
+- **Not built yet:** goals, habit details, login.
 - **Known gaps:** an open edit form closes unsaved when going to another day. A name or form that is open at midnight does too, if the new day moves its habit to another list or a failed tick keeps the page on the old day. Reloading the page goes back to today, because the day isn't in the address. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
@@ -16,6 +16,14 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-25 (task 3.3, streaks and completion rates)
+- **Done:** Today's list shows each habit's streak beside its name. The longest streak and the rate for the last 30 days are calculated too, and will be shown in 3.4. No migration or new package was needed.
+- **E1: 40 of 40 match (100%).** The table was committed before the code, and no answer had to be changed. Then 14 rules were broken on purpose, one at a time, and E1 caught each one. `ARCHITECTURE.md` section 5 explains how it works.
+- **Decided:** A day spent archived never counts, not even with a tick from earlier that day. If Youmu restores the habit the same day, the tick counts again. There is no second implementation to compare with on random histories, because every rule broken on purpose was already caught by the table.
+- **Speed:** The server works out today's list in about 30 ms with 20 habits and 3 years of check-ins. A past day takes 2 ms.
+- **Broke (and why):** Nothing.
+- **Next:** Task 3.4.
 
 ### 2026-12-25 (task 3.2, skipping and past days)
 - **Done:** Open habits have a "Skip" button and skipped ones an "Undo". Arrows beside the date go to past days, back to the first habit's first day, to tick, skip or undo there. "Today" goes back. No migration or new package was needed.
