@@ -50,13 +50,13 @@ The client and the server share the definition of each request and answer, in `s
 | Route | Does | Answers |
 |---|---|---|
 | `GET /api/today` | Today's date, and the habits due with their status | 200 |
-| `POST /api/habits` | Adds a daily habit that starts today | 201, or 400 with what is wrong |
+| `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
 | `PUT /api/habits/:id/check-ins/:date` | Marks the habit done | 204, 400, 404 or 409 |
 | `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in | 204, 400, 404 or 409 |
 | `GET /api/health` | Says whether the database responds | 200 or 503 |
 
 - **The page sends the date it shows.** If that day is over, the server answers 409 and the page loads the new day. A tick just after midnight never lands on the wrong day.
-- **PUT and DELETE are safe to repeat,** so a double click or a retry does no harm.
+- **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
 - **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
 - **The page loads the list again** after every change, when the tab is opened again, and every 5 minutes while it is visible. That is how it notices a new day, or a change that was saved although its answer got lost.
 
@@ -64,10 +64,11 @@ In development, Vite forwards `/api` to Express. In production, Express also ser
 
 ### Data model (first version)
 - `goals`: id, title, target number, unit, current number, target date, achieved on, created at. Target number, unit, target date and achieved on can be empty.
-- `habits`: id, goal id (can be empty), name, schedule type, weekdays, weekly target, start date, archived at, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
+- `habits`: id, request id (can be empty), goal id (can be empty), name, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
+- `habit_schedules`: habit id, start date, weekdays, archived. Habit id and start date are unique together. The row in force on a day is the latest one that starts on or before it, so a change never touches the days before it. The first row is the day the habit starts. Archiving and restoring are rows too, so days spent archived don't count as missed.
 - `check_ins`: id, habit id, date, status (`done` or `skipped`), created at. Habit id and date are unique together, which enforces AC2.5.
 
-The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule whose weekdays or weekly target don't fit its type. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). A habit that has check-ins can't be deleted, only archived.
+The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule without weekdays, with one twice, or with one that doesn't exist. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). It can't refuse a habit without any schedule, so a habit and its first row are always saved together. A habit that has check-ins can't be deleted, only archived.
 
 "Missed" is worked out, not stored: it is a past due day without a check-in. Check-in dates use PostgreSQL's `date` type, because a habit belongs to a calendar day, not to a moment in time.
 

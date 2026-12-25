@@ -94,7 +94,8 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
 | Theme switch | one icon button that turns dark mode on and off; starts in the device's mode | default, hover, focus |
 | Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
-| Habit form | add, edit | default, focus, field error, saving, failed to save |
+| Habit form | add, edit | default, focus, field error, saving, failed to save, first due on another day |
+| Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
 | Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
 | Dashboard | - | loading, empty, can't reach server |
 

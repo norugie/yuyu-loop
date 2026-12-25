@@ -34,16 +34,20 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 
 **Terms**
 - **Today**: the current date in the configured time zone, not the server's.
-- **Due**: a daily habit is due every day. A weekday habit is due on its chosen weekdays. A times-per-week habit is due on any day until its weekly target is met.
-- **Week**: Sunday to Saturday, in streaks and in the calendar.
+- **Schedule**: the weekdays a habit is for. Every day means all seven.
+- **Due**: a habit is due on the weekdays in its schedule, from the day it starts until it is archived.
+- **Week**: Sunday to Saturday.
 
 ### F1. Manage habits (MVP)
-- **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it in the habit list. [int]
-- **AC1.2** THE app SHALL support three schedules: every day, chosen weekdays, and a number of times per week from 1 to 7. [unit]
-- **AC1.3** WHEN a habit is submitted with an empty name, no weekday chosen, or a weekly target outside 1 to 7, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
+- **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it on the days it is due. When that isn't today, it says which day comes first. [int]
+- **AC1.2** THE app SHALL support two schedules: every day and chosen weekdays. [unit]
+- **AC1.3** WHEN a habit is submitted with an empty name or no weekday chosen, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
 - **AC1.4** WHEN Youmu edits a habit's name, THE app SHALL keep all its past check-ins. [int]
 - **AC1.5** WHEN Youmu archives a habit, THE app SHALL remove it from today's list and keep its history. [int]
 - **AC1.6** WHEN Youmu restores an archived habit, THE app SHALL show it again with its history. [int]
+- **AC1.7** WHEN Youmu clicks a habit's name, THE app SHALL let them edit the name right there. [int]
+- **AC1.8** WHEN Youmu changes a habit's schedule, THE app SHALL use the new one from that day on, and keep the old one for the days before. [int]
+- **AC1.9** WHEN the same new habit is sent twice, for example because the first answer got lost, THE app SHALL save it once. [int]
 
 ### F2. Check in (MVP)
 - **AC2.1** WHEN the dashboard opens, THE app SHALL list the habits due today with their status: open, done or skipped. [int]
@@ -54,12 +58,13 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC2.6** WHEN Youmu fills in a past date, THE app SHALL save it and update the streak and completion rate. [int]
 - **AC2.7** WHEN a check-in is for a future date, THE app SHALL reject it. [int]
 - **AC2.8** WHEN the server and the configured time zone are on different dates, THE app SHALL use the configured time zone's date as today. [unit]
+- **AC2.9** WHEN a check-in is for a day the habit isn't due, THE app SHALL reject it, but still allow undoing one that exists. [int]
 
 ### F3. Streaks and progress (MVP)
-- **AC3.1** For daily and weekday habits, THE app SHALL count the streak in due days done in a row. [unit]
-- **AC3.2** For times-per-week habits, THE app SHALL count the streak in weeks in a row that met the target. [unit]
+- **AC3.1** THE app SHALL count a habit's streak in due days done in a row. [unit]
+- **AC3.2** Dropped on 2026-12-24, together with times-per-week schedules.
 - **AC3.3** WHEN a due day is skipped, THE app SHALL neither add to the streak nor break it. [unit]
-- **AC3.4** WHEN today, or the current week, is not finished yet, THE app SHALL NOT break the streak. [unit]
+- **AC3.4** WHEN today is not finished yet, THE app SHALL NOT break the streak. [unit]
 - **AC3.5** WHEN a past due day has no check-in, THE app SHALL end the current streak and keep the longest streak. [unit]
 - **AC3.6** THE app SHALL show each habit's completion rate for the last 30 days, leaving out skipped days and days before the habit began. [unit]
 - **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone. [manual]
@@ -117,16 +122,18 @@ Built in Phase 4:
 ## 6. Evals
 | Id | What | How | Target |
 |---|---|---|---|
-| E1 | Streak and completion rules are right | Table of hand-worked histories (missed days, skips, week and year edges, clock changes) run through the real functions | 100% match |
+| E1 | Streak and completion rules are right | Table of hand-worked histories (missed days, skips, chosen weekdays, schedule changes, time spent archived, week and year edges, clock changes) run through the real functions | 100% match |
 | E2 | Checking in is quick | Time from opening the dashboard to one habit marked done, by hand, 5 tries | TODO: suggest under 5 seconds |
 | E3 | Dashboard stays fast as history grows | Load time with 20 habits and 3 years of made-up check-ins | TODO: suggest under 1 second locally |
 | E4 | Yuyu's lines fit the moment and sound like Yuyu | Youmu rates every line for its situation and against the voice guide in `DESIGN.md`: fits, or doesn't | TODO: suggest 90% fit, none scold |
 | E5 | Problems can be found from the outside | Claude breaks the local app without saying how. Youmu finds the cause using only logs, metrics and traces, 3 times | TODO: suggest under 10 minutes each |
 
 ## 7. Open questions
-- Q4. When a habit's schedule changes, should past streaks be recalculated? Suggested: no, the new schedule applies from that day on. AC1.4 covers only the name until this is decided.
 - Q6. What should the E2, E3, E4 and E5 targets be?
 - Q7. Should checking in on a linked habit move the goal's number? Suggested: not in the first version, because one check-in isn't always one book or one kilometre.
+
+**Answered on 2026-12-24**
+- Q4. When a habit's schedule changes, past days keep the old schedule and the new one counts from the day of the change (AC1.8). Habits are for every day or chosen weekdays; times per week isn't needed.
 
 **Answered on 2026-12-23**
 - Q1. Both habits and goals are tracked, so F8 is in the first version.

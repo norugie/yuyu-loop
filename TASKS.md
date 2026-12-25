@@ -72,8 +72,8 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 ## Phase 3 — Rest of the first version
 Each one is split further, if needed, when it's next.
 
-- [ ] 3.1 All three schedules, editing and archiving. Covers: AC1.2 to AC1.6. **Verify:** integration tests, then try each one in the app.
-  - Also close a gap from 2.5: if the connection drops right after a new habit is saved, and the list can't be loaded either, trying again adds it twice. Send a request key with each new habit and save it with the habit, unique, so a repeat is recognised. This needs a migration.
+- [x] 3.1a Schedules: every day or chosen weekdays, with a history per habit. Covers: AC1.1 to AC1.3, AC1.9, AC2.9. **Verify:** integration tests, a test that migrates a filled database, then try it in the app.
+- [ ] 3.1b Editing: rename by clicking the name, and a form for the name, schedule and archiving. Restoring archived habits. Covers: AC1.4 to AC1.8. **Verify:** integration tests, then try each one in the app.
 - [ ] 3.2 Skipping and filling in past days. Covers: AC2.3, AC2.6, AC2.7. **Verify:** integration tests, then try each one in the app.
 - [ ] 3.3 🧑‍🎓 Streak and completion rules, with the E1 table written first. Covers: AC3.1 to AC3.6, E1. **Verify:** E1 matches 100%.
 - [ ] 3.4 Habit details with the month calendar. Covers: AC3.7. **Verify:** compare one month with the database by hand, and check it in grayscale.
