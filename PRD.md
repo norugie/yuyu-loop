@@ -131,7 +131,16 @@ Built in Phase 4:
 - **AC16.7** WHEN a change can't be saved after Youmu went to another page, THE app SHALL say so there, with the way back to it. [int]
 - **AC16.8** THE Goals and Journal pages SHALL show a line from Yuyu until they are planned. [int]
 
-### F17. Daily numbers (dashboard, part 2)
+### F18. Month graph (dashboard, part 2)
+Like GitHub's contribution graph, but for one month. It is only for looking at.
+
+- **AC18.1** THE Overview SHALL show one filled square for each day of the month of the day that is shown (proposal), under Yuyu and the progress bar. The more of that day's due habits were done, the stronger its color. [int]
+- **AC18.2** THE graph SHALL leave out skipped habits, and habits that weren't due. [int]
+- **AC18.3** WHEN a check-in changes, THE graph SHALL show it. [int]
+- **AC18.4** THE squares SHALL NOT be buttons or links, and have no tick, dash, outline or anything else that looks like a checkbox. [int] [manual]
+- **AC18.5** THE graph SHALL have a small scale from "Less" to "More", shades that can be told apart in both modes, and a text version for screen readers. [int] [manual]
+
+### F17. Daily numbers (dashboard, part 3)
 Glasses of water, steps and focused hours, typed in by hand. There is no timer; one can come later.
 
 - **AC17.1** THE Overview SHALL show a card each for water, steps and focused time, with the number of the day that is shown. [int]
@@ -140,13 +149,7 @@ Glasses of water, steps and focused hours, typed in by hand. There is no timer; 
 - **AC17.4** THE app SHALL let Youmu set a daily target for each card, change it and remove it. Without one, the card only counts. [int]
 - **AC17.5** WHEN a target changes, THE app SHALL use the new one from that day on, and keep the old one for the days before (proposal, the same as for schedules in AC1.8). [int]
 - **AC17.6** WHEN a target is reached, THE card SHALL show it without relying on color. A target that isn't reached is never pointed out. [int] [manual]
-
-### F18. Month graph (dashboard, part 3)
-- **AC18.1** THE Overview SHALL show under Yuyu one square for each day of the month of the day that is shown (proposal). Its shade is the share that was done of everything that counted: the habits due that day, and the targets set for it. [int]
-- **AC18.2** THE graph SHALL leave out skipped habits and cards without a target. A day on which nothing counted looks different from one on which nothing was done. [int]
-- **AC18.3** WHEN a check-in, a number or a target changes, THE graph SHALL show it. [int]
-- **AC18.4** WHEN Youmu clicks a square, THE app SHALL go to that day. [int]
-- **AC18.5** THE graph SHALL say each day's count in words to screen readers, such as "5 of 7", and its shades can be told apart in both modes. [int] [manual]
+- **AC17.7** WHEN a day has a target, THE month graph (F18) SHALL count it for that day like a habit: done when it was reached. A card without a target is left out. [int]
 
 ### Later features
 - F6. Login (required before the app goes on the VPS)
@@ -168,6 +171,7 @@ Glasses of water, steps and focused hours, typed in by hand. There is no timer; 
 | E5 | Problems can be found from the outside | Claude breaks the local app without saying how. Youmu finds the cause using only logs, metrics and traces, 3 times | TODO: suggest under 10 minutes each |
 
 ## 7. Open questions
+- Q8. In the month graph, are the weeks columns, as on GitHub, or rows?
 - Q6. What should the E2, E3, E4 and E5 targets be?
 - Q7. Should checking in on a linked habit move the goal's number? Suggested: not in the first version, because one check-in isn't always one book or one kilometre.
 

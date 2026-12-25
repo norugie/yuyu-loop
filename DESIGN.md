@@ -17,7 +17,7 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
-| Overview | See and finish today's habits, or those of a past day. Later also the daily numbers and the month graph | Mark done, skip, undo, go to another day, add, rename, edit, archive | F2, F4, F5, F17, F18 |
+| Overview | See and finish today's habits, or those of a past day. Later also the month graph and the daily numbers | Mark done, skip, undo, go to another day, add, rename, edit, archive | F2, F4, F5, F17, F18 |
 | Habits | See every habit with its days and numbers | Add, rename, edit, archive, restore, open the history | F1, F3, F16 |
 | Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
 | Habit details | See the history of one habit | Look through the months | F3 |
@@ -103,6 +103,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
 | Habit history | longest streak and the last 30 days (beside the calendar, above it on a phone), then the month calendar | loading (the days without marks), failed (with "Try again", in the place of the calendar), no numbers yet (not shown) |
 | Month calendar | done, skipped, open (also a missed day), not due and future (only the number), today (bold) | default, hover, focus |
+| Month graph (3.11) | filled squares only, from pale to strong the more was done, with a small scale from "Less" to "More"; no ticks, dashes or outlines, nothing that looks like a checkbox | not clickable, no hover; whether weeks are columns or rows is still open (PRD Q8) |
 | Dashboard | - | loading, empty, can't reach server |
 
 ## 6. Accessibility
