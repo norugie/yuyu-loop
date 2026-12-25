@@ -3,8 +3,8 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- **Phase 3 has started.** The app runs locally with four pages. The Overview has the habits of a day: add, rename, change, archive, tick, skip and undo, today and on past days. The Habits page has a table of all habits with their numbers, and restores archived ones. Goals and Journal only have a line from Yuyu. A failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** 3.11, the month graph.
+- **Phase 3 has started.** The app runs locally with four pages. The Overview has a graph of the month, and the habits of a day: add, rename, change, archive, tick, skip and undo, today and on past days. The Habits page has a table of all habits with their numbers, and restores archived ones. Goals and Journal only have a line from Yuyu. A failed save can be tried again, and Yuyu reacts to the day.
+- **Next:** 3.12, cards for water, steps and focused time.
 - **Not built yet:** goals, login.
 - **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. Reloading the page goes back to today, because the day isn't in the address. It also closes what was open or typed. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
 
@@ -16,6 +16,12 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-25 (task 3.11, the month graph)
+- **Done:** A card with one block for each day of the month, stronger the more was done, under Yuyu and the progress bar. On smaller screens it comes after the habits, so those stay on the first screen. It is only for looking at. No migration or new package was needed.
+- **Decided:** The strongest color is only for a day on which everything was done, and the three in between are for each third. A day without anything due looks like a day with nothing done, and its text says "nothing due". If the month can't be loaded again after a change, the colors go away instead of showing an old one.
+- **Verified:** The week of 6 to 12 December in the app matches the one worked out by hand from the test database: 1 of 4, 2 of 4, 1 of 3, 2 of 4, 0 of 1, 2 of 3, 1 of 2. It has a change of days, a skip and an archived habit in it. Looked at in light and dark at 360, 390, 1024 and 1440 px, and in grayscale.
+- **Next:** Task 3.12.
 
 ### 2026-12-25 (task 3.10, sidebar and pages)
 - **Done:** A sidebar, or a bar at the bottom on a small screen, with Overview, Habits, Goals and Journal. The Habits page has a table of all habits: days, streak, longest streak and the last 30 days in percent. "Other habits" is gone from the Overview. No migration or new package was needed.

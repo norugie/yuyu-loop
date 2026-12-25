@@ -17,7 +17,7 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
-| Overview | See and finish today's habits, or those of a past day. Later also the month graph and the daily numbers | Mark done, skip, undo, go to another day, add, rename, edit, archive | F2, F4, F5, F17, F18 |
+| Overview | See and finish today's habits, or those of a past day. Beside them, the month graph. Later also the daily numbers | Mark done, skip, undo, go to another day, add, rename, edit, archive | F2, F4, F5, F17, F18 |
 | Habits | See every habit with its days and numbers | Add, rename, edit, archive, restore | F1, F3, F16 |
 | Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
 | Goals | Empty but for a line from Yuyu, until it is planned | - | F16, F8 |
@@ -40,6 +40,8 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 | Highlight (done habits), and its text | `#e5a657`, `#072a30` | `#e5a657`, `#072a30` |
 | Dumpling, and its outline | `#f5f2ed`, `#072a30` | `#f5f2ed`, `#072a30` |
 | Sticker outline | `#ffffff` | `#ffffff` |
+| Month graph, from nothing done to everything | `#c9c1b4`, `#949e95`, `#68807b`, `#406563`, `#194b4c` | `#2c6163`, `#64765f`, `#92875c`, `#bc975a`, `#e5a657` |
+| Month graph, day to come | `#efebe4` | `#164247` |
 | Input border, speech bubble outline and thin sticker edge | `#7d7668` | `#7f9391` |
 | Focus ring | `#194b4c` | `#e5a657` |
 | Divider (decorative) | `#c9c1b4` | `#194b4c` |
@@ -49,6 +51,7 @@ The app's copy of this table is `client/src/index.css`, the only file that defin
 - In light mode, amber is only a fill behind dark text. As text or a thin icon on the pale background it reaches just 1.9:1.
 - In light mode, don't put muted text on the stone surface (3.8:1). Use the normal text color there.
 
+- The month graph's colors go from the secondary surface to the main button's color, in steps of 30, 55, 78 and 100 percent. In dark mode the first one is lighter than the secondary surface, which was too close to the card. The test checks that each step is lighter or darker than the one before, so they also differ in grayscale.
 - Font: [Alegreya Sans](https://github.com/huertatipografica/Alegreya-Sans) (SIL Open Font License), served by the app itself. Its strokes come from calligraphy, but it stays easy to read. Regular, medium and bold, and medium italic for Yuyu's words only.
 - Type scale: Tailwind's, with 18 px body text because the font runs small. Small text is 16 px, habit names 20 px, and the page title 36 px on a phone and 48 px from 640 px.
 - Spacing scale: Tailwind's default.
@@ -100,7 +103,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
 | Habit form | add, edit (under the row, with "Archive") | default, focus, field error, saving, failed to save, first due on another day |
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
-| Month graph (3.11) | the month's name as heading, one row per week from Sunday, with Su to Sa above, as wide as the card. Rounded filled blocks, stronger the more was done, with a small scale from "Less" to "More". Days to come are very faint | not clickable, no hover. No outlines, ticks or dashes, nothing that looks like a checkbox |
+| Month graph (3.11) | the month's name as heading, one row per week from Sunday, with Su to Sa above, as wide as the card. Rounded filled blocks, stronger the more was done, with a small scale from "Less" to "More". Days to come are very faint. Below 1280 px it comes after the habits. For screen readers it is a table, with a text such as "24 December, 3 of 5 done" in each cell | not clickable, no hover. No outlines, ticks or dashes, nothing that looks like a checkbox |
 | Habit numbers | longest streak and the last 30 days, under the form of a habit | no numbers yet (not shown) |
 | Dashboard | - | loading, empty, can't reach server |
 

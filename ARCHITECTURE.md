@@ -51,6 +51,7 @@ The client and the server share the definition of each request and answer, in `s
 |---|---|---|
 | `GET /api/today` | Today's date, the first habit's first day, the habits due with their status, the ones not due, and the archived ones, each with its streak, longest streak and rate | 200 |
 | `GET /api/days/:date` | The same for any day up to today, by the schedules in force then, without those numbers. Before the first habit, the lists are empty | 200, 400 or 409 |
+| `GET /api/months/:month` | For each day of a month such as `2026-12`, up to today: how many things were done, out of how many that count | 200, 400 or 409 |
 | `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
 | `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
 | `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
@@ -86,17 +87,18 @@ The database also refuses a blank goal title or habit name, a target number of z
 yuyu-loop/
   client/                 React app
     src/
-      features/           one folder per feature: habits, navigation, server-status, theme, yuyu
+      features/           one folder per feature: habits, month, navigation, server-status, theme, yuyu
       components/         what several features use, such as the retry button
       components/ui/      shadcn/ui components
       pages/              one thin file per page: puts features together, holds no rules
+      dates.ts            the names of days and months
       App.tsx             puts the pages and the sidebar together
       index.css           the colors and the font
     public/characters/    character images (placeholder for now)
     public/theme-init.js  applies a saved light or dark choice before the page is drawn
   server/                 Express app
     src/
-      features/           one folder per feature: habits, health
+      features/           one folder per feature: habits, health, month
       db/                 Drizzle schema for all tables, connection, migrating, and safe descriptions of database errors
       app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup
@@ -115,6 +117,8 @@ Rules for the folders. dependency-cruiser checks the first three:
 - **The client and the server never import each other.** What both need goes in `shared/`.
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
 - **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
+
+- **The month graph is its own feature,** because more than habits will count in it. On the server it asks the habits feature for its totals, and later adds those of the daily targets. It never decides what counts: `countedOn` in the habits feature does, for the streak, the rate and the month alike.
 
 Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. The `*.test.tsx` files directly in `client/src/` test the whole page against a stand-in for the server.
 

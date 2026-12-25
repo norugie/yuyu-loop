@@ -140,6 +140,7 @@ Like GitHub's contribution graph, but for one month. It is only for looking at.
 - **AC18.3** WHEN a check-in changes, THE graph SHALL show it. [int]
 - **AC18.4** THE blocks SHALL NOT be buttons or links, and have no tick, dash, outline or anything else that looks like a checkbox. [int] [manual]
 - **AC18.5** THE graph SHALL have a small scale from "Less" to "More", shades that can be told apart in both modes, and a text version for screen readers. [int] [manual]
+- **AC18.6** WHEN the month can't be loaded, THE graph SHALL say so in one quiet line, without moving the page or keeping Youmu from the habits. [int]
 
 ### F17. Daily numbers (dashboard, part 3)
 Glasses of water, steps and focused hours, typed in by hand. There is no timer; one can come later.
