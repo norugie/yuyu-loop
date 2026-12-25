@@ -3,10 +3,10 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- **Phase 2 is done.** The app runs locally with real daily habits: add, tick, undo, a failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** task 3.1, all three schedules, editing and archiving.
-- **Not built yet:** goals, streaks, skipping, past days, removing a habit, login.
-- **Known gaps:** a new habit can be added twice after a dropped connection (fixed in 3.1). The reason shown for a failed load can be old until "Try again" is pressed.
+- **Phase 3 has started.** The app runs locally with habits for every day or chosen weekdays: add, tick, undo, a failed save can be tried again, and Yuyu reacts to the day.
+- **Next:** task 3.1b, renaming, changing the schedule and archiving.
+- **Not built yet:** goals, streaks, skipping, past days, changing or removing a habit, login.
+- **Known gaps:** until 3.1b, a habit that isn't due today can't be seen anywhere. The reason shown for a failed load can be old until "Try again" is pressed.
 
 ## Log
 
@@ -16,6 +16,12 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-24 (task 3.1a, schedules)
+- **Done:** A habit is for every day or chosen weekdays, and shows on those days. When it isn't due today, the form says when it comes first. Schedules have their own table with a row per change, so a later change won't touch past days. A new habit carries a request id, so a repeat is saved once. Times per week was dropped (Youmu's choice).
+- **Database:** migration `0001` moves the schedules to the new table. It runs all or nothing, and stops if it finds a weekly habit. Its test compares a filled database before and after.
+- **Broke (and why):** The day buttons could be changed while a habit was being saved, because React reports a checkbox click even when it is cancelled. A test caught it, and they are now disabled while saving.
+- **Next:** Task 3.1b.
 
 ### 2026-12-24 (task 2.6, phase review)
 - **Done:** `CLAUDE.md` is shorter, without what the checks already enforce. Docs match the code again, and "Last updated" lines are gone because git knows the dates. New `README.md` with the setup, tried on a fresh copy. The page now checks the health answer with Zod too. The tests share one logger that records.
