@@ -2,7 +2,7 @@
 
 Status: **approved** (PR 1, 2026-12-23) · Owner: Youmu
 
-Features F1 to F5 are a proposal based on the research in section 8. F8 (goals) was asked for by Youmu; its details are a proposal. Youmu approved them by merging PR 1. F15 was added after that.
+Features F1 to F5 are a proposal based on the research in section 8. F8 (goals) was asked for by Youmu; its details are a proposal. Youmu approved them by merging PR 1. F15 was added after that. F16 to F18 are Youmu's dashboard plan of 2026-12-25; the details marked "proposal" are Claude's.
 
 ## 1. Problem
 Youmu wants to stay on top of the things they want to achieve next year and in the years after. YuyuLoop puts the daily steps in one place, shows whether they are happening, and has a character who makes it feel good to keep going.
@@ -49,9 +49,9 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC1.7** WHEN Youmu clicks a habit's name, THE app SHALL let them edit the name right there. Enter or leaving the field saves it, and Esc keeps the old name. [int]
 - **AC1.8** WHEN Youmu changes a habit's schedule, THE app SHALL use the new one from that day on, and keep the old one for the days before. [int]
 - **AC1.9** WHEN the same new habit is sent twice, for example because the first answer got lost, THE app SHALL save it once. [int]
-- **AC1.10** THE app SHALL list the habits that aren't due today, and the archived ones, in a closed section under today's habits. Each can be changed or restored there. [int]
+- **AC1.10** THE Habits page SHALL list every habit, also those that aren't due today, with the archived ones apart. Each can be changed or restored there. [int]
 - **AC1.11** WHEN a schedule change, archiving or restoring comes from a page that still shows an earlier day, THE app SHALL leave that day as it is, and count the change from today. [int]
-- **AC1.12** WHEN Youmu goes to another day while a habit's form is open, THE app SHALL keep the form and what was typed, and show it again when they come back to today. [int]
+- **AC1.12** WHEN Youmu goes to another day while a habit's form is open, THE app SHALL keep the form and what was typed, and show it again when they come back to today. The same goes for looking at another page. [int]
 
 ### F2. Check in (MVP)
 - **AC2.1** WHEN the dashboard opens, THE app SHALL list the habits due today with their status: open, done or skipped. [int]
@@ -86,13 +86,15 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC4.4** WHEN a second character is added, THE app SHALL need only a new character data file and its images, with no change to the code that picks lines. [unit]
 
 ### F5. Dashboard (MVP)
-- **AC5.1** WHEN the app opens, THE dashboard SHALL show today's habits, today's progress, active goals and Yuyu. [manual]
+- **AC5.1** WHEN the app opens, THE dashboard SHALL show today's habits, today's progress and Yuyu. [manual]
 - **AC5.2** WHEN there are no habits, THE dashboard SHALL show how to add the first one. [manual]
 - **AC5.3** WHEN the server can't be reached, THE dashboard SHALL say so, offer a retry, and not show a failed check-in as saved. [int]
 - **AC5.4** THE dashboard SHALL be usable at phone width (360 px) and with a keyboard only. [manual]
 - **AC5.5** THE app SHALL have a light and a dark mode, follow the device's setting at first, and remember a choice made in the app. [manual]
 
-### F8. Goals (MVP)
+### F8. Goals (later)
+Youmu wants to plan the Goals page separately, so these criteria wait for that.
+
 A goal has an end, such as "read 24 books". A habit repeats, such as "read every day". Youmu adds both in the app; none are built in.
 
 - **AC8.1** WHEN Youmu submits a goal with a title, THE app SHALL save it and show it in the goal list. A target number with a unit, and a target date, are optional. [int]
@@ -118,6 +120,33 @@ Built in Phase 4:
 - **AC15.6** THE monitoring dashboard SHALL show traffic, errors, response time and how full the system is. [manual]
 - **AC15.7** WHEN the app is down or errors stay high for 5 minutes, THE monitoring SHALL raise an alert. [manual]
 - **AC15.8** WHEN Youmu opens the trace of a check-in, THE trace SHALL show the time spent in the request and in each database query. [manual]
+
+### F16. Pages (dashboard, part 1)
+- **AC16.1** THE app SHALL have four pages, Overview, Habits, Goals and Journal, reached from a sidebar, or from a bar at the bottom on a small screen. The current one is marked without relying on color. [int] [manual]
+- **AC16.2** THE pages SHALL each have their own address and title, so that the back button, reloading, bookmarks and new tabs work. [int]
+- **AC16.3** WHEN an address doesn't exist, THE app SHALL say so and offer the way to the Overview. [int]
+- **AC16.4** THE Habits page SHALL show a table of all habits with their days, current streak, longest streak and the percentage done over the last 30 days (AC3.6). [int]
+- **AC16.5** WHEN Youmu opens a habit in the table, THE app SHALL show the same form and history as on the Overview. An archived habit shows its history. [int]
+- **AC16.6** WHEN something changes on one page, THE other pages SHALL show it when they are opened. [int]
+- **AC16.7** WHEN a change can't be saved after Youmu went to another page, THE app SHALL say so there, with the way back to it. [int]
+- **AC16.8** THE Goals and Journal pages SHALL show a line from Yuyu until they are planned. [int]
+
+### F17. Daily numbers (dashboard, part 2)
+Glasses of water, steps and focused hours, typed in by hand. There is no timer; one can come later.
+
+- **AC17.1** THE Overview SHALL show a card each for water, steps and focused time, with the number of the day that is shown. [int]
+- **AC17.2** WHEN Youmu adds to a number with a tap or types it in, THE app SHALL save it for the day that is shown, today or a past one. [int]
+- **AC17.3** WHEN a number is negative, not a number, or impossibly large, or the day hasn't come yet, THE app SHALL reject it, save nothing, and say what is wrong. [int]
+- **AC17.4** THE app SHALL let Youmu set a daily target for each card, change it and remove it. Without one, the card only counts. [int]
+- **AC17.5** WHEN a target changes, THE app SHALL use the new one from that day on, and keep the old one for the days before (proposal, the same as for schedules in AC1.8). [int]
+- **AC17.6** WHEN a target is reached, THE card SHALL show it without relying on color. A target that isn't reached is never pointed out. [int] [manual]
+
+### F18. Month graph (dashboard, part 3)
+- **AC18.1** THE Overview SHALL show under Yuyu one square for each day of the month of the day that is shown (proposal). Its shade is the share that was done of everything that counted: the habits due that day, and the targets set for it. [int]
+- **AC18.2** THE graph SHALL leave out skipped habits and cards without a target. A day on which nothing counted looks different from one on which nothing was done. [int]
+- **AC18.3** WHEN a check-in, a number or a target changes, THE graph SHALL show it. [int]
+- **AC18.4** WHEN Youmu clicks a square, THE app SHALL go to that day. [int]
+- **AC18.5** THE graph SHALL say each day's count in words to screen readers, such as "5 of 7", and its shades can be told apart in both modes. [int] [manual]
 
 ### Later features
 - F6. Login (required before the app goes on the VPS)
@@ -146,7 +175,7 @@ Built in Phase 4:
 - Q4. When a habit's schedule changes, past days keep the old schedule and the new one counts from the day of the change (AC1.8). Habits are for every day or chosen weekdays; times per week isn't needed.
 
 **Answered on 2026-12-23**
-- Q1. Both habits and goals are tracked, so F8 is in the first version.
+- Q1. Both habits and goals are tracked. (F8 was in the first version until 2026-12-25.)
 - Q2. Youmu will add the habits and goals in the app later, so none are built in.
 - Q3. The week starts on Sunday.
 - Q5. Yuyu's personality is in `DESIGN.md`, section 4.
