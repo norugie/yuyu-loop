@@ -67,7 +67,7 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
       }
       afterName={
         !!streak && (
-          <span className="mr-1.5 whitespace-nowrap text-base text-muted-foreground">
+          <span className="mr-1.5 whitespace-nowrap text-base leading-7 text-muted-foreground">
             {streak === 1 ? "1 day" : `${streak} days`}
             <span className="sr-only"> in a row. </span>
           </span>
