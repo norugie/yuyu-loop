@@ -1,79 +1,97 @@
-import { useRef } from "react";
-import { ProgressBar } from "@/components/progress-bar";
 import {
-  DaySwitch,
-  dayTitle,
-  HabitLists,
-  isPast,
-  useDay,
-} from "@/features/habits";
-import { ServerStatus } from "@/features/server-status";
+  Activity,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { useDay, useQueue } from "@/features/habits";
+import {
+  goToPage,
+  PageLink,
+  PageList,
+  pages,
+  usePage,
+} from "@/features/navigation";
 import { ThemeSwitch } from "@/features/theme";
-import { YuyuPanel } from "@/features/yuyu";
+import { EmptyPage } from "@/pages/empty-page";
+import { Habits } from "@/pages/habits";
+import { NotFound } from "@/pages/not-found";
+import { Overview } from "@/pages/overview";
 
 export function App() {
-  const { day, reload, goTo, ...changes } = useDay();
-  const title = useRef<HTMLHeadingElement>(null);
-  const ready = day.state === "ready";
-  const past = ready && isPast(day);
+  const page = usePage();
+  // One queue, so a page that opens waits for what another is still saving.
+  const inTurn = useQueue();
+  const overview = useDay(inTurn, page === "overview");
+  const habits = useDay(inTurn, page === "habits");
+  const main = useRef<HTMLElement>(null);
+  const name = page ? pages[page].name : "Page not found";
 
-  const habits = ready ? day.habits : [];
-  const progress = {
-    done: habits.filter((h) => h.status === "done").length,
-    // A skipped habit isn't due any more, so it doesn't count against the day.
-    due: habits.filter((h) => h.status !== "skipped").length,
-  };
+  const shownPage = useRef(page);
+  useLayoutEffect(() => {
+    document.title = `${name} · YuyuLoop`;
+    if (shownPage.current === page) return;
+    shownPage.current = page;
+    // Scrolling is for the browser, which knows the place to go back to.
+    main.current?.focus({ preventScroll: true });
+  }, [page, name]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3 py-2">
-        <p className="text-2xl font-bold">YuyuLoop</p>
-        <ThemeSwitch />
-      </header>
+    <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="contents lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-4 lg:border-r lg:px-3 lg:py-4">
+        <header className="flex items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-0 lg:py-0 lg:pl-3">
+          <p className="text-2xl font-bold">YuyuLoop</p>
+          <ThemeSwitch />
+        </header>
+        <PageList current={page} />
+      </div>
 
-      <main className="mt-2 grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
-        <div className="space-y-3 lg:col-start-2 lg:space-y-6">
-          <YuyuPanel progress={ready && !past ? progress : undefined} />
-          {ready && day.firstDay && (
-            // Keeps its space, so the arrows below it on a phone don't move.
-            <div className="min-h-11">
-              {progress.due > 0 && (
-                <ProgressBar
-                  label={past ? "Done that day" : "Done today"}
-                  value={progress.done}
-                  max={progress.due}
-                />
-              )}
-            </div>
-          )}
-        </div>
-
-        <section
-          aria-labelledby="day-title"
-          className="lg:col-start-1 lg:row-start-1"
-        >
-          {/* Takes focus only when what had it goes away, so it needs no focus ring. */}
-          <h1
-            ref={title}
-            id="day-title"
-            tabIndex={-1}
-            className="text-4xl font-bold tracking-tight outline-none sm:text-5xl"
-          >
-            {ready ? dayTitle(day.date, day.today) : "Today's menu"}
-          </h1>
-          {day.state !== "failed" && (
-            <div className="mb-2 flex min-h-11 items-center text-muted-foreground sm:mb-4">
-              {ready ? <DaySwitch day={day} onGo={goTo} /> : "Loading…"}
-            </div>
-          )}
-          {(day.state === "failed" || (ready && day.outdated)) && (
-            <ServerStatus onRetry={reload} focusAfter={title} />
-          )}
-          {ready && (
-            <HabitLists day={day} title={title} onGo={goTo} {...changes} />
-          )}
-        </section>
+      {/* Takes focus only when the page changes, so it needs no focus ring. */}
+      <main
+        ref={main}
+        tabIndex={-1}
+        aria-label={name}
+        className="w-full max-w-6xl flex-1 px-4 pt-2 pb-10 outline-none sm:px-6 lg:pt-4"
+      >
+        {overview.failedUnseen && <FailedOn page="overview" />}
+        {habits.failedUnseen && <FailedOn page="habits" />}
+        <KeptPage open={page === "overview"}>
+          <Overview {...overview} />
+        </KeptPage>
+        <KeptPage open={page === "habits"}>
+          <Habits
+            {...habits}
+            onOpenDay={(date) => {
+              goToPage("overview");
+              overview.goTo(date);
+            }}
+          />
+        </KeptPage>
+        {page === "goals" && <EmptyPage name="Goals" about="goals" />}
+        {page === "journal" && <EmptyPage name="Journal" about="journal" />}
+        {!page && <NotFound />}
       </main>
     </div>
+  );
+}
+
+/** Stays in memory once it was opened, with everything that is typed in it. */
+function KeptPage({ open, children }: { open: boolean; children: ReactNode }) {
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
+  return (
+    opened && <Activity mode={open ? "visible" : "hidden"}>{children}</Activity>
+  );
+}
+
+function FailedOn({ page }: { page: "overview" | "habits" }) {
+  return (
+    <p role="alert" className="mb-4 font-medium text-destructive">
+      Couldn't save a change in{" "}
+      <PageLink to={page} className="font-bold underline underline-offset-4">
+        {pages[page].name}
+      </PageLink>
+    </p>
   );
 }

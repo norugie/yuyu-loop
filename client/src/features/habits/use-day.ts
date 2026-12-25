@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   AddedHabit,
   DayAnswer,
@@ -21,7 +27,7 @@ import {
   withFailedLoad,
   withFailedReload,
 } from "./habit";
-import { useQueue } from "./use-queue";
+import type { useQueue } from "./use-queue";
 
 const worked = (request: Promise<unknown>): Promise<boolean> =>
   request.then(
@@ -29,14 +35,23 @@ const worked = (request: Promise<unknown>): Promise<boolean> =>
     () => false,
   );
 
-/** The habits of the day that is shown, and the ways to change them. */
-export function useDay() {
+/**
+ * The habits of the day that a page shows, and the ways to change them. While
+ * the page isn't open, nothing is loaded, but what was started is finished.
+ */
+export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
   const [day, setDay] = useState<Day>({ state: "loading" });
   /** The same day, for requests that start or end between two renders */
   const latest = useRef(day);
   /** How many changes couldn't be saved so far */
   const failures = useRef(0);
-  const inTurn = useQueue();
+  /** Something couldn't be saved after the page was left. */
+  const [failedUnseen, setFailedUnseen] = useState(false);
+  const isOpen = useRef(open);
+  const countFailure = () => {
+    failures.current++;
+    if (!isOpen.current) setFailedUnseen(true);
+  };
 
   const update = useCallback((change: (old: Day) => Day) => {
     latest.current = change(latest.current);
@@ -62,7 +77,13 @@ export function useDay() {
     [inTurn, load, update],
   );
 
+  useLayoutEffect(() => {
+    isOpen.current = open;
+    if (open) setFailedUnseen(false);
+  }, [open]);
+
   useEffect(() => {
+    if (!open) return;
     // The day may have changed, in the background or on a page left open.
     const onVisible = () => {
       if (document.visibilityState === "visible") void reload();
@@ -74,7 +95,7 @@ export function useDay() {
       document.removeEventListener("visibilitychange", onVisible);
       clearInterval(timer);
     };
-  }, [reload]);
+  }, [open, reload]);
 
   /** Shows another day: a date, or "today". The old one stays until it is there. */
   const goTo = (to: string) => {
@@ -84,13 +105,17 @@ export function useDay() {
     const isGoal = () =>
       latest.current.state === "ready" && latest.current.goingTo === to;
 
+    // A page that was never opened has nothing to show while this loads.
+    const isFirst = latest.current.state !== "ready";
     setGoal(to);
     const move = async () => {
       // A later click asked for another day.
-      if (!isGoal()) return;
+      if (!isFirst && !isGoal()) return;
       // Something that was still being saved failed. Leaving would hide that.
       if (failures.current > failedBefore) setGoal(undefined);
-      else if (!(await load(to)) && isGoal()) update(withFailedLoad);
+      else if (!(await load(to)) && (isFirst || isGoal())) {
+        update(withFailedLoad);
+      }
     };
     // The same click can save a name that was being typed. That goes first.
     setTimeout(() => inTurn(move));
@@ -116,7 +141,7 @@ export function useDay() {
         [...answer.habits, ...answer.notDue].find(
           ({ requestId }) => requestId === habit.requestId,
         );
-      if (!added && !listed) failures.current++;
+      if (!added && !listed) countFailure();
       return (
         added ??
         (listed && {
@@ -149,7 +174,7 @@ export function useDay() {
       const answer = await load(date);
       const saved = answer?.habits.find((habit) => habit.id === id);
       if (saved?.status !== to) {
-        failures.current++;
+        countFailure();
         // The page may have moved on already, and is back on that day now.
         updateHabit(failed);
         return;
@@ -166,8 +191,8 @@ export function useDay() {
       // After a failed save, the message beside the habit is enough.
       if (!saved) await checkFailure();
       else if (!(await load())) {
-        // Only the server knows the new streak.
-        updateHabit({ streak: null });
+        // Only the server knows the new numbers.
+        updateHabit({ progress: null });
         update(withFailedReload);
       }
     });
@@ -193,9 +218,12 @@ export function useDay() {
       }
       const saved =
         accepted || (answer !== undefined && shows(answer, id, values));
-      if (!saved) failures.current++;
+      if (!saved) countFailure();
       return saved;
     });
 
-  return { day, reload, goTo, add, change, setStatus };
+  return { day, failedUnseen, reload, goTo, add, change, setStatus };
 }
+
+/** What a page gets to show a day */
+export type DayView = Omit<ReturnType<typeof useDay>, "failedUnseen">;

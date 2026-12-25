@@ -21,7 +21,6 @@ export async function showMonth(
   if (month < firstDay.slice(0, 7)) return "not started";
 
   const checkIns = (await findCheckIns(db, today, id)).get(id) ?? new Map();
-  const { longest, last30 } = progressOn(today, history, checkIns);
   return {
     month,
     firstDay,
@@ -29,7 +28,6 @@ export async function showMonth(
       date,
       state: stateOn(date, today, history, checkIns),
     })),
-    longestStreak: longest,
-    last30: last30 ?? null,
+    progress: progressOn(today, history, checkIns),
   };
 }

@@ -8,7 +8,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { fakeServer, listed } from "./fake-server";
+import { fakeServer, listed, withStreak } from "./fake-server";
 
 // Thursday 24 December is today. The first habit started on Monday.
 let server: ReturnType<typeof fakeServer>;
@@ -117,7 +117,7 @@ describe("streaks", () => {
   const row = (name: string) => button(`${name}: done`).closest("li");
 
   it("AC3.8: follows ticks, undoing and skips, as the server counts them", async () => {
-    server.habits = [{ ...listed(1, "Stretch"), streak: 5 }, listed(2, "Read")];
+    server.habits = [withStreak(listed(1, "Stretch"), 5), listed(2, "Read")];
     await open();
     expect(row("Stretch")?.textContent).toContain("5 days in a row");
     expect(row("Read")?.textContent).not.toMatch(/day/);
@@ -135,7 +135,7 @@ describe("streaks", () => {
   });
 
   it("shows no streak, instead of an old one, when it can't be loaded again", async () => {
-    server.habits = [{ ...listed(1, "Stretch", "done"), streak: 7 }];
+    server.habits = [withStreak(listed(1, "Stretch", "done"), 7)];
     await open();
     screen.getByText("7 days");
     vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
@@ -149,7 +149,7 @@ describe("streaks", () => {
   });
 
   it("AC3.8: isn't shown on a past day", async () => {
-    server.habits = [{ ...listed(1, "Stretch"), streak: 5 }];
+    server.habits = [withStreak(listed(1, "Stretch"), 5)];
     await openYesterday();
     expect(visible(/\bdays?\b/)).toEqual([]);
   });
@@ -173,9 +173,7 @@ describe("going to a past day", () => {
   });
 
   it("AC2.11: can't add, rename or edit there, and Yuyu is quiet", async () => {
-    server.notDue = [listed(9, "Fridays")];
     await open();
-    screen.getByText("Other habits");
     fireEvent.change(screen.getByLabelText("Habit name"), {
       target: { value: "Half typed" },
     });
@@ -183,7 +181,6 @@ describe("going to a past day", () => {
     fireEvent.click(back());
     await heading("Yesterday's menu");
     none(/^(Rename|Edit|Restore|Add habit)/);
-    expect(visible("Other habits")).toEqual([]);
     expect(line.parentElement?.className).toContain("invisible");
 
     fireEvent.click(button("Today"));

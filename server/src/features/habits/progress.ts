@@ -1,14 +1,10 @@
-import type { CheckInStatus, DayState } from "../../../../shared/habits.ts";
+import type {
+  CheckInStatus,
+  DayState,
+  HabitProgress,
+} from "../../../../shared/habits.ts";
 import { addDays } from "../../../../shared/weekdays.ts";
 import { placeOn, type Schedule, scheduleOn } from "./schedule.ts";
-
-interface Progress {
-  /** The current run of days done, 0 or more */
-  streak: number;
-  longest: number;
-  /** Out of the counted days in the last 30. None if there are no such days. */
-  last30?: { done: number; counted: number };
-}
 
 type CheckIns = ReadonlyMap<string, CheckInStatus>;
 
@@ -52,7 +48,7 @@ export function progressOn(
   today: string,
   history: Schedule[],
   checkIns: CheckIns,
-): Progress {
+): HabitProgress {
   const days = decidedDays(today, history, checkIns);
   let streak = 0;
   let longest = 0;
@@ -66,6 +62,6 @@ export function progressOn(
   return {
     streak,
     longest,
-    last30: recent.length ? { done, counted: recent.length } : undefined,
+    last30: recent.length ? { done, counted: recent.length } : null,
   };
 }

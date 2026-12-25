@@ -81,6 +81,18 @@ export type AddedHabit = z.infer<typeof addedHabit>;
 const habitStatus = z.enum(["open", ...checkInStatus.options]);
 export type HabitStatus = z.infer<typeof habitStatus>;
 
+/** Its numbers up to today. PRD.md, F3, says how they are counted. */
+const habitProgress = z.object({
+  /** Days done in a row */
+  streak: z.int().min(0),
+  longest: z.int().min(0),
+  /** Out of the counted days in the last 30. None if there are no such days. */
+  last30: z
+    .object({ done: z.int().min(0), counted: z.int().min(1) })
+    .nullable(),
+});
+export type HabitProgress = z.infer<typeof habitProgress>;
+
 const savedHabit = z.object({
   id: z.int(),
   /** What it was added with. Habits from before this existed have none. */
@@ -88,14 +100,14 @@ const savedHabit = z.object({
   name: z.string(),
   /** The days it is for, on the day that was asked for */
   weekdays: z.array(z.int().min(0).max(6)),
+  /** None on a past day, or when it isn't known */
+  progress: habitProgress.nullable(),
 });
 export type SavedHabit = z.infer<typeof savedHabit>;
 
 const listedHabit = savedHabit.extend({
   /** The status on the day that was asked for */
   status: habitStatus,
-  /** Days done in a row, up to today. None on a past day, or when it isn't known. */
-  streak: z.int().min(0).nullable(),
 });
 export type ListedHabit = z.infer<typeof listedHabit>;
 
@@ -132,10 +144,6 @@ export const monthAnswer = z.object({
   firstDay: calendarDate,
   /** Every day of the month, in order */
   days: z.array(z.object({ date: calendarDate, state: dayState })),
-  longestStreak: z.int().min(0),
-  /** Out of the counted days in the last 30. None if there are no such days. */
-  last30: z
-    .object({ done: z.int().min(0), counted: z.int().min(1) })
-    .nullable(),
+  progress: habitProgress,
 });
 export type MonthAnswer = z.infer<typeof monthAnswer>;

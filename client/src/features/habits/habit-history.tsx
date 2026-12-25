@@ -44,6 +44,7 @@ export function HabitHistory({ habit, today, loads, onGo }: Props) {
 
   const shown = answer?.month === month ? answer : undefined;
   const states = new Map(shown?.days.map(({ date, state }) => [date, state]));
+  const numbers = failed ? undefined : answer?.progress;
   const canGoBack = answer && month > answer.firstDay.slice(0, 7);
   const step = (months: number) => () => {
     setFailed(false);
@@ -56,14 +57,12 @@ export function HabitHistory({ habit, today, loads, onGo }: Props) {
       className="flex flex-col gap-x-10 gap-y-3 sm:flex-row"
     >
       <dl className="flex min-h-14 gap-x-10 gap-y-4 sm:order-last sm:flex-col sm:pt-2">
-        {!failed && !!answer?.longestStreak && (
-          <Figure name="Longest streak">
-            {dayCount(answer.longestStreak)}
-          </Figure>
+        {!!numbers?.longest && (
+          <Figure name="Longest streak">{dayCount(numbers.longest)}</Figure>
         )}
-        {!failed && answer?.last30 && (
+        {numbers?.last30 && (
           <Figure name="Last 30 days">
-            {answer.last30.done} of {answer.last30.counted}
+            {numbers.last30.done} of {numbers.last30.counted}
           </Figure>
         )}
       </dl>

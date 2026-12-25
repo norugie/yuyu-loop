@@ -23,7 +23,7 @@ beforeEach(() => {
     "2026-12-22": "done",
     "2026-12-23": "skipped",
   };
-  server.numbers = { longestStreak: 8, last30: { done: 26, counted: 30 } };
+  server.numbers = { streak: 0, longest: 8, last30: { done: 26, counted: 30 } };
   server.past = { "2026-12-21": [listed(1, "Stretch")] };
   vi.stubGlobal("fetch", server.fetch);
 });
@@ -92,7 +92,7 @@ describe("the calendar", () => {
   });
 
   it("shows no numbers when there are none", async () => {
-    server.numbers = { longestStreak: 0, last30: null };
+    server.numbers = { streak: 0, longest: 0, last30: null };
     await open();
     await day("Tuesday 22 December, done");
     expect(history().textContent).not.toMatch(/streak|Last/);
@@ -137,7 +137,7 @@ describe("the calendar", () => {
   it("follows ticks, skips and a change of days", async () => {
     await open();
     await day("Tuesday 22 December, done");
-    server.numbers = { longestStreak: 9, last30: null };
+    server.numbers = { streak: 0, longest: 9, last30: null };
     server.days["2026-12-24"] = "done";
     fireEvent.click(button("Stretch: done"));
     await calendar().findByText("Thursday 24 December, done");

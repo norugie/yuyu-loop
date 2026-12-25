@@ -9,6 +9,7 @@ import {
   it,
   vi,
 } from "vitest";
+import type { SavedHabit } from "../../shared/habits.ts";
 import { createApp } from "../src/app.ts";
 import { createDatabase, type Database } from "../src/db/connection.ts";
 import { checkIns, habitSchedules, habits } from "../src/db/schema.ts";
@@ -96,7 +97,7 @@ describe("adding a habit", () => {
           name: "Read 📚 for 20 minutes",
           weekdays: everyDay,
           status: "open",
-          streak: 0,
+          progress: { streak: 0, longest: 0, last30: null },
         },
       ],
       notDue: [],
@@ -370,7 +371,9 @@ describe("a past day", () => {
     await add("Another");
     now = new Date("2026-12-26T20:00:00Z");
     const streaks = async (date: string) =>
-      (await day(date)).habits.map((h: { streak: number | null }) => h.streak);
+      (await day(date)).habits.map(
+        (h: SavedHabit) => h.progress?.streak ?? null,
+      );
     const saturday = "2026-12-26";
     expect(await streaks(saturday)).toEqual([0, 0]);
     await api().put(checkIn(id, saturday)).send(done).expect(204);

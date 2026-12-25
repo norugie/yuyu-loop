@@ -69,8 +69,7 @@ it("AC3.7: gives every day of the month its state, and the numbers", async () =>
   expect(answer).toMatchObject({
     month: "2026-12",
     firstDay: "2026-12-20",
-    longestStreak: 2,
-    last30: { done: 2, counted: 3 },
+    progress: { streak: 0, longest: 2, last30: { done: 2, counted: 3 } },
   });
   expect(answer.days).toHaveLength(31);
   expect(answer.days[0]).toEqual({ date: "2026-12-01", state: "notDue" });
@@ -108,14 +107,13 @@ it("works for an archived habit, whose archived days aren't due", async () => {
   const answer = await show(id, "2026-12");
   expect(daysThatAre(answer, "missed")).toEqual([20]);
   expect(daysThatAre(answer, "done")).toEqual([21]);
-  expect(answer.last30).toEqual({ done: 1, counted: 2 });
+  expect(answer.progress.last30).toEqual({ done: 1, counted: 2 });
 });
 
 it("gives no rate when no day counts", async () => {
   const id = await save([[today, everyDay]]);
   expect(await show(id, "2026-12")).toMatchObject({
-    longestStreak: 0,
-    last30: null,
+    progress: { streak: 0, longest: 0, last30: null },
   });
 });
 

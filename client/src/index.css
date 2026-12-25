@@ -79,11 +79,18 @@
 }
 
 @layer base {
+  html {
+    /* What gets the focus never ends up under the bar with the pages. */
+    @apply scroll-pb-24 lg:scroll-pb-0;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
+    /* Beside a phone's camera, when it is held sideways */
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
     @apply bg-background font-sans text-lg text-foreground;
   }
 

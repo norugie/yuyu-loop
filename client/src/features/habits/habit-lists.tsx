@@ -1,32 +1,22 @@
-import {
-  Activity,
-  type RefObject,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { Activity, type RefObject, useState } from "react";
 import { AddHabit } from "./add-habit";
 import { CheckInRow } from "./check-in-row";
-import { type HabitChange, isPast, type ReadyDay } from "./habit";
-import { HabitHistory } from "./habit-history";
-import type { RowActions } from "./habit-row";
-import { OtherHabits } from "./other-habits";
+import { isPast, type ReadyDay } from "./habit";
 import type { useDay } from "./use-day";
+import { useRowActions } from "./use-row-actions";
 
 type Changes = Pick<ReturnType<typeof useDay>, "add" | "change" | "setStatus">;
 
 interface Props extends Changes {
   day: ReadyDay;
-  /** Takes the focus when a row leaves and there are no other habits */
+  /** Takes the focus when a row leaves */
   title: RefObject<HTMLElement | null>;
   /** Shows another day */
   onGo: (date: string) => void;
 }
 
 /**
- * The habits of a day. Today's also has the form for a new one, and the habits
- * for other days.
+ * The habits of a day. Today's also has the form for a new one.
  */
 export function HabitLists(props: Props) {
   const { day, title, onGo, add, change, setStatus } = props;
@@ -35,33 +25,13 @@ export function HabitLists(props: Props) {
   // or typed in it.
   const [today, setToday] = useState(day);
   if (!past && day !== today) setToday(day);
-  const others = useRef<HTMLElement>(null);
-  const focusWasLost = useRef(false);
-
-  // The row that leaves can be the one that makes "Other habits" appear, so
-  // this waits until the whole page is updated.
-  useLayoutEffect(() => {
-    if (!focusWasLost.current) return;
-    focusWasLost.current = false;
-    (others.current ?? title.current)?.focus();
-  });
-  const onLeave = useCallback(() => {
-    focusWasLost.current = true;
-  }, []);
-  const actionsOn = ({ date, loads }: ReadyDay): RowActions => ({
-    onChange: (id: number, values: HabitChange) => change(id, date, values),
-    onLeave,
-    history: (habit) => (
-      <HabitHistory
-        habit={habit}
-        today={date}
-        loads={loads}
-        onGo={(to) => {
-          title.current?.focus();
-          onGo(to);
-        }}
-      />
-    ),
+  const actionsOn = useRowActions({
+    change,
+    title,
+    onGo: (to) => {
+      title.current?.focus();
+      onGo(to);
+    },
   });
   const list = (shown: ReadyDay) =>
     shown.habits.length > 0 && (
@@ -88,12 +58,6 @@ export function HabitLists(props: Props) {
       <Activity mode={past ? "hidden" : "visible"}>
         {list(today)}
         <AddHabit day={day} onAdd={add} />
-        <OtherHabits
-          notDue={today.notDue}
-          archived={today.archived}
-          title={others}
-          {...actionsOn(today)}
-        />
       </Activity>
     </div>
   );

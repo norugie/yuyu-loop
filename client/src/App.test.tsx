@@ -477,7 +477,8 @@ describe("loading", () => {
     await open();
     screen.getByText(/^Nothing on the menu today\./);
     expect(nameInput()).toBeTruthy();
-    expect(screen.queryByRole("list")).toBeNull();
+    const page = within(screen.getByRole("main"));
+    expect(page.queryByRole("list")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
