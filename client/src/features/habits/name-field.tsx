@@ -1,11 +1,12 @@
 import {
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { useAfterClick } from "@/use-after-click";
 import { habitName } from "../../../../shared/habits";
 import { isComposing } from "./is-composing";
 
@@ -28,29 +29,16 @@ export function NameField(props: Props) {
   const { name, draft, className, saving, onDraft, onSave, onClose } = props;
   const [problem, setProblem] = useState<string>();
   const field = useRef<HTMLTextAreaElement>(null);
-  const pointerIsDown = useRef(false);
+  const afterClick = useAfterClick();
 
+  const hadFocus = useRef(false);
   useLayoutEffect(() => {
+    // This also runs when today's list is shown again after a past day.
+    if (hadFocus.current) return;
+    hadFocus.current = true;
     const element = field.current;
     element?.focus();
     element?.setSelectionRange(element.value.length, element.value.length);
-  }, []);
-
-  useEffect(() => {
-    const down = () => {
-      pointerIsDown.current = true;
-    };
-    const up = () => {
-      pointerIsDown.current = false;
-    };
-    window.addEventListener("pointerdown", down, true);
-    window.addEventListener("pointerup", up, true);
-    window.addEventListener("pointercancel", up, true);
-    return () => {
-      window.removeEventListener("pointerdown", down, true);
-      window.removeEventListener("pointerup", up, true);
-      window.removeEventListener("pointercancel", up, true);
-    };
   }, []);
 
   function save(ifInvalid: (message: string) => void) {
@@ -60,19 +48,14 @@ export function NameField(props: Props) {
     else onSave(data);
   }
 
-  function leave() {
+  function leave({ currentTarget: element }: FocusEvent) {
     const finish = () => {
-      // The field is gone, has the focus again, or only the window lost it.
-      if (!field.current || field.current === document.activeElement) return;
+      // The field is gone, has the focus again, or only the window lost it. It
+      // isn't gone when the click opened another page: then it is only hidden.
+      if (!element.isConnected || element === document.activeElement) return;
       save(onClose);
     };
-    // A click elsewhere first has to land. Closing the field while the button
-    // is still down could move what is being clicked.
-    if (pointerIsDown.current) {
-      window.addEventListener("pointerup", () => setTimeout(finish), {
-        once: true,
-      });
-    } else finish();
+    afterClick(finish);
   }
 
   function onKeyDown(event: KeyboardEvent) {

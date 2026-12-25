@@ -70,15 +70,17 @@ React, Vite, Tailwind CSS, shadcn/ui, Express, Drizzle and the rest are project 
 - **Verify:** `npm run check` passes and behaviour is unchanged.
 
 ## Phase 3 — Rest of the first version
-Each one is split further, if needed, when it's next.
+Each one is split further, if needed, when it's next. 3.10 to 3.12 are the dashboard Youmu asked for on 2026-12-25, and come before 3.5.
 
 - [x] 3.1a Schedules: every day or chosen weekdays, with a history per habit. Covers: AC1.1 to AC1.3, AC1.9, AC2.9. **Verify:** integration tests, a test that migrates a filled database, then try it in the app.
 - [x] 3.1b Editing: rename by clicking the name, and a form for the name, schedule and archiving. A section for habits that aren't due today and archived ones, with restoring. Covers: AC1.4 to AC1.8, AC1.10, AC1.11. **Verify:** integration tests, then try each one in the app.
 - [x] 3.2 Skipping and filling in past days. Covers: AC2.3, AC2.7, AC2.10 to AC2.12, and saving in AC2.6 (its streak and rate come with 3.3). **Verify:** integration tests, then try each one in the app.
 - [x] 3.3 🧑‍🎓 Streak and completion rules, with the E1 table written first. Covers: AC2.6, AC3.1 to AC3.5, AC3.8, the calculation in AC3.6, E1. **Verify:** E1 matches 100%, then try it in the app.
-- [ ] 3.4 Habit details with the month calendar, the longest streak and the completion rate. Covers: AC3.6, AC3.7. **Verify:** compare one month with the database by hand, and check it in grayscale.
+- [x] 3.4 The longest streak and the completion rate under each habit's form. The month calendar that was here first was dropped (AC3.7). Covers: AC1.12, AC3.5, AC3.6. **Verify:** compare the numbers with the database by hand.
+- [x] 3.10 Dashboard, part 1: a sidebar with Overview, Habits, Goals and Journal, and the table on the Habits page. Covers: AC1.10, AC1.12, AC16.1 to AC16.9. **Verify:** page tests, then use every page in the app at 360, 390, 1024 and 1440 px, with only a keyboard, the back button and a direct address.
+- [x] 3.11 Dashboard, part 2: the month graph under Yuyu and the progress bar, only for looking at, and for habits only so far. Covers: AC18.1 to AC18.6. **Verify:** work out one week by hand from the database and compare, and check it in grayscale.
+- [x] 3.12 Dashboard, part 3: cards for water, steps and focused time, with targets that join the month graph. Covers: AC17.1 to AC17.9. **Verify:** integration tests, then fill in today and a past day in the app.
 - [ ] 3.5 🧑‍🎓 Yuyu's lines and reactions. Covers: AC4.1 to AC4.4, E4. **Verify:** unit tests with a second made-up character, then Youmu rates the lines.
-- [ ] 3.6 Goals: add, edit, update progress, achieve, delete, and link habits. Covers: AC8.1 to AC8.8. **Verify:** integration tests, then take one made-up goal from start to achieved in the app.
 - [ ] 3.7 Finished dashboard: empty, loading and error states, phone width, keyboard. Covers: AC5.1 to AC5.4. **Verify:** stop the server and try a check-in, then use the app at 360 px and with only a keyboard.
 - [ ] 3.8 🧑‍🎓 Speed evals. Covers: E2, E3. **Verify:** the results are recorded in `PROGRESS.md`.
 - [ ] 3.9 Phase review, same as 2.6.
@@ -96,6 +98,7 @@ All local and free. It comes before going online, so problems on the VPS can be 
 ---
 
 ## Later (not scheduled)
+- 3.6 Goals: add, edit, update progress, achieve, delete, and link habits. Covers: AC8.1 to AC8.8. Youmu plans the Goals page first, and the Journal page too.
 - F6 login, F7 backups, HTTPS, VPS deployment, monitoring on the VPS and an outside uptime check, together as the "go online" phase
 - F9 to F14 in `PRD.md`
 - Final Yuyu artwork (Youmu)

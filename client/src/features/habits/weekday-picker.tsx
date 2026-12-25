@@ -1,19 +1,15 @@
-import { shortName, weekdayNames } from "./weekday-names";
+import { shortName, weekdayNames } from "@/dates";
 
 interface Props {
-  /** The days that are on at first, and again after a reset */
   chosen: number[];
   invalid: boolean;
   /** The id of the element with the error message */
   describedBy: string;
   disabled: boolean;
-  onChange: () => void;
+  onChange: (chosen: number[]) => void;
 }
 
-/**
- * Seven checkboxes named "weekdays", from 0 (Sunday) to 6 (Saturday). The form
- * around them reads them.
- */
+/** Seven checkboxes, from 0 (Sunday) to 6 (Saturday) */
 export function WeekdayPicker({
   chosen,
   invalid,
@@ -35,11 +31,17 @@ export function WeekdayPicker({
               type="checkbox"
               name="weekdays"
               value={value}
-              defaultChecked={chosen.includes(value)}
+              checked={chosen.includes(value)}
               disabled={disabled}
               aria-label={day}
               aria-invalid={invalid}
-              onChange={onChange}
+              onChange={({ target }) =>
+                onChange(
+                  target.checked
+                    ? [...chosen, value].toSorted()
+                    : chosen.filter((other) => other !== value),
+                )
+              }
               className="sr-only"
             />
             <span aria-hidden="true">{shortName(day)}</span>

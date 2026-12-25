@@ -1,7 +1,14 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Database } from "../src/db/connection.ts";
-import { checkIns, goals, habitSchedules, habits } from "../src/db/schema.ts";
+import {
+  checkIns,
+  dailyNumbers,
+  dailyTargets,
+  goals,
+  habitSchedules,
+  habits,
+} from "../src/db/schema.ts";
 import {
   checkedTestUrl,
   clearTables,
@@ -47,6 +54,8 @@ it("builds the tables from an empty database", async () => {
   );
   expect(rows.map((row) => row.table_name)).toEqual([
     "check_ins",
+    "daily_numbers",
+    "daily_targets",
     "goals",
     "habit_schedules",
     "habits",
@@ -174,4 +183,39 @@ describe("goals", () => {
     ]);
     expect(await db.$count(checkIns)).toBe(1);
   });
+});
+
+describe("daily numbers", () => {
+  const date = "2026-12-24";
+
+  it.each([
+    ["water", 100],
+    ["steps", 200_000],
+    ["focus", 1440],
+  ] as const)(
+    "AC17.3: keeps %s within its limits, up to %i",
+    async (measure, max) => {
+      const amount = (value: number) =>
+        db.insert(dailyNumbers).values({ measure, date, amount: value });
+      for (const wrong of [-1, max + 1]) {
+        await expect(amount(wrong)).rejects.toMatchObject(
+          refusedBy("daily_numbers_amount_possible"),
+        );
+      }
+      await amount(max);
+      await expect(amount(0)).rejects.toMatchObject(
+        refusedBy("daily_numbers_measure_date_pk"),
+      );
+
+      const target = (value: number | null, startDate = date) =>
+        db.insert(dailyTargets).values({ measure, startDate, target: value });
+      for (const wrong of [0, max + 1]) {
+        await expect(target(wrong)).rejects.toMatchObject(
+          refusedBy("daily_targets_target_possible"),
+        );
+      }
+      await target(max);
+      await target(null, "2026-12-25");
+    },
+  );
 });

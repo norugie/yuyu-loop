@@ -2,6 +2,14 @@ import { sql } from "drizzle-orm";
 import { Client } from "pg";
 import { createDatabase, type Database } from "../src/db/connection.ts";
 import { applyMigrations } from "../src/db/migrate.ts";
+import {
+  checkIns,
+  dailyNumbers,
+  dailyTargets,
+  goals,
+  habitSchedules,
+  habits,
+} from "../src/db/schema.ts";
 import { createLogger } from "../src/logging.ts";
 
 /** Returns the url only if it is safe to empty that database. Never shows the url. */
@@ -46,7 +54,16 @@ export async function createTestDatabase(): Promise<Database> {
 }
 
 export async function clearTables(db: Database): Promise<void> {
+  // Not `truncate`: that makes new files on disk each time, which now and then
+  // takes longer than the app lets a query take.
+  await db.delete(checkIns);
+  await db.delete(habitSchedules);
+  await db.delete(habits);
+  await db.delete(goals);
+  await db.delete(dailyNumbers);
+  await db.delete(dailyTargets);
   await db.execute(
-    sql`truncate goals, habits, habit_schedules, check_ins restart identity`,
+    sql`select setval(pg_get_serial_sequence(name, 'id'), 1, false)
+      from unnest(array['goals', 'habits', 'check_ins']) as name`,
   );
 }

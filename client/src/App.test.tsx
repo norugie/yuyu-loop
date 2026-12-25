@@ -39,7 +39,9 @@ const pick = (...names: string[]) => {
     }
   }
 };
-const alert = () => screen.getByRole("alert").textContent;
+/** The day's habits, without the month and the numbers beside them */
+const menu = () => within(screen.getByRole("region", { name: /menu$/ }));
+const alert = () => menu().getByRole("alert").textContent;
 const changes = () => server.requests.filter((r) => !r.startsWith("GET"));
 const count = () =>
   screen.getByRole("progressbar").getAttribute("aria-valuetext");
@@ -228,12 +230,19 @@ describe("a new day", () => {
     await waitFor(() => expect(server.waiting).toHaveLength(1));
     fireEvent.click(box("Stretch"));
     // The new day still loads, but nothing after it does.
-    const stop = vi.fn(async () => new Response("", { status: 500 }));
+    const stop = vi.fn(
+      async (_path: string) => new Response("", { status: 500 }),
+    );
+    // The month graph and the daily numbers ask for themselves.
+    const requests = () =>
+      stop.mock.calls.filter(
+        ([path]) => !/^\/api\/(months|numbers)\//.test(path),
+      );
     vi.stubGlobal("fetch", stop);
     server.letGo();
     await screen.findByText("Friday 25 December");
     // The tick, and loading the list after it
-    await waitFor(() => expect(stop).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(requests()).toHaveLength(2));
     await new Promise((resolve) => setTimeout(resolve));
     expect(status("Stretch")).toBe("");
   });
@@ -272,7 +281,9 @@ describe("coming back to the tab", () => {
     server.down = false;
     comeBack();
     await screen.findByLabelText("Stretch: done");
-    expect(document.activeElement).toBe(screen.getByRole("heading"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
 
     server.down = true;
     fireEvent.click(box("Stretch"));
@@ -477,7 +488,7 @@ describe("loading", () => {
     await open();
     screen.getByText(/^Nothing on the menu today\./);
     expect(nameInput()).toBeTruthy();
-    expect(screen.queryByRole("list")).toBeNull();
+    expect(menu().queryByRole("list")).toBeNull();
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
 
@@ -498,7 +509,9 @@ describe("loading", () => {
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     await screen.findByLabelText("Stretch: done");
     expect(screen.queryByText("Can't reach the server.")).toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole("heading"));
+    expect(document.activeElement).toBe(
+      screen.getByRole("heading", { level: 1 }),
+    );
   });
 
   it("says when the server is up but its database isn't", async () => {
