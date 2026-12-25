@@ -124,11 +124,12 @@ export function withAdded(
   if ([...old.habits, ...old.notDue].some((habit) => habit.id === id)) {
     return old;
   }
-  const habit = { id, requestId, name, weekdays };
+  const progress = { streak: 0, longest: 0, last30: null };
+  const habit = { id, requestId, name, weekdays, progress };
   return firstDay === old.date
     ? {
         ...old,
-        habits: [...old.habits, { ...habit, status: "open", streak: 0 }],
+        habits: [...old.habits, { ...habit, status: "open" }],
       }
     : { ...old, notDue: [...old.notDue, habit] };
 }

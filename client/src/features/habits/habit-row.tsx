@@ -8,6 +8,7 @@ import {
 } from "../../../../shared/habits";
 import type { HabitChange } from "./habit";
 import { HabitForm } from "./habit-form";
+import { HabitNumbers } from "./habit-numbers";
 import { isComposing } from "./is-composing";
 import { NameField } from "./name-field";
 import { useRowFocus } from "./use-row-focus";
@@ -204,6 +205,7 @@ export function HabitRow(props: Props) {
           </Button>
         </HabitForm>
       )}
+      {formOpen && habit.progress && <HabitNumbers {...habit.progress} />}
     </li>
   );
 }

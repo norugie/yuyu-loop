@@ -25,3 +25,6 @@ export function dayTitle(date: string, today: string): string {
 
 /** "2026-12-24" becomes "Thursday". */
 export const weekdayLabel = (date: string) => format(date, { weekday: "long" });
+
+export const dayCount = (days: number) =>
+  days === 1 ? "1 day" : `${days} days`;

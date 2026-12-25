@@ -19,7 +19,6 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 |---|---|---|---|
 | Dashboard | See and finish today's habits, or those of a past day | Mark done, skip, undo, go to another day, add, rename, edit, archive, restore | F2, F4, F5 |
 | Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
-| Habit details | See the history of one habit | Look through the months | F3 |
 | Goals | See active and achieved goals | Add, edit, update progress, mark achieved, delete | F8 |
 
 ## 3. Visual language
@@ -98,12 +97,12 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
 | Habit form | add, edit (under the row, with "Archive") | default, focus, field error, saving, failed to save, first due on another day |
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
-| Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
+| Habit numbers | longest streak and the last 30 days, under the form of a habit | no numbers yet (not shown) |
 | Dashboard | - | loading, empty, can't reach server |
 
 ## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
-- Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A failed save is always in words.
+- Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A missed day is an empty box, as if it were still open: it is never red, crossed out or called a failure. A failed save is always in words.
 - A habit's streak is quiet text after its name, such as "6 days". Screen readers hear "6 days in a row". When a streak ends, the text is simply gone: no message and no color.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves the list, it moves to "Other habits", or to the page title if that isn't there.
 - Yuyu's lines are announced politely to screen readers and don't move focus.

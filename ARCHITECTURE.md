@@ -49,8 +49,8 @@ The client and the server share the definition of each request and answer, in `s
 ### Routes
 | Route | Does | Answers |
 |---|---|---|
-| `GET /api/today` | Today's date, the first habit's first day, the habits due with their status and streak, the ones not due, and the archived ones | 200 |
-| `GET /api/days/:date` | The same for any day up to today, by the schedules in force then, without streaks. Before the first habit, the lists are empty | 200, 400 or 409 |
+| `GET /api/today` | Today's date, the first habit's first day, the habits due with their status, the ones not due, and the archived ones, each with its streak, longest streak and rate | 200 |
+| `GET /api/days/:date` | The same for any day up to today, by the schedules in force then, without those numbers. Before the first habit, the lists are empty | 200, 400 or 409 |
 | `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
 | `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
 | `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
@@ -64,6 +64,7 @@ The client and the server share the definition of each request and answer, in `s
 - **A failed save keeps the page on its day,** so its message and "Try again" don't disappear.
 - **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
 - **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
+- **Today's list stays on the page while a past day is shown,** only hidden, with React's `<Activity>`. So an open form and what was typed in it are still there on the way back.
 - **The page loads the list again** after every change, when the tab is opened again, and every 5 minutes while it is visible. That is how it notices a new day, or a change that was saved although its answer got lost.
 
 In development, Vite forwards `/api` to Express. In production, Express also serves the built frontend. Both keep the browser on one address, so no cross-origin setup is needed.
@@ -112,7 +113,7 @@ Rules for the folders. dependency-cruiser checks the first three:
 - **A feature owns its types, rules, routes and components.** Routes only validate, call and respond. Rules such as streaks are pure functions in their own file. Character data goes in the yuyu feature.
 - **Exception:** all tables stay in `db/schema.ts`, because they refer to each other and share one migration history.
 
-Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. `client/src/App.test.tsx` and `client/src/habit-changes.test.tsx` test the whole page against a stand-in for the server.
+Unit tests sit next to the file they test, as `*.test.ts`. Integration tests are in `server/tests/`. The `*.test.tsx` files directly in `client/src/` test the whole page against a stand-in for the server.
 
 ## 4. Key trade-offs
 | Decision | Chosen | Rejected | Why |

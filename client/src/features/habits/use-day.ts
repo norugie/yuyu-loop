@@ -165,8 +165,8 @@ export function useDay() {
       // After a failed save, the message beside the habit is enough.
       if (!saved) await checkFailure();
       else if (!(await load())) {
-        // Only the server knows the new streak.
-        updateHabit({ streak: null });
+        // Only the server knows the new numbers.
+        updateHabit({ progress: null });
         update(withFailedLoad);
       }
     });
