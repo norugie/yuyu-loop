@@ -72,12 +72,12 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC3.2** Dropped on 2026-12-24, together with times-per-week schedules.
 - **AC3.3** WHEN a counted day is skipped, THE app SHALL neither add to the streak nor break it. [eval]
 - **AC3.4** WHILE today is open, THE app SHALL leave it out: it doesn't break the streak or lower the completion rate. [eval]
-- **AC3.5** WHEN a counted day before today has no check-in, THE app SHALL end the current streak and keep the longest streak. [eval]
-- **AC3.6** THE app SHALL show each habit's completion rate: how many of the counted days were done in the 30 days that end today, leaving out skipped days. When no day is left, there is no rate. [eval]
-- **AC3.7** WHEN Youmu opens a habit, THE app SHALL show a month calendar of done, skipped and missed days that doesn't rely on color alone, with the longest streak and the completion rate. The months go from the one the habit started in up to this one. [int] [manual]
+- **AC3.5** WHEN a counted day before today has no check-in, THE app SHALL end the current streak and keep the longest streak. The longest streak is shown under the habit's form, such as "16 days". [eval] [int]
+- **AC3.6** THE app SHALL show each habit's completion rate under its form, such as "20 of 23": how many of the counted days were done in the 30 days that end today, leaving out skipped days. When no day is left, there is no rate. [eval] [int]
+- **AC3.7** Dropped on 2026-12-25. Youmu tried the month calendar under each habit and it didn't make sense there. The two numbers stay (AC3.5 and AC3.6).
 - **AC3.8** THE app SHALL show each habit's current streak beside its name on today's list, such as "6 days". It shows nothing at 0 or on a past day, and never points out a streak that ended. [int]
-- **AC3.9** WHEN Youmu clicks a day in the calendar, THE app SHALL go to that day, where the habit can be corrected. Only days before today on which the habit was due can be clicked. [int]
-- **AC3.10** WHEN the calendar can't be loaded, THE app SHALL say so in its place and offer a retry, and the habit can still be edited. [int]
+- **AC3.9** Dropped on 2026-12-25 with the calendar (AC3.7).
+- **AC3.10** Dropped on 2026-12-25 with the calendar (AC3.7).
 
 ### F4. Yuyu (MVP)
 - **AC4.1** WHEN the dashboard opens, THE app SHALL show Yuyu's placeholder image and a line that fits today's progress: nothing done, some done, all done, or nothing due. [unit]
@@ -158,7 +158,7 @@ Sources: [Zapier's comparison of Streaks, HabitNow, Way of Life, Habitify and Ha
 |---|---|---|
 | Flexible schedules | Most | F1 |
 | Streaks and statistics | Most | F3 |
-| Calendar history | HabitNow, Habitify | F3 |
+| Calendar history | HabitNow, Habitify | dropped (AC3.7) |
 | Skipping without breaking a streak | Way of Life | F2, F3 |
 | Reminders | HabitNow, Habitify, Loop | F9, later: a web app needs notification permission and a background job |
 | Home screen widgets | Most mobile apps | Not planned: this is a web app |

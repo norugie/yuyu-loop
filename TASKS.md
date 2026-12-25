@@ -76,7 +76,7 @@ Each one is split further, if needed, when it's next.
 - [x] 3.1b Editing: rename by clicking the name, and a form for the name, schedule and archiving. A section for habits that aren't due today and archived ones, with restoring. Covers: AC1.4 to AC1.8, AC1.10, AC1.11. **Verify:** integration tests, then try each one in the app.
 - [x] 3.2 Skipping and filling in past days. Covers: AC2.3, AC2.7, AC2.10 to AC2.12, and saving in AC2.6 (its streak and rate come with 3.3). **Verify:** integration tests, then try each one in the app.
 - [x] 3.3 🧑‍🎓 Streak and completion rules, with the E1 table written first. Covers: AC2.6, AC3.1 to AC3.5, AC3.8, the calculation in AC3.6, E1. **Verify:** E1 matches 100%, then try it in the app.
-- [x] 3.4 Habit details with the month calendar, the longest streak and the completion rate. Covers: AC1.12, AC3.6, AC3.7, AC3.9, AC3.10. **Verify:** compare one month with the database by hand, and check it in grayscale.
+- [x] 3.4 The longest streak and the completion rate under each habit's form. The month calendar that was here first was dropped (AC3.7). Covers: AC1.12, AC3.5, AC3.6. **Verify:** compare the numbers with the database by hand.
 - [ ] 3.5 🧑‍🎓 Yuyu's lines and reactions. Covers: AC4.1 to AC4.4, E4. **Verify:** unit tests with a second made-up character, then Youmu rates the lines.
 - [ ] 3.6 Goals: add, edit, update progress, achieve, delete, and link habits. Covers: AC8.1 to AC8.8. **Verify:** integration tests, then take one made-up goal from start to achieved in the app.
 - [ ] 3.7 Finished dashboard: empty, loading and error states, phone width, keyboard. Covers: AC5.1 to AC5.4. **Verify:** stop the server and try a check-in, then use the app at 360 px and with only a keyboard.
