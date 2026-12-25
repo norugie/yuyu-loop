@@ -28,13 +28,13 @@ interface Props {
  */
 export function MonthCard({ date, today, loads }: Props) {
   const month = date.slice(0, 7);
-  const { days, failed } = useMonth(month, loads);
-  const totals = new Map(days.map((day) => [day.date, day]));
+  const days = useMonth(month, loads);
+  const failed = days === "failed";
+  const totals = new Map(
+    failed ? [] : days?.map((day) => [day.date, day] as const),
+  );
   return (
-    <section
-      aria-labelledby="month-title"
-      className="rounded-2xl bg-card p-4 text-card-foreground"
-    >
+    <div className="rounded-2xl bg-card p-4 text-card-foreground">
       <h2 id="month-title" className="text-xl font-bold">
         {formatDate(date, { month: "long", year: yearIfOther(date, today) })}
       </h2>
@@ -71,7 +71,7 @@ export function MonthCard({ date, today, loads }: Props) {
       <div className="mt-2 flex h-6 items-center justify-end gap-1 text-base text-muted-foreground">
         {failed ? <p>Couldn't load this month</p> : <Scale />}
       </div>
-    </section>
+    </div>
   );
 }
 

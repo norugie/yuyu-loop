@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { weekdayNames } from "./dates";
 import { fakeServer, listed } from "./fake-server";
 
 // Thursday 24 December is today.
@@ -82,6 +83,35 @@ describe("the month", () => {
     ).toHaveLength(0);
   });
 
+  it("AC18.5: has a scale from the palest color to the strongest", async () => {
+    render(<App />);
+    await month();
+    const scale = screen.getByText("Less").parentElement;
+    expect(scale?.textContent).toBe("LessMore");
+    expect(scale?.getAttribute("aria-hidden")).toBe("true");
+    const colors = [...(scale?.children ?? [])]
+      .slice(1, -1)
+      .map(({ className }) => className.match(/bg-month-\S+/)?.[0]);
+    expect(colors).toEqual([0, 1, 2, 3, 4].map((step) => `bg-month-${step}`));
+  });
+
+  it("AC18.5: is a table with full names, and never read out unasked", async () => {
+    render(<App />);
+    const table = await month();
+    expect(
+      within(table)
+        .getAllByRole("columnheader")
+        .map(
+          (head) =>
+            head.querySelector(":scope > :not([aria-hidden])")?.textContent,
+        ),
+    ).toEqual(weekdayNames);
+    expect(table.querySelectorAll("th > [aria-hidden=true]")).toHaveLength(7);
+    expect(
+      table.closest("[aria-live], [role=status], [role=alert], [role=log]"),
+    ).toBeNull();
+  });
+
   it("isn't there before the first habit", async () => {
     server.habits = [];
     server.firstDay = null as never;
@@ -127,6 +157,18 @@ describe("AC18.3: the month follows", () => {
     expect(server.monthRequests).toEqual(["2027-01", "2026-12"]);
   });
 
+  it("the Overview when it is opened again, with one request", async () => {
+    render(<App />);
+    await screen.findByText("24 December, 0 of 2 done");
+    fireEvent.click(screen.getByRole("link", { name: "Habits" }));
+    await screen.findByRole("button", { name: "Edit: Read" });
+    server.monthRequests = [];
+    fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+    await waitFor(() => expect(server.monthRequests).not.toHaveLength(0));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(server.monthRequests).toEqual(["2026-12"]);
+  });
+
   it("a change made on the Habits page", async () => {
     render(<App />);
     await screen.findByText("24 December, 0 of 2 done");
@@ -153,6 +195,21 @@ describe("AC18.6: when the month can't be loaded", () => {
     server.monthDown = false;
     fireEvent(document, new Event("visibilitychange"));
     await screen.findByText("24 December, 1 of 2 done");
+    expect(screen.queryByText("Couldn't load this month")).toBeNull();
+  });
+
+  it("doesn't say so about another month that is still loading", async () => {
+    server.date = "2026-12-01";
+    server.monthDown = true;
+    render(<App />);
+    await screen.findByText("Couldn't load this month");
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      path.startsWith("/api/months/")
+        ? new Promise(() => {})
+        : server.fetch(path, init),
+    );
+    fireEvent.click(button("Previous day"));
+    await month("November");
     expect(screen.queryByText("Couldn't load this month")).toBeNull();
   });
 

@@ -1,5 +1,9 @@
-import { useEffect, useState } from "react";
-import { type MonthAnswer, monthAnswer } from "../../../../shared/month";
+import { useEffect, useRef, useState } from "react";
+import {
+  type DayTotal,
+  type MonthAnswer,
+  monthAnswer,
+} from "../../../../shared/month";
 
 async function fetchMonth(month: string): Promise<MonthAnswer> {
   const res = await fetch(`/api/months/${month}`, {
@@ -9,26 +13,28 @@ async function fetchMonth(month: string): Promise<MonthAnswer> {
   return monthAnswer.parse(await res.json());
 }
 
-/** Loads the month again whenever `loads` changes. */
+/** Loads the month again whenever `loads` changes. Until it is there, there is no result. */
 export function useMonth(month: string, loads: number) {
-  const [answer, setAnswer] = useState<MonthAnswer>();
-  const [failed, setFailed] = useState(false);
+  const [result, setResult] = useState<{
+    month: string;
+    days: DayTotal[] | "failed";
+  }>();
+  const asked = useRef("");
 
-  // `loads` only says when to load again.
   useEffect(() => {
-    let current = true;
-    const show = (loaded?: MonthAnswer) => {
+    const request = `${month}, load ${loads}`;
+    // React runs this again when a hidden page is shown.
+    if (asked.current === request) return;
+    asked.current = request;
+    const show = (days: DayTotal[] | "failed") => {
       // Answers can arrive in another order than they were asked for.
-      if (!current) return;
-      setAnswer(loaded);
-      setFailed(!loaded);
+      if (asked.current === request) setResult({ month, days });
     };
-    fetchMonth(month).then(show, () => show());
-    return () => {
-      current = false;
-    };
+    fetchMonth(month).then(
+      ({ days }) => show(days),
+      () => show("failed"),
+    );
   }, [month, loads]);
 
-  const isShown = answer?.month === month;
-  return { days: isShown ? answer.days : [], failed };
+  return result?.month === month ? result.days : undefined;
 }

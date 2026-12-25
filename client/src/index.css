@@ -60,6 +60,16 @@
   color-scheme: dark;
 }
 
+/*
+ * A high-contrast theme of the system replaces most colors. The few that stay,
+ * such as the month graph's, have to fit its background, not the app's choice.
+ */
+@media (forced-colors: active) {
+  :root[data-theme] {
+    color-scheme: light dark;
+  }
+}
+
 @theme inline {
   /* Turns off Tailwind's own colors, so only the ones above can be used */
   --color-*: initial;

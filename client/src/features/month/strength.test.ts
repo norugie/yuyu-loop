@@ -22,5 +22,5 @@ it.each([
   [1, 1, 4],
   [100, 100, 4],
 ])("AC18.1: %i of %i done has strength %i", (done, counted, strength) => {
-  expect(strengthOf({ date: "2026-12-24", done, counted })).toBe(strength);
+  expect(strengthOf({ done, counted })).toBe(strength);
 });
