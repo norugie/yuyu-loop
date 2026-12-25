@@ -69,7 +69,9 @@ export function App() {
           {(day.state === "failed" || (ready && day.outdated)) && (
             <ServerStatus onRetry={reload} focusAfter={title} />
           )}
-          {ready && <HabitLists day={day} title={title} {...changes} />}
+          {ready && (
+            <HabitLists day={day} title={title} onGo={goTo} {...changes} />
+          )}
         </section>
       </main>
     </div>

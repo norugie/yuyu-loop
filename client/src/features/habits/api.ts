@@ -4,6 +4,8 @@ import {
   type DayAnswer,
   dayAnswer,
   type HabitStatus,
+  type MonthAnswer,
+  monthAnswer,
   type NewHabit,
 } from "../../../../shared/habits";
 import type { HabitChange } from "./habit";
@@ -19,6 +21,15 @@ export async function fetchDay(day: string): Promise<DayAnswer> {
   const res = await send(day === "today" ? "/api/today" : `/api/days/${day}`);
   if (!res.ok) throw new Error(`answer ${res.status}`);
   return dayAnswer.parse(await res.json());
+}
+
+export async function fetchMonth(
+  habitId: number,
+  month: string,
+): Promise<MonthAnswer> {
+  const res = await send(`/api/habits/${habitId}/months/${month}`);
+  if (!res.ok) throw new Error(`answer ${res.status}`);
+  return monthAnswer.parse(await res.json());
 }
 
 const sendJson = (method: string, path: string, body: object) =>

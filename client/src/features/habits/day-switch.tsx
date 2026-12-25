@@ -1,10 +1,9 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef } from "react";
 import { TemporaryButton } from "@/components/temporary-button";
-import { Button } from "@/components/ui/button";
 import { addDays } from "../../../../shared/weekdays";
 import { dayLabel } from "./day-label";
 import { isPast, type ReadyDay } from "./habit";
+import { StepArrows } from "./step-arrows";
 
 interface Props {
   day: ReadyDay;
@@ -24,28 +23,14 @@ export function DaySwitch({ day, onGo }: Props) {
   const canGoBack = firstDay !== null && from > firstDay;
   const canGoForward = from < today;
 
-  // An unavailable arrow isn't `disabled`, because then it would lose the focus.
   return (
     <>
-      <Button
-        ref={back}
-        variant="icon"
-        aria-label="Previous day"
-        aria-disabled={!canGoBack}
-        className="-ml-3 aria-disabled:opacity-40"
-        onClick={() => canGoBack && onGo(addDays(from, -1))}
-      >
-        <ChevronLeft aria-hidden="true" />
-      </Button>
-      <Button
-        variant="icon"
-        aria-label="Next day"
-        aria-disabled={!canGoForward}
-        className="aria-disabled:opacity-40"
-        onClick={() => canGoForward && onGo(addDays(from, 1))}
-      >
-        <ChevronRight aria-hidden="true" />
-      </Button>
+      <StepArrows
+        unit="day"
+        back={back}
+        onBack={canGoBack ? () => onGo(addDays(from, -1)) : undefined}
+        onForward={canGoForward ? () => onGo(addDays(from, 1)) : undefined}
+      />
       <p aria-live="polite" className="ml-1 leading-tight">
         {dayLabel(date, today)}
       </p>

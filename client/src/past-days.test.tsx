@@ -30,6 +30,11 @@ afterEach(() => {
 const button = (name: string) => screen.getByRole("button", { name });
 const none = (name: string | RegExp) =>
   expect(screen.queryByRole("button", { name })).toBeNull();
+/** Today's list stays on the page while a past day is shown, but hidden. */
+const visible = (text: string | RegExp) =>
+  screen
+    .queryAllByText(text)
+    .filter((found) => !found.closest("[style*='display: none']"));
 const heading = (name: string) => screen.findByRole("heading", { name });
 const back = () => button("Previous day");
 const next = () => button("Next day");
@@ -146,7 +151,7 @@ describe("streaks", () => {
   it("AC3.8: isn't shown on a past day", async () => {
     server.habits = [{ ...listed(1, "Stretch"), streak: 5 }];
     await openYesterday();
-    expect(screen.queryByText(/\bdays?\b/)).toBeNull();
+    expect(visible(/\bdays?\b/)).toEqual([]);
   });
 });
 
@@ -178,7 +183,7 @@ describe("going to a past day", () => {
     fireEvent.click(back());
     await heading("Yesterday's menu");
     none(/^(Rename|Edit|Restore|Add habit)/);
-    expect(screen.queryByText("Other habits")).toBeNull();
+    expect(visible("Other habits")).toEqual([]);
     expect(line.parentElement?.className).toContain("invisible");
 
     fireEvent.click(button("Today"));

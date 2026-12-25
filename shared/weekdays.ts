@@ -11,6 +11,13 @@ export function addDays(date: string, days: number): string {
   return day.toISOString().slice(0, 10);
 }
 
+/** The month that many months later, or earlier when the number is negative */
+export function addMonths(month: string, months: number): string {
+  const day = new Date(`${month}-01`);
+  day.setUTCMonth(day.getUTCMonth() + months);
+  return day.toISOString().slice(0, 7);
+}
+
 /** Every day of a month such as "2026-12" */
 export function daysOfMonth(month: string): string[] {
   const days: string[] = [];

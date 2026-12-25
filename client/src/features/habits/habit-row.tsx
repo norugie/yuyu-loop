@@ -15,6 +15,8 @@ import { useRowFocus } from "./use-row-focus";
 export interface RowActions {
   /** Says whether the change was saved. */
   onChange: (id: number, change: HabitChange) => Promise<boolean>;
+  /** Goes under the form of a habit */
+  history: (id: number) => ReactNode;
   /** The row went away while it had the focus. */
   onLeave: () => void;
 }
@@ -204,6 +206,7 @@ export function HabitRow(props: Props) {
           </Button>
         </HabitForm>
       )}
+      {formOpen && props.history(id)}
     </li>
   );
 }
