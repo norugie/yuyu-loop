@@ -3,8 +3,8 @@
 Update this at the end of every session so the next one can pick up cleanly. Newest entry on top.
 
 ## Current state
-- **Phase 3 has started.** The app runs locally with four pages. The Overview has a graph of the month, and the habits of a day: add, rename, change, archive, tick, skip and undo, today and on past days. The Habits page has a table of all habits with their numbers, and restores archived ones. Goals and Journal only have a line from Yuyu. A failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** 3.12, cards for water, steps and focused time.
+- **Phase 3 has started.** The app runs locally with four pages. The Overview has a graph of the month, cards for water, steps and focused time with optional targets, and the habits of a day: add, rename, change, archive, tick, skip and undo, today and on past days. The Habits page has a table of all habits with their numbers, and restores archived ones. Goals and Journal only have a line from Yuyu. A failed save can be tried again, and Yuyu reacts to the day.
+- **Next:** 3.5, Yuyu's lines and reactions.
 - **Not built yet:** goals, login.
 - **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. Reloading the page goes back to today, because the day isn't in the address. It also closes what was open or typed. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
 
@@ -17,12 +17,20 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Next:**
 -->
 
+### 2026-12-25 (task 3.12, water, steps and focused time)
+- **Done:** Three cards on the Overview. Water goes up with a tap, steps and focused time are typed in, also for past days. Each can have a daily target, which counts in the month graph like a habit. No new package was needed.
+- **Migration:** `0002_daily_numbers` adds two tables and changes nothing else. Run `npm run db:migrate` after updating.
+- **Decided:** A changed or removed target counts from today on, and past days keep theirs. The day's total is sent, never "one more", so nothing is counted twice. On a phone, the cards come after the habits and before the graph. The progress bar and Yuyu still count habits only. The graph is now there before the first habit too, because a target can count without one.
+- **Verified:** The week of 6 to 12 December in the app matches the one worked out by hand from the test database, with targets that start in the middle of it: 2 of 5, 4 of 6, 2 of 5, 3 of 6, 4 of 4, 6 of 6, 2 of 5. 20 taps in 0.2 seconds all counted. Looked at in light and dark at 360, 390, 1024 and 1440 px.
+- **Fixed:** The random "Query read timeout" in the database tests. Emptying the tables with `truncate` makes new files on disk, which sometimes took too long on Windows. They are now emptied with `delete`, which takes 0.2 ms instead of 9.
+- **Broke (and why):** Several taps before the page was drawn again counted as one, because each counted from the number on the page. They now count from the newest one.
+- **Next:** Task 3.5.
+
 ### 2026-12-25 (task 3.11, the month graph)
 - **Done:** A card with one block for each day of the month, stronger the more was done, under Yuyu and the progress bar. On smaller screens it comes after the habits, so those stay on the first screen. It is only for looking at. No migration or new package was needed.
 - **Decided:** The strongest color is only for a day on which everything was done, and the three in between are for each third. A day without anything due looks like a day with nothing done, and its text says "nothing due". If the month can't be loaded again after a change, the colors go away instead of showing an old one.
 - **Verified:** The week of 6 to 12 December in the app matches the one worked out by hand from the test database: 1 of 4, 2 of 4, 1 of 3, 2 of 4, 0 of 1, 2 of 3, 1 of 2. It has a change of days, a skip and an archived habit in it. Looked at in light and dark at 360, 390, 1024 and 1440 px, and in grayscale.
 - **Broke (and why):** The review found that "Couldn't load this month" stayed for a moment when going to another month, because the failure didn't say which month it was about. Opening the Overview again also loaded the month twice. Both have tests that failed first. In a high-contrast theme, the graph's colors could be the wrong way around.
-- **Known problem on this PC:** a database test now and then fails with "Query read timeout". Emptying the test tables takes 9 ms, but 3 of 600 tries took over half a second, without anything blocking them. Running the tests again helps.
 - **Next:** Task 3.12.
 
 ### 2026-12-25 (task 3.10, sidebar and pages)

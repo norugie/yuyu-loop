@@ -58,12 +58,17 @@ The client and the server share the definition of each request and answer, in `s
 | `PUT /api/habits/:id/archived/:date` | Archives or restores the habit from that day on, which must be today | 204, 400, 404 or 409 |
 | `PUT /api/habits/:id/check-ins/:date` | Marks the habit done or skipped on any day up to today | 204, 400, 404 or 409 |
 | `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in of any day up to today | 204, 400, 404 or 409 |
+| `GET /api/numbers/:date` | Water, steps and focused minutes of any day up to today, with the targets in force then | 200, 400 or 409 |
+| `PUT /api/numbers/:measure/amounts/:date` | Saves the day's total of `water`, `steps` or `focus` | 204, 400 or 409 |
+| `PUT /api/numbers/:measure/target` | Sets the target from today on, or removes it with `null` | 204 or 400 |
 | `GET /api/health` | Says whether the database responds | 200 or 503 |
 
 - **The page sends the date it shows.** A check-in is saved on that day, also just after midnight, and then the page moves on to the new day. Changes to a schedule always count from today: if the date sent is over, the server answers 409, and the page loads the new day and sends the change again.
 - **A day and its habits arrive in one answer,** and the page swaps both at once. Until then the old day stays, but can't be clicked. So a habit is never shown, or saved, under another day's date.
 - **A failed save keeps the page on its day,** so its message and "Try again" don't disappear.
 - **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
+- **A daily number is sent as the day's total,** never as "one more". So a retry can't count a glass twice, and after many quick taps only the newest total has to be sent. The price: if two devices change the same number at the same moment, the last one wins.
+- **The daily numbers have their own requests and queue,** so the habits never wait for them. Each unsaved number remembers its day, so it can still be tried again after going to another day.
 - **A page is a plain address,** and `features/navigation` reads it with a few lines of our own. Four fixed addresses need no router package. If addresses get parts that vary, such as a day or a goal, use one: wouter 3.13 is the small, maintained choice (checked on npm on 2026-12-25).
 - **Each page keeps its own view of the day,** and loads it again when it is opened. That is how a change on one shows on the other. All pages share one queue of requests, so a page that opens waits for what is still being saved. A page that was opened stays in memory, hidden, so nothing typed in it is lost.
 - **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
@@ -77,6 +82,10 @@ In development, Vite forwards `/api` to Express. In production, Express will als
 - `habits`: id, request id (can be empty), goal id (can be empty), name, created at. Deleting a goal empties the goal id and keeps the habit (AC8.7).
 - `habit_schedules`: habit id, start date, weekdays, archived. Habit id and start date are unique together. The row in force on a day is the latest one that starts on or before it, so a change never touches the days before it. The first row is the day the habit starts. Archiving and restoring are rows too, so days spent archived don't count as missed.
 - `check_ins`: id, habit id, date, status (`done` or `skipped`), created at. Habit id and date are unique together, which enforces AC2.5.
+- `daily_numbers`: measure (`water`, `steps` or `focus`), date, amount. Measure and date are unique together. A day without a row counts as 0. Focus is in minutes.
+- `daily_targets`: measure, start date, target. It works like `habit_schedules`: the row in force on a day is the latest one that starts on or before it. An empty target means none from that day on.
+
+The largest amounts are 100 glasses, 200,000 steps and 24 hours. They are written once, in `shared/numbers.ts`, for the page, the server and the database checks. Changing one needs a new migration.
 
 The database also refuses a blank goal title or habit name, a target number of zero or less, and a schedule without weekdays, with one twice, or with one that doesn't exist. Weekdays are numbered from 0 (Sunday) to 6 (Saturday). It can't refuse a habit without any schedule, so a habit and its first row are always saved together. A habit that has check-ins can't be deleted, only archived.
 
@@ -87,18 +96,19 @@ The database also refuses a blank goal title or habit name, a target number of z
 yuyu-loop/
   client/                 React app
     src/
-      features/           one folder per feature: habits, month, navigation, server-status, theme, yuyu
+      features/           one folder per feature: habits, month, navigation, numbers, server-status, theme, yuyu
       components/         what several features use, such as the retry button
       components/ui/      shadcn/ui components
       pages/              one thin file per page: puts features together, holds no rules
       dates.ts            the names of days and months
+      use-queue.ts        sends requests one at a time
       App.tsx             puts the pages and the sidebar together
       index.css           the colors and the font
     public/characters/    character images (placeholder for now)
     public/theme-init.js  applies a saved light or dark choice before the page is drawn
   server/                 Express app
     src/
-      features/           one folder per feature: habits, health, month
+      features/           one folder per feature: habits, health, month, numbers
       db/                 Drizzle schema for all tables, connection, migrating, and safe descriptions of database errors
       app.ts              builds the app without opening a port, so tests can use it
       config.ts           environment variables, checked at startup

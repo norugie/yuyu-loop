@@ -143,7 +143,7 @@ Like GitHub's contribution graph, but for one month. It is only for looking at.
 - **AC18.6** WHEN the month can't be loaded, THE graph SHALL say so in one quiet line, without moving the page or keeping Youmu from the habits. [int]
 
 ### F17. Daily numbers (dashboard, part 3)
-Glasses of water, steps and focused hours, typed in by hand. There is no timer; one can come later.
+Glasses of water, steps and focused hours, typed in by hand. Only these three, so there is no way to add others. There is no timer; one can come later.
 
 - **AC17.1** THE Overview SHALL show a card each for water, steps and focused time, with the number of the day that is shown. [int]
 - **AC17.2** WHEN Youmu adds to a number with a tap or types it in, THE app SHALL save it for the day that is shown, today or a past one. [int]
@@ -152,6 +152,8 @@ Glasses of water, steps and focused hours, typed in by hand. There is no timer; 
 - **AC17.5** WHEN a target changes, THE app SHALL use the new one from that day on, and keep the old one for the days before (proposal, the same as for schedules in AC1.8). [int]
 - **AC17.6** WHEN a target is reached, THE card SHALL show it without relying on color. A target that isn't reached is never pointed out. [int] [manual]
 - **AC17.7** WHEN a day has a target, THE month graph (F18) SHALL count it for that day like a habit: done when it was reached. A card without a target is left out. [int]
+- **AC17.8** WHEN Youmu taps quickly, or an answer gets lost, THE app SHALL save each glass exactly once. [int]
+- **AC17.9** WHEN a number can't be saved, THE app SHALL say so and offer to try again, also after Youmu went to another day. Numbers that can't be loaded never keep them from the habits. [int]
 
 ### Later features
 - F6. Login (required before the app goes on the VPS)

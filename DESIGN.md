@@ -17,7 +17,7 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
-| Overview | See and finish today's habits, or those of a past day. Beside them, the month graph. Later also the daily numbers | Mark done, skip, undo, go to another day, add, rename, edit, archive | F2, F4, F5, F17, F18 |
+| Overview | See and finish today's habits, or those of a past day. Beside them, the month graph. And the daily numbers: water, steps and focused time | Mark done, skip, undo, go to another day, add, rename, edit, archive | F2, F4, F5, F17, F18 |
 | Habits | See every habit with its days and numbers | Add, rename, edit, archive, restore | F1, F3, F16 |
 | Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
 | Goals | Empty but for a line from Yuyu, until it is planned | - | F16, F8 |
@@ -104,6 +104,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Habit form | add, edit (under the row, with "Archive") | default, focus, field error, saving, failed to save, first due on another day |
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
 | Month graph (3.11) | the month's name as heading, one row per week from Sunday, with Su to Sa above, as wide as the card. Rounded filled blocks, stronger the more was done, with a small scale from "Less" to "More". Days to come are very faint. Below 1280 px it comes after the habits. For screen readers it is a table, with a text such as "24 December, 3 of 5 done" in each cell | not clickable, no hover. No outlines, ticks or dashes, nothing that looks like a checkbox |
+| Number card | water (one tap adds a glass, another takes one back), steps (the day's total), focus (hours and minutes); each with the day's target, if it has one, such as "5 of 8 glasses" | default, loading (empty), typing (with "Save"), wrong number, saving, failed to save, target reached (a tick beside the name), target form open; on a past day without changing the target |
 | Habit numbers | longest streak and the last 30 days, under the form of a habit | no numbers yet (not shown) |
 | Dashboard | - | loading, empty, can't reach server |
 
@@ -111,6 +112,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
 - Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A missed day is an empty box, as if it were still open: it is never red, crossed out or called a failure. A failed save is always in words.
 - A habit's streak is quiet text after its name, such as "6 days". Screen readers hear "6 days in a row". When a streak ends, the text is simply gone: no message and no color.
+- A target that is reached has a tick beside the card's name, and screen readers hear "Target reached". One that isn't reached looks like any other number.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves its list, it moves to the page title.
 - Going to another page moves the focus to the new page.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
@@ -120,8 +122,8 @@ Start from shadcn/ui, then restyle with the tokens above.
 - Going to another day never moves the arrows, so they can be clicked again and again. Yuyu's bubble and the progress bar keep their space when they have nothing to show.
 - Below 1024 px, the pages are a bar at the bottom. It has its own space at the end of the page, stays clear of the phone's bottom edge, and never covers what has the focus.
 - On a phone, the habit table shows the days under the name and leaves out the longest streak, which is under the form.
-- From 360 px: one column, with Yuyu and her speech bubble above today's habits, and the month graph below them.
-- From 1024 px: the sidebar on the left. From 1280 px, the Overview has two columns, with habits in the main one, and Yuyu, progress and the month graph beside them.
+- From 360 px: one column, with Yuyu and her speech bubble above today's habits, then the daily numbers, and the month graph last. The habits stay on the first screen, and what there is to fill in comes before what is only for looking at.
+- From 1024 px: the sidebar on the left. From 1280 px, the Overview has two columns, with habits in the main one, and Yuyu, progress, the month graph and the daily numbers beside them.
 
 ## 8. Open questions
 - D3. What will Yuyu's final art be: still images per mood, or animation? This sets the placeholder's size and shape.
