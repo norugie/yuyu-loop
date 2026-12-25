@@ -19,7 +19,6 @@ import {
   withAnswer,
   withChange,
   withFailedLoad,
-  withFailedReload,
 } from "./habit";
 import { useQueue } from "./use-queue";
 
@@ -166,9 +165,9 @@ export function useDay() {
       // After a failed save, the message beside the habit is enough.
       if (!saved) await checkFailure();
       else if (!(await load())) {
-        // Only the server knows the new streak.
-        updateHabit({ streak: null });
-        update(withFailedReload);
+        // Only the server knows the new numbers.
+        updateHabit({ progress: null });
+        update(withFailedLoad);
       }
     });
   };
@@ -189,7 +188,7 @@ export function useDay() {
         answer = await load();
       }
       if (accepted && !answer) {
-        update((now) => withFailedReload(withChange(now, id, values)));
+        update((now) => withFailedLoad(withChange(now, id, values)));
       }
       const saved =
         accepted || (answer !== undefined && shows(answer, id, values));

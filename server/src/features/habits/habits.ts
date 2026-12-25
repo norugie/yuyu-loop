@@ -12,7 +12,7 @@ import { progressOn } from "./progress.ts";
 import { placeOn, type Schedule, scheduleOn } from "./schedule.ts";
 
 interface HabitOnDay {
-  habit: SavedHabit;
+  habit: Omit<SavedHabit, "progress">;
   status: HabitStatus;
   /** Which list it belongs in. A habit with a check-in that day stays "due". */
   place: ReturnType<typeof placeOn>;
@@ -62,8 +62,8 @@ async function findOnDay(
   });
 }
 
-/** Every check-in up to a day, by habit and then by date, or those of one habit */
-export async function findCheckIns(db: Database, until: string, id?: number) {
+/** Every check-in up to a day, by habit and then by date */
+async function findCheckIns(db: Database, until: string) {
   const rows = await db
     .select({
       habitId: checkIns.habitId,
@@ -71,12 +71,7 @@ export async function findCheckIns(db: Database, until: string, id?: number) {
       status: checkIns.status,
     })
     .from(checkIns)
-    .where(
-      and(
-        lte(checkIns.date, until),
-        id === undefined ? undefined : eq(checkIns.habitId, id),
-      ),
-    );
+    .where(lte(checkIns.date, until));
   const byHabit = new Map<number, Map<string, CheckInStatus>>();
   for (const { habitId, date, status } of rows) {
     const days = byHabit.get(habitId) ?? new Map<string, CheckInStatus>();
@@ -94,22 +89,23 @@ export async function listDay(
   const [first] = await db
     .select({ day: min(habitSchedules.startDate) })
     .from(habitSchedules);
-  const past = date === today ? await findCheckIns(db, today) : undefined;
-  const streakOf = ({ habit, history }: HabitOnDay) =>
-    past
-      ? progressOn(today, history, past.get(habit.id) ?? new Map()).streak
-      : null;
+  const past = date === today ? await findCheckIns(db, today) : null;
   const at = (place: HabitOnDay["place"]) =>
-    all.filter((found) => found.place === place);
+    all
+      .filter((found) => found.place === place)
+      .map(({ habit, status, history }) => ({
+        habit: {
+          ...habit,
+          progress:
+            past && progressOn(today, history, past.get(habit.id) ?? new Map()),
+        },
+        status,
+      }));
   return {
     date,
     today,
     firstDay: first?.day ?? null,
-    habits: at("due").map((found) => ({
-      ...found.habit,
-      status: found.status,
-      streak: streakOf(found),
-    })),
+    habits: at("due").map(({ habit, status }) => ({ ...habit, status })),
     notDue: at("notDue").map(({ habit }) => habit),
     archived: at("archived").map(({ habit }) => habit),
   };

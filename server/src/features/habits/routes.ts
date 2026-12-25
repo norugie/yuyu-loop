@@ -4,10 +4,8 @@ import {
   type AddedHabit,
   archivedChange,
   calendarDate,
-  calendarMonth,
   checkInChange,
   type DayAnswer,
-  type MonthAnswer,
   nameChange,
   newHabit,
   weekdaysChange,
@@ -23,7 +21,6 @@ import {
   renameHabit,
   saveCheckIn,
 } from "./habits.ts";
-import { showMonth } from "./month.ts";
 
 const largestId = 2 ** 31 - 1; // PostgreSQL's integer
 const habitPath = z.object({
@@ -35,7 +32,6 @@ const habitPath = z.object({
 });
 const dayPath = z.object({ date: calendarDate });
 const habitDayPath = habitPath.extend(dayPath.shape);
-const habitMonthPath = habitPath.extend({ month: calendarMonth });
 const noBody = z.unknown();
 
 const refusals: Record<Exclude<Outcome, "saved">, [number, string]> = {
@@ -81,28 +77,6 @@ export function habitRoutes(db: Database, today: () => string): Router {
       const problem = notInFuture(date, now);
       if (problem) res.status(409).json({ error: problem });
       else res.json(await listDay(db, date, now));
-    },
-  );
-
-  router.get(
-    "/api/habits/:id/months/:month",
-    async (req, res: Response<MonthAnswer | { error: string }>) => {
-      const refuse = (status: number, error: string) => {
-        res.status(status).json({ error });
-      };
-      const path = habitMonthPath.safeParse(req.params);
-      if (!path.success) {
-        return refuse(400, "The habit or the month isn't valid.");
-      }
-      const now = today();
-      if (path.data.month > now.slice(0, 7)) {
-        return refuse(409, "That month hasn't come yet.");
-      }
-      const found = await showMonth(db, path.data, now);
-      if (found === "unknown") refuse(...refusals.unknown);
-      else if (found === "not started")
-        refuse(409, "The habit hadn't started yet.");
-      else res.json(found);
     },
   );
 

@@ -116,7 +116,7 @@ it("carries over every habit, check-in and goal", async () => {
       name: "Every day",
       weekdays: everyDay,
       status: "done",
-      streak: 1,
+      progress: { streak: 1, longest: 1, last30: { done: 2, counted: 24 } },
     },
   ]);
   const added = await request(app)

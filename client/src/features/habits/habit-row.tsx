@@ -8,6 +8,7 @@ import {
 } from "../../../../shared/habits";
 import type { HabitChange } from "./habit";
 import { HabitForm } from "./habit-form";
+import { HabitNumbers } from "./habit-numbers";
 import { isComposing } from "./is-composing";
 import { NameField } from "./name-field";
 import { useRowFocus } from "./use-row-focus";
@@ -15,8 +16,6 @@ import { useRowFocus } from "./use-row-focus";
 export interface RowActions {
   /** Says whether the change was saved. */
   onChange: (id: number, change: HabitChange) => Promise<boolean>;
-  /** Goes under the form of a habit */
-  history: (habit: SavedHabit) => ReactNode;
   /** The row went away while it had the focus. */
   onLeave: () => void;
 }
@@ -206,7 +205,7 @@ export function HabitRow(props: Props) {
           </Button>
         </HabitForm>
       )}
-      {formOpen && props.history(habit)}
+      {formOpen && habit.progress && <HabitNumbers {...habit.progress} />}
     </li>
   );
 }

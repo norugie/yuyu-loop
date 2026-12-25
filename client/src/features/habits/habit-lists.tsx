@@ -9,7 +9,6 @@ import {
 import { AddHabit } from "./add-habit";
 import { CheckInRow } from "./check-in-row";
 import { type HabitChange, isPast, type ReadyDay } from "./habit";
-import { HabitHistory } from "./habit-history";
 import type { RowActions } from "./habit-row";
 import { OtherHabits } from "./other-habits";
 import type { useDay } from "./use-day";
@@ -20,8 +19,6 @@ interface Props extends Changes {
   day: ReadyDay;
   /** Takes the focus when a row leaves and there are no other habits */
   title: RefObject<HTMLElement | null>;
-  /** Shows another day */
-  onGo: (date: string) => void;
 }
 
 /**
@@ -29,7 +26,7 @@ interface Props extends Changes {
  * for other days.
  */
 export function HabitLists(props: Props) {
-  const { day, title, onGo, add, change, setStatus } = props;
+  const { day, title, add, change, setStatus } = props;
   const past = isPast(day);
   // Today's list stays while a past day is shown, with everything that is open
   // or typed in it.
@@ -48,20 +45,9 @@ export function HabitLists(props: Props) {
   const onLeave = useCallback(() => {
     focusWasLost.current = true;
   }, []);
-  const actionsOn = ({ date, loads }: ReadyDay): RowActions => ({
+  const actionsOn = ({ date }: ReadyDay): RowActions => ({
     onChange: (id: number, values: HabitChange) => change(id, date, values),
     onLeave,
-    history: (habit) => (
-      <HabitHistory
-        habit={habit}
-        today={date}
-        loads={loads}
-        onGo={(to) => {
-          title.current?.focus();
-          onGo(to);
-        }}
-      />
-    ),
   });
   const list = (shown: ReadyDay) =>
     shown.habits.length > 0 && (
