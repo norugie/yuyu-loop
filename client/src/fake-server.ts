@@ -15,7 +15,14 @@ export const listed = (
   id: number,
   name: string,
   status: ListedHabit["status"] = "open",
-): ListedHabit => ({ id, requestId: null, name, weekdays: everyDay, status });
+): ListedHabit => ({
+  id,
+  requestId: null,
+  name,
+  weekdays: everyDay,
+  status,
+  streak: 0,
+});
 
 /**
  * A small stand-in for the server, for the tests of the page. It keeps what was
@@ -51,7 +58,8 @@ export function fakeServer() {
     state.notDue = others(state.notDue);
     state.archived = others(state.archived);
     if (archived) state.archived.push(habit);
-    else if (due) state.habits.push({ ...habit, status: status ?? "open" });
+    else if (due)
+      state.habits.push({ ...habit, status: status ?? "open", streak: 0 });
     else state.notDue.push(habit);
   }
 
@@ -64,12 +72,20 @@ export function fakeServer() {
     return json(201, { id, firstDay: firstDayOf(habit.weekdays, state.date) });
   }
 
+  /** The real rules are the server's. Here, only done today adds a day. */
+  function streakAfter(habit: ListedHabit, to: ListedHabit["status"]) {
+    const before = (habit.streak ?? 0) - Number(habit.status === "done");
+    return habit.streak === null ? null : before + Number(to === "done");
+  }
+
   function checkIn(id: number, date: string, status: ListedHabit["status"]) {
     if (date > state.date) return json(409, {});
     const list = date === state.date ? state.habits : state.past[date];
     if (!list?.some((habit) => habit.id === id)) return json(404, {});
     const changed = list.map((habit) =>
-      habit.id === id ? { ...habit, status } : habit,
+      habit.id === id
+        ? { ...habit, status, streak: streakAfter(habit, status) }
+        : habit,
     );
     if (date === state.date) state.habits = changed;
     else state.past[date] = changed;
@@ -107,7 +123,11 @@ export function fakeServer() {
       return json(200, now satisfies DayAnswer);
     }
     if (date > today) return json(409, {});
-    const past = { habits: state.past[date] ?? [], notDue: [], archived: [] };
+    const habitsThen = (state.past[date] ?? []).map((habit) => ({
+      ...habit,
+      streak: null,
+    }));
+    const past = { habits: habitsThen, notDue: [], archived: [] };
     return json(200, { ...now, ...past, date } satisfies DayAnswer);
   }
 

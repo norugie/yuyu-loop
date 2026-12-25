@@ -126,7 +126,10 @@ export function withAdded(
   }
   const habit = { id, requestId, name, weekdays };
   return firstDay === old.date
-    ? { ...old, habits: [...old.habits, { ...habit, status: "open" }] }
+    ? {
+        ...old,
+        habits: [...old.habits, { ...habit, status: "open", streak: 0 }],
+      }
     : { ...old, notDue: [...old.notDue, habit] };
 }
 

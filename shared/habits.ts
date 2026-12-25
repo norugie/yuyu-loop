@@ -88,6 +88,8 @@ export type SavedHabit = z.infer<typeof savedHabit>;
 const listedHabit = savedHabit.extend({
   /** The status on the day that was asked for */
   status: habitStatus,
+  /** Days done in a row, up to today. None on a past day. */
+  streak: z.int().min(0).nullable(),
 });
 export type ListedHabit = z.infer<typeof listedHabit>;
 

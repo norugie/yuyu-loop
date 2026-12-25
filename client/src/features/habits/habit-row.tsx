@@ -29,7 +29,9 @@ interface Props extends RowActions {
   fieldStyle?: string;
   /** Before the name */
   lead?: ReactNode;
-  /** After the name */
+  /** Part of the text of the name. Hidden while renaming, but keeps its space. */
+  afterName?: ReactNode;
+  /** After that */
   note?: ReactNode;
   /** At the end of the row */
   action?: ReactNode;
@@ -104,6 +106,7 @@ export function HabitRow(props: Props) {
               <NameField
                 name={name}
                 draft={open.draft}
+                afterName={props.afterName}
                 className={`text-xl font-medium ${props.fieldStyle ?? ""}`}
                 saving={saving}
                 onDraft={(draft) => edit({ is: "name", draft })}
@@ -111,11 +114,14 @@ export function HabitRow(props: Props) {
                 onClose={() => edit(undefined)}
               />
             ) : (
-              <span
-                className={`mr-1.5 text-xl font-medium decoration-input decoration-dashed underline-offset-4 group-has-[[data-rename]:hover]:underline ${props.nameStyle ?? ""}`}
-              >
-                {name}
-              </span>
+              <>
+                <span
+                  className={`mr-1.5 text-xl font-medium decoration-input decoration-dashed underline-offset-4 group-has-[[data-rename]:hover]:underline ${props.nameStyle ?? ""}`}
+                >
+                  {name}
+                </span>{" "}
+                {props.afterName}
+              </>
             )}{" "}
             {props.note}
             {!open && !readOnly && (

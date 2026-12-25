@@ -30,7 +30,7 @@ const buttons: Record<
 
 /** A habit on the list of a day, with the box that ticks it off */
 export function CheckInRow({ habit, onStatus, ...actions }: Props) {
-  const { name, status, change } = habit;
+  const { name, status, streak, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
   const done = status === "done";
   const skipped = status === "skipped";
@@ -64,6 +64,14 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
             {skipped && <Minus aria-hidden="true" strokeWidth={3} />}
           </span>
         </button>
+      }
+      afterName={
+        !!streak && (
+          <span className="mr-1.5 whitespace-nowrap text-base text-muted-foreground">
+            {streak === 1 ? "1 day" : `${streak} days`}
+            <span className="sr-only"> in a row. </span>
+          </span>
+        )
       }
       note={
         <>

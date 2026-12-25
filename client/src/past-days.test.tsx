@@ -108,6 +108,34 @@ describe("skipping", () => {
   });
 });
 
+describe("streaks", () => {
+  const row = (name: string) => button(`${name}: done`).closest("li");
+
+  it("AC3.8: follows ticks, undoing and skips, as the server counts them", async () => {
+    server.habits = [{ ...listed(1, "Stretch"), streak: 5 }, listed(2, "Read")];
+    await open();
+    expect(row("Stretch")?.textContent).toContain("5 days in a row");
+    expect(row("Read")?.textContent).not.toMatch(/day/);
+    fireEvent.click(button("Stretch: done"));
+    fireEvent.click(button("Read: done"));
+    await screen.findByText("6 days");
+    await screen.findByText("1 day");
+    fireEvent.click(button("Stretch: done"));
+    await screen.findByText("5 days");
+    fireEvent.click(button("Read: done"));
+    await waitFor(() => expect(screen.queryByText("1 day")).toBeNull());
+    fireEvent.click(button("Skip: Stretch"));
+    await screen.findByRole("button", { name: "Undo: Stretch" });
+    screen.getByText("5 days");
+  });
+
+  it("AC3.8: isn't shown on a past day", async () => {
+    server.habits = [{ ...listed(1, "Stretch"), streak: 5 }];
+    await openYesterday();
+    expect(screen.queryByText(/\bdays?\b/)).toBeNull();
+  });
+});
+
 describe("going to a past day", () => {
   it("AC2.6, AC2.10: shows what was due then, and saves on that day", async () => {
     await openYesterday();

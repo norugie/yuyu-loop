@@ -96,6 +96,7 @@ describe("adding a habit", () => {
           name: "Read 📚 for 20 minutes",
           weekdays: everyDay,
           status: "open",
+          streak: 0,
         },
       ],
       notDue: [],
@@ -362,6 +363,26 @@ describe("a past day", () => {
     expect(await statuses()).toEqual(["open"]);
     await api().delete(checkIn(id)).expect(204);
     expect((await day(today)).habits).toMatchObject([{ status: "open" }]);
+  });
+
+  it("AC2.6, AC3.8: changes today's streaks, and has none itself", async () => {
+    const id = await add();
+    await add("Another");
+    now = new Date("2026-12-26T20:00:00Z");
+    const streaks = async (date: string) =>
+      (await day(date)).habits.map((h: { streak: number | null }) => h.streak);
+    const saturday = "2026-12-26";
+    expect(await streaks(saturday)).toEqual([0, 0]);
+    await api().put(checkIn(id, saturday)).send(done).expect(204);
+    await api().put(checkIn(id, today)).send(done).expect(204);
+    expect(await streaks(saturday)).toEqual([1, 0]);
+    await api().put(checkIn(id, tomorrow)).send(done).expect(204);
+    expect(await streaks(saturday)).toEqual([3, 0]);
+    await api().put(checkIn(id, tomorrow)).send(skipped).expect(204);
+    expect(await streaks(saturday)).toEqual([2, 0]);
+    await api().delete(checkIn(id, tomorrow)).expect(204);
+    expect(await streaks(saturday)).toEqual([1, 0]);
+    expect(await streaks(today)).toEqual([null, null]);
   });
 
   it("AC2.12: saves a tick just after midnight on the day the page showed", async () => {
