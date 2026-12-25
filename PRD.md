@@ -37,7 +37,7 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **Schedule**: the weekdays a habit is for. Every day means all seven.
 - **Due**: a habit is due on the weekdays in its schedule, from the day it starts until it is archived.
 - **Week**: Sunday to Saturday.
-- **Counted day**: a day the habit was due by the schedule in force then, or has a check-in. Days spent archived never count, and neither do days before the habit started.
+- **Counted day**: a day the habit was due by the schedule in force then, or has a check-in. Days spent archived never count, not even with a check-in, and the day of archiving is the first of them. Days before the habit started don't count either.
 
 ### F1. Manage habits (MVP)
 - **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it on the days it is due. When that isn't today, it says which day comes first. [int]
