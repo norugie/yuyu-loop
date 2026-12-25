@@ -54,6 +54,14 @@ export const archivedChange = jsonObject({
   archived: z.boolean("Say true or false for archived."),
 });
 
+const checkInStatus = z.enum(
+  ["done", "skipped"],
+  "Say done or skipped for the status.",
+);
+/** What a check-in can say. A day without one is open. */
+export type CheckInStatus = z.infer<typeof checkInStatus>;
+export const checkInChange = jsonObject({ status: checkInStatus });
+
 export const addedHabit = z.object({
   id: z.int(),
   /** The first day it is due, today or later */
@@ -61,7 +69,7 @@ export const addedHabit = z.object({
 });
 export type AddedHabit = z.infer<typeof addedHabit>;
 
-const habitStatus = z.enum(["open", "done", "skipped"]);
+const habitStatus = z.enum(["open", ...checkInStatus.options]);
 export type HabitStatus = z.infer<typeof habitStatus>;
 
 const savedHabit = z.object({
@@ -69,7 +77,7 @@ const savedHabit = z.object({
   /** What it was added with. Habits from before this existed have none. */
   requestId: z.uuid().nullable(),
   name: z.string(),
-  /** The days it is for now. Past days can have had others. */
+  /** The days it is for, on the day that was asked for */
   weekdays: z.array(z.int().min(0).max(6)),
 });
 export type SavedHabit = z.infer<typeof savedHabit>;
@@ -80,11 +88,16 @@ const listedHabit = savedHabit.extend({
 });
 export type ListedHabit = z.infer<typeof listedHabit>;
 
-export const todayAnswer = z.object({
+/** One day, up to today */
+export const dayAnswer = z.object({
+  /** The day this is about */
   date: calendarDate,
-  /** Due today, or already checked in today */
+  today: calendarDate,
+  /** The day the first habit started. None while there are no habits. */
+  firstDay: calendarDate.nullable(),
+  /** Due that day, or checked in that day */
   habits: z.array(listedHabit),
   notDue: z.array(savedHabit),
   archived: z.array(savedHabit),
 });
-export type TodayAnswer = z.infer<typeof todayAnswer>;
+export type DayAnswer = z.infer<typeof dayAnswer>;

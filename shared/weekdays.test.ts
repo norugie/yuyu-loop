@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { firstDayOf, weekdayOf } from "./weekdays.ts";
+import { addDays, firstDayOf, weekdayOf } from "./weekdays.ts";
 
 it.each([
   ["2026-12-24", 4], // Thursday
@@ -23,4 +23,18 @@ it.each<[string, string, number[]]>([
   ["2028-02-28", "2028-02-29", [2]],
 ])("from %s, the first day is %s for weekdays %j", (from, first, weekdays) => {
   expect(firstDayOf(weekdays, from)).toBe(first);
+});
+
+it.each([
+  ["2026-12-31", 1, "2027-01-01"],
+  ["2027-01-01", -1, "2026-12-31"],
+  ["2028-03-01", -1, "2028-02-29"],
+  // The clocks change on these days in much of North America and Europe
+  ["2027-03-13", 1, "2027-03-14"],
+  ["2027-03-14", 1, "2027-03-15"],
+  ["2027-03-29", -1, "2027-03-28"],
+  ["2027-11-08", -1, "2027-11-07"],
+  ["2027-11-07", -1, "2027-11-06"],
+])("counts %s and %i days as %s", (date, days, expected) => {
+  expect(addDays(date, days)).toBe(expected);
 });

@@ -67,6 +67,8 @@ const addSchedule = (
   db.insert(habitSchedules).values({ habitId, startDate, weekdays, archived });
 const checkIn = (id: number | string, date = today) =>
   `/api/habits/${id}/check-ins/${date}`;
+const done = { status: "done" };
+const skipped = { status: "skipped" };
 const statuses = async () =>
   (await api().get("/api/today").expect(200)).body.habits.map(
     (habit: { status: string }) => habit.status,
@@ -85,6 +87,8 @@ describe("adding a habit", () => {
     const list = await api().get("/api/today").expect(200);
     expect(list.body).toEqual({
       date: today,
+      today,
+      firstDay: today,
       habits: [
         {
           id: 1,
@@ -160,7 +164,7 @@ describe("adding a habit", () => {
 
 describe("today's list", () => {
   it("AC2.1: shows open, done and skipped, without archived and future habits", async () => {
-    const [, done, skipped, archived, future] = [
+    const [, ticked, passed, archived, future] = [
       await add("Open"),
       await add("Done"),
       await add("Skipped"),
@@ -168,8 +172,8 @@ describe("today's list", () => {
       await add("Future"),
     ];
     await db.insert(checkIns).values([
-      { habitId: done, date: today, status: "done" },
-      { habitId: skipped, date: today, status: "skipped" },
+      { habitId: ticked, date: today, status: "done" },
+      { habitId: passed, date: today, status: "skipped" },
     ]);
     await addSchedule(archived, "2026-12-23", everyDay);
     await db
@@ -224,7 +228,7 @@ describe("today's list", () => {
 
   it("AC2.8: starts a new open day at midnight in the configured time zone", async () => {
     const id = await add();
-    await api().put(checkIn(id)).send({}).expect(204);
+    await api().put(checkIn(id)).send(done).expect(204);
 
     now = new Date("2026-12-25T06:59:59Z");
     expect((await api().get("/api/today")).body.date).toBe(today);
@@ -241,10 +245,10 @@ describe("checking in", () => {
     const id = await add();
     await add("Another");
     await Promise.all([
-      api().put(checkIn(id)).expect(204),
-      api().put(checkIn(id)).expect(204),
+      api().put(checkIn(id)).send(done).expect(204),
+      api().put(checkIn(id)).send(done).expect(204),
     ]);
-    await api().put(checkIn(id)).expect(204);
+    await api().put(checkIn(id)).send(done).expect(204);
     expect(await statuses()).toEqual(["done", "open"]);
     expect(await db.$count(checkIns)).toBe(1);
   });
@@ -253,53 +257,69 @@ describe("checking in", () => {
     const id = await add();
     const yesterday = { habitId: id, date: "2026-12-23", status: "done" };
     await db.insert(checkIns).values(yesterday as typeof checkIns.$inferInsert);
-    await api().put(checkIn(id)).expect(204);
+    await api().put(checkIn(id)).send(done).expect(204);
     await api().delete(checkIn(id)).expect(204);
     await api().delete(checkIn(id)).expect(204);
     expect(await statuses()).toEqual(["open"]);
     expect(await db.select().from(checkIns)).toMatchObject([yesterday]);
   });
 
-  it("turns a skipped day into done", async () => {
+  it("AC2.3, AC2.5: skips, and switches between skipped and done with one check-in", async () => {
     const id = await add();
-    await db
-      .insert(checkIns)
-      .values({ habitId: id, date: today, status: "skipped" });
-    await api().put(checkIn(id)).expect(204);
-    expect(await statuses()).toEqual(["done"]);
+    for (const body of [skipped, skipped, done, skipped]) {
+      await api().put(checkIn(id)).send(body).expect(204);
+      expect(await statuses()).toEqual([body.status]);
+    }
+    expect(await db.$count(checkIns)).toBe(1);
+    await api().delete(checkIn(id)).expect(204);
+    expect(await statuses()).toEqual(["open"]);
   });
+
+  it.each([{}, { status: "open" }, { status: "private" }, "private"])(
+    "answers 400 for the body %j, and saves nothing",
+    async (body) => {
+      const id = await add();
+      const res = await api().put(checkIn(id)).send(body).expect(400);
+      expect(res.text).not.toContain("private");
+      expect(await db.$count(checkIns)).toBe(0);
+    },
+  );
 
   it("AC2.9: refuses a day the habit isn't due, but allows undoing", async () => {
     const id = await add("Fridays", [friday]);
-    await api().put(checkIn(id)).expect(409);
+    await api().put(checkIn(id)).send(done).expect(409);
     expect(await db.$count(checkIns)).toBe(0);
     await api().delete(checkIn(id)).expect(204);
 
     await db
       .insert(checkIns)
       .values({ habitId: id, date: today, status: "done" });
-    await api().put(checkIn(id)).expect(204);
+    await api().put(checkIn(id)).send(done).expect(204);
     await api().delete(checkIn(id)).expect(204);
     expect(await db.$count(checkIns)).toBe(0);
     expect(await statuses()).toEqual([]);
   });
 
   describe.each(["put", "delete"] as const)("%s", (method) => {
-    it.each(["2026-12-23", tomorrow])(
-      "refuses %s, because it isn't today",
-      async (date) => {
-        const id = await add();
-        await db.insert(checkIns).values({ habitId: id, date, status: "done" });
-        await api()[method](checkIn(id, date)).expect(409);
-        expect(await db.$count(checkIns)).toBe(1);
-      },
-    );
+    it("AC2.7: refuses a future day", async () => {
+      const id = await add();
+      const row = { habitId: id, date: tomorrow, status: "skipped" } as const;
+      await db.insert(checkIns).values(row);
+      await api()[method](checkIn(id, tomorrow)).send(done).expect(409);
+      expect(await db.select().from(checkIns)).toMatchObject([row]);
+    });
+
+    it("refuses a day before the habit started", async () => {
+      const id = await add();
+      await api()[method](checkIn(id, "2026-12-23")).send(done).expect(404);
+      expect(await db.$count(checkIns)).toBe(0);
+    });
 
     it("answers 404 for an unknown or archived habit", async () => {
       const id = await add();
       await db.update(habitSchedules).set({ archived: true });
-      await api()[method](checkIn(id)).expect(404);
-      await api()[method](checkIn(99)).expect(404);
+      await api()[method](checkIn(id)).send(done).expect(404);
+      await api()[method](checkIn(99)).send(done).expect(404);
       expect(await db.$count(checkIns)).toBe(0);
     });
 
@@ -312,23 +332,105 @@ describe("checking in", () => {
       ["1", "2026-02-30"],
       ["1", "private"],
     ])("answers 400 for habit %s on %s", async (id, date) => {
-      const res = await api()[method](checkIn(id, date));
+      const res = await api()[method](checkIn(id, date)).send(done);
       expect(res.status).toBe(400);
       expect(res.text).not.toContain("private");
     });
   });
 });
 
+describe("a past day", () => {
+  const day = async (date: string) =>
+    (await api().get(`/api/days/${date}`).expect(200)).body;
+  const next = () => {
+    now = new Date("2026-12-25T20:00:00Z"); // Friday
+  };
+
+  it("AC2.6: saves on that day only", async () => {
+    const id = await add();
+    next();
+    await api().put(checkIn(id)).send(done).expect(204);
+    expect(await day(today)).toEqual({
+      date: today,
+      today: tomorrow,
+      firstDay: today,
+      habits: [expect.objectContaining({ id, status: "done" })],
+      notDue: [],
+      archived: [],
+    });
+    expect(await statuses()).toEqual(["open"]);
+    await api().delete(checkIn(id)).expect(204);
+    expect((await day(today)).habits).toMatchObject([{ status: "open" }]);
+  });
+
+  it("AC2.12: saves a tick just after midnight on the day the page showed", async () => {
+    const id = await add();
+    now = new Date("2026-12-25T07:00:00Z");
+    await api().put(checkIn(id, today)).send(done).expect(204);
+    expect(await db.select().from(checkIns)).toMatchObject([{ date: today }]);
+  });
+
+  it("AC2.10: follows the schedule in force on that day", async () => {
+    const id = await add("Thursdays", [thursday]);
+    next();
+    await api()
+      .put(`/api/habits/${id}/weekdays/${tomorrow}`)
+      .send({ weekdays: [friday] })
+      .expect(204);
+    expect(await day(today)).toMatchObject({ habits: [{ weekdays: [4] }] });
+    now = new Date("2026-12-31T20:00:00Z"); // The Thursday after
+    expect(await day("2026-12-31")).toMatchObject({
+      habits: [],
+      notDue: [{ id }],
+    });
+    await api().put(checkIn(id, "2026-12-31")).send(done).expect(409);
+    await api().put(checkIn(id, today)).send(skipped).expect(204);
+  });
+
+  it("can still be corrected after the habit was archived", async () => {
+    const id = await add();
+    next();
+    await api()
+      .put(`/api/habits/${id}/archived/${tomorrow}`)
+      .send({ archived: true })
+      .expect(204);
+    await api().put(checkIn(id)).send(done).expect(204);
+    expect((await day(today)).habits).toMatchObject([{ id, status: "done" }]);
+    await api().put(checkIn(id, tomorrow)).send(done).expect(404);
+  });
+
+  it("AC2.10: has nothing before the first habit", async () => {
+    await add();
+    await add();
+    const empty = { firstDay: today, habits: [], notDue: [], archived: [] };
+    expect(await day("2026-12-23")).toMatchObject(empty);
+  });
+
+  it("has no first day without habits", async () => {
+    expect((await day(today)).firstDay).toBeNull();
+  });
+
+  it.each([
+    [tomorrow, 409],
+    ["2026-02-30", 400],
+    ["private", 400],
+  ])("answers %s with %i", async (date, status) => {
+    const res = await api().get(`/api/days/${date}`).expect(status);
+    expect(res.text).not.toContain("private");
+  });
+});
+
 it("AC15.1, AC15.3: logs the route patterns, never a name, a date or an id", async () => {
   const id = await add("private-habit");
   await api().get("/api/today");
-  await api().put(checkIn(id));
+  await api().put(checkIn(id)).send(done);
+  await api().get(`/api/days/${today}`);
   await api().delete(checkIn(id));
   await api()
     .post("/api/habits")
     .send(newHabit({ name: "private\u0000" }));
 
-  await vi.waitFor(() => expect(log.logs()).toHaveLength(5));
+  await vi.waitFor(() => expect(log.logs()).toHaveLength(6));
   expect(
     log
       .logs()
@@ -337,10 +439,11 @@ it("AC15.1, AC15.3: logs the route patterns, never a name, a date or an id", asy
     "POST /api/habits 201",
     "GET /api/today 200",
     "PUT /api/habits/:id/check-ins/:date 204",
+    "GET /api/days/:date 200",
     "DELETE /api/habits/:id/check-ins/:date 204",
     "POST /api/habits 400",
   ]);
-  expect(log.rawLogs()).not.toMatch(/private|check-ins\/2026/);
+  expect(log.rawLogs()).not.toMatch(/private|(check-ins|days)\/2026/);
 });
 
 it("AC15.3: answers 500 while the database is down, without names in the logs", async () => {
@@ -353,7 +456,8 @@ it("AC15.3: answers 500 while the database is down, without names in the logs", 
     await api(down)
       .post("/api/habits")
       .send(newHabit({ name: "private-habit" })),
-    await api(down).put(checkIn(1)),
+    await api(down).put(checkIn(1)).send(done),
+    await api(down).get(`/api/days/${today}`),
     await api(down).delete(checkIn(1)),
   ];
   for (const { status, body } of answers) {

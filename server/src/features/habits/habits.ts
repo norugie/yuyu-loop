@@ -1,9 +1,10 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, min } from "drizzle-orm";
 import type {
+  CheckInStatus,
+  DayAnswer,
   HabitStatus,
   NewHabit,
   SavedHabit,
-  TodayAnswer,
 } from "../../../../shared/habits.ts";
 import { weekdayOf } from "../../../../shared/weekdays.ts";
 import type { Database } from "../../db/connection.ts";
@@ -66,12 +67,18 @@ async function findOnDay(
 export async function listDay(
   db: Database,
   date: string,
-): Promise<TodayAnswer> {
+  today: string,
+): Promise<DayAnswer> {
   const all = await findOnDay(db, date);
+  const [first] = await db
+    .select({ day: min(habitSchedules.startDate) })
+    .from(habitSchedules);
   const at = (place: HabitOnDay["place"]) =>
     all.filter((found) => found.place === place);
   return {
     date,
+    today,
+    firstDay: first?.day ?? null,
     habits: at("due").map(({ habit, status }) => ({ ...habit, status })),
     notDue: at("notDue").map(({ habit }) => habit),
     archived: at("archived").map(({ habit }) => habit),
@@ -115,19 +122,20 @@ interface HabitDay {
 }
 
 /** Safe to repeat: a day has one check-in per habit (AC2.5). */
-export async function markDone(
+export async function saveCheckIn(
   db: Database,
   { id, date }: HabitDay,
+  { status }: { status: CheckInStatus },
 ): Promise<Outcome> {
   const [found] = await findOnDay(db, date, id);
   if (!found || found.place === "archived") return "unknown";
   if (found.place === "notDue") return "not due";
   await db
     .insert(checkIns)
-    .values({ habitId: id, date, status: "done" })
+    .values({ habitId: id, date, status })
     .onConflictDoUpdate({
       target: [checkIns.habitId, checkIns.date],
-      set: { status: "done" },
+      set: { status },
     });
   return "saved";
 }

@@ -50,7 +50,8 @@ const setDays = (id: number, weekdays: number[]) =>
   put(`${id}/weekdays/${today}`, { weekdays });
 const setArchived = (id: number, archived: boolean) =>
   put(`${id}/archived/${today}`, { archived });
-const tick = (id: number) => put(`${id}/check-ins/${today}`, {});
+const tick = (id: number) =>
+  put(`${id}/check-ins/${today}`, { status: "done" });
 
 /** The names in each list */
 async function lists() {
@@ -149,7 +150,7 @@ describe("archiving", () => {
     expect(await lists()).toEqual([[], [], ["Draw"]]);
     today = saturday;
     expect(await lists()).toEqual([[], [], ["Draw"]]);
-    await put(`${id}/check-ins/${today}`, {}, 404);
+    await put(`${id}/check-ins/${today}`, { status: "done" }, 404);
 
     await setArchived(id, false);
     expect(await lists()).toEqual([["Draw"], [], []]);
