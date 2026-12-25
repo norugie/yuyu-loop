@@ -49,16 +49,19 @@ The client and the server share the definition of each request and answer, in `s
 ### Routes
 | Route | Does | Answers |
 |---|---|---|
-| `GET /api/today` | Today's date, the habits due with their status, the ones not due, and the archived ones | 200 |
+| `GET /api/today` | Today's date, the first habit's first day, the habits due with their status, the ones not due, and the archived ones | 200 |
+| `GET /api/days/:date` | The same for any day up to today, by the schedules in force then. Before the first habit, the lists are empty | 200, 400 or 409 |
 | `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
 | `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
 | `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
 | `PUT /api/habits/:id/archived/:date` | Archives or restores the habit from that day on, which must be today | 204, 400, 404 or 409 |
-| `PUT /api/habits/:id/check-ins/:date` | Marks the habit done | 204, 400, 404 or 409 |
-| `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in | 204, 400, 404 or 409 |
+| `PUT /api/habits/:id/check-ins/:date` | Marks the habit done or skipped on any day up to today | 204, 400, 404 or 409 |
+| `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in of any day up to today | 204, 400, 404 or 409 |
 | `GET /api/health` | Says whether the database responds | 200 or 503 |
 
-- **The page sends the date it shows.** If that day is over, the server answers 409 and the page loads the new day. A tick just after midnight never lands on the wrong day.
+- **The page sends the date it shows.** A check-in is saved on that day, also just after midnight, and then the page moves on to the new day. Changes to a schedule always count from today: if the date sent is over, the server answers 409, and the page loads the new day and sends the change again.
+- **A day and its habits arrive in one answer,** and the page swaps both at once. Until then the old day stays, but can't be clicked. So a habit is never shown, or saved, under another day's date.
+- **A failed save keeps the page on its day,** so its message and "Try again" don't disappear.
 - **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
 - **The page sends one request at a time,** in the order of the clicks. An old answer can't arrive after a newer one and undo it.
 - **The page loads the list again** after every change, when the tab is opened again, and every 5 minutes while it is visible. That is how it notices a new day, or a change that was saved although its answer got lost.

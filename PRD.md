@@ -61,6 +61,9 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 - **AC2.7** WHEN a check-in is for a future date, THE app SHALL reject it. [int]
 - **AC2.8** WHEN the server and the configured time zone are on different dates, THE app SHALL use the configured time zone's date as today. [unit]
 - **AC2.9** WHEN a check-in is for a day the habit isn't due, THE app SHALL reject it, but still allow undoing one that exists. [int]
+- **AC2.10** WHEN Youmu goes back or forward a day, THE app SHALL show the habits that were due on that day, by the schedule in force then, with their status. The days go from the first habit's first day up to today. [int]
+- **AC2.11** WHILE a past day is shown, THE app SHALL let Youmu tick, skip and undo on that day only, and offer no adding, renaming, editing, archiving or restoring. [int]
+- **AC2.12** WHEN a check-in comes from a page that still shows the day before, for example just after midnight, THE app SHALL save it on the day the page showed, and then show the new day. [int]
 
 ### F3. Streaks and progress (MVP)
 - **AC3.1** THE app SHALL count a habit's streak in due days done in a row. [unit]
