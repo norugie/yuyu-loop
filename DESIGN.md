@@ -17,10 +17,9 @@ This covers the whole first version, and so does section 5. `TASKS.md` says what
 
 | Screen | Purpose | Main actions | PRD feature |
 |---|---|---|---|
-| Dashboard | See and finish today's habits | Mark done, skip, undo, add a habit | F2, F4, F5 |
+| Dashboard | See and finish today's habits | Mark done, skip, undo, add, rename, edit, archive, restore | F2, F4, F5 |
 | Habit form | Add or edit a habit | Save, cancel, link to a goal | F1, F8 |
-| Habit details | See the history of one habit | Fill in a past day, edit, archive | F2, F3 |
-| Archived habits | Bring back a habit | Restore | F1 |
+| Habit details | See the history of one habit | Fill in a past day | F2, F3 |
 | Goals | See active and achieved goals | Add, edit, update progress, mark achieved, delete | F8 |
 
 ## 3. Visual language
@@ -87,14 +86,16 @@ Start from shadcn/ui, then restyle with the tokens above.
 
 | Component | Variants | States |
 |---|---|---|
-| Habit row | open, done, skipped | default, hover, focus, saving, failed to save |
+| Habit row | open, done, skipped | default, hover, focus, saving, failed to save, renaming, form open |
+| Name field | in the place of the name, with the same size and lines | focus, wrong name, saving, failed to save |
+| Other habits | not due today (with its days), archived (with "Restore") | closed, open, not shown when empty |
 | Yuyu panel | nothing done, some done, all done, nothing due, welcome back, goal achieved | default, image missing, quiet while there is no list |
 | Today's progress | bar with a short count, such as "2 of 4" | default, nothing due (not shown) |
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
 | Theme switch | one icon button that turns dark mode on and off; starts in the device's mode | default, hover, focus |
 | Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
-| Habit form | add, edit | default, focus, field error, saving, failed to save, first due on another day |
+| Habit form | add, edit (under the row, with "Archive") | default, focus, field error, saving, failed to save, first due on another day |
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
 | Month calendar | done, skipped, missed, not due, future | default, hover, focus, loading |
 | Dashboard | - | loading, empty, can't reach server |
@@ -102,7 +103,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 ## 6. Accessibility
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
 - Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A failed save is always in words.
-- When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box.
+- When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves the list, it moves to "Other habits", or to the page title if that isn't there.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
 - Animations respect the reduced motion setting.
 

@@ -49,8 +49,11 @@ The client and the server share the definition of each request and answer, in `s
 ### Routes
 | Route | Does | Answers |
 |---|---|---|
-| `GET /api/today` | Today's date, and the habits due with their status | 200 |
+| `GET /api/today` | Today's date, the habits due with their status, the ones not due, and the archived ones | 200 |
 | `POST /api/habits` | Adds a habit that starts today, and gives the first day it is due | 201, or 400 with what is wrong |
+| `PUT /api/habits/:id/name` | Renames the habit | 204, 400 or 404 |
+| `PUT /api/habits/:id/weekdays/:date` | Changes the days from that day on, which must be today | 204, 400, 404 or 409 |
+| `PUT /api/habits/:id/archived/:date` | Archives or restores the habit from that day on, which must be today | 204, 400, 404 or 409 |
 | `PUT /api/habits/:id/check-ins/:date` | Marks the habit done | 204, 400, 404 or 409 |
 | `DELETE /api/habits/:id/check-ins/:date` | Removes the check-in | 204, 400, 404 or 409 |
 | `GET /api/health` | Says whether the database responds | 200 or 503 |

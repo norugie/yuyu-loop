@@ -41,13 +41,15 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 ### F1. Manage habits (MVP)
 - **AC1.1** WHEN Youmu submits a habit with a name and a schedule, THE app SHALL save it and show it on the days it is due. When that isn't today, it says which day comes first. [int]
 - **AC1.2** THE app SHALL support two schedules: every day and chosen weekdays. [unit]
-- **AC1.3** WHEN a habit is submitted with an empty name or no weekday chosen, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
+- **AC1.3** WHEN a new or changed habit is submitted with an empty name or no weekday chosen, THE app SHALL reject it, save nothing, and say which field is wrong. [int]
 - **AC1.4** WHEN Youmu edits a habit's name, THE app SHALL keep all its past check-ins. [int]
 - **AC1.5** WHEN Youmu archives a habit, THE app SHALL remove it from today's list and keep its history. [int]
 - **AC1.6** WHEN Youmu restores an archived habit, THE app SHALL show it again with its history. [int]
-- **AC1.7** WHEN Youmu clicks a habit's name, THE app SHALL let them edit the name right there. [int]
+- **AC1.7** WHEN Youmu clicks a habit's name, THE app SHALL let them edit the name right there. Enter or leaving the field saves it, and Esc keeps the old name. [int]
 - **AC1.8** WHEN Youmu changes a habit's schedule, THE app SHALL use the new one from that day on, and keep the old one for the days before. [int]
 - **AC1.9** WHEN the same new habit is sent twice, for example because the first answer got lost, THE app SHALL save it once. [int]
+- **AC1.10** THE app SHALL list the habits that aren't due today, and the archived ones, in a closed section under today's habits. Each can be changed or restored there. [int]
+- **AC1.11** WHEN a schedule change, archiving or restoring comes from a page that still shows an earlier day, THE app SHALL reject it. [int]
 
 ### F2. Check in (MVP)
 - **AC2.1** WHEN the dashboard opens, THE app SHALL list the habits due today with their status: open, done or skipped. [int]
