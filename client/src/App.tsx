@@ -21,12 +21,13 @@ export function App() {
   const inTurn = useQueue();
   const overview = useDay(inTurn, page === "overview");
   const habits = useDay(inTurn, page === "habits");
-  const numbers = useNumbers(
-    overview.day.state === "ready"
-      ? overview.day
-      : { date: undefined, loads: 0 },
-    page === "overview",
-  );
+  const { day } = overview;
+  const numbers = useNumbers({
+    date: day.state === "ready" ? day.date : undefined,
+    loads: day.state === "ready" ? day.loads : 0,
+    open: page === "overview",
+    onSaved: overview.reload,
+  });
   const main = useRef<HTMLElement>(null);
   const name = page ? pages[page].name : "Page not found";
 

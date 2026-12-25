@@ -78,11 +78,7 @@ export function Overview({ day, reload, goTo, numbers, ...changes }: Props) {
             <NumberCards {...numbers} date={day.date} past={isPast(day)} />
           </div>
           <div className="max-w-96 xl:col-start-2 xl:row-start-2">
-            <MonthCard
-              date={day.date}
-              today={day.today}
-              loads={day.loads + numbers.saves}
-            />
+            <MonthCard date={day.date} today={day.today} loads={day.loads} />
           </div>
         </>
       )}

@@ -153,7 +153,7 @@ Glasses of water, steps and focused hours, typed in by hand. Only these three, s
 - **AC17.6** WHEN a target is reached, THE card SHALL show it without relying on color. A target that isn't reached is never pointed out. [int] [manual]
 - **AC17.7** WHEN a day has a target, THE month graph (F18) SHALL count it for that day like a habit: done when it was reached. A card without a target is left out. [int]
 - **AC17.8** WHEN Youmu taps quickly, or an answer gets lost, THE app SHALL save each glass exactly once. [int]
-- **AC17.9** WHEN a number can't be saved, THE app SHALL say so and offer to try again, also after Youmu went to another day. Numbers that can't be loaded never keep them from the habits. [int]
+- **AC17.9** WHEN a number or a target can't be saved, THE app SHALL say so and offer to try again, also after Youmu went to another day. Numbers that can't be loaded never keep them from the habits. [int]
 
 ### Later features
 - F6. Login (required before the app goes on the VPS)

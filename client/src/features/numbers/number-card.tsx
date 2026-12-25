@@ -1,6 +1,5 @@
 import { Check, Minus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
-import { TemporaryButton } from "@/components/temporary-button";
 import { Button } from "@/components/ui/button";
 import {
   type DayNumber,
@@ -9,30 +8,47 @@ import {
 } from "../../../../shared/numbers";
 import { AmountForm } from "./amount-form";
 import { inWords, names } from "./amounts";
+import { Problem } from "./problem";
 import { TargetForm } from "./target-form";
-import type { Unsaved } from "./use-numbers";
+import type { Change, Unsaved } from "./use-numbers";
 
 interface Props {
   kind: Measure;
   /** Nothing while it isn't loaded */
   saved: DayNumber | undefined;
-  unsaved: Unsaved | undefined;
+  /** Its amount, its target, both or none */
+  unsaved: Unsaved[];
   /** On a past day, the target can't be changed: it counts from today on. */
   past: boolean;
-  onAmount: (to: number) => void;
+  date: string;
+  onSave: (change: Change) => void;
   onGlasses: (by: 1 | -1) => void;
-  onTarget: (target: number | null) => Promise<boolean>;
 }
 
+const problems = {
+  amount: (name: string) => ({ text: "Couldn't save", about: name }),
+  target: (name: string) => ({
+    text: "Couldn't save the target",
+    about: `target for ${name.toLowerCase()}`,
+  }),
+};
+
 /** One number of the day, with its target if it has one */
-export function NumberCard({ kind, saved, unsaved, past, ...props }: Props) {
+export function NumberCard({
+  kind,
+  date,
+  saved,
+  unsaved,
+  past,
+  ...props
+}: Props) {
   const title = useRef<HTMLHeadingElement>(null);
   const targetButton = useRef<HTMLButtonElement>(null);
   const [targetOpen, setTargetOpen] = useState(false);
-  const amount = saved && (unsaved?.to ?? saved.amount);
+  const newest = unsaved.find((change) => change.what === "amount");
+  const amount = saved && (newest?.to ?? saved.amount);
   const target = saved?.target ?? null;
   const reached = amount !== undefined && target !== null && amount >= target;
-  const failed = unsaved?.state === "failed";
 
   return (
     <li className="rounded-2xl bg-card p-4 pt-2 text-card-foreground">
@@ -48,12 +64,17 @@ export function NumberCard({ kind, saved, unsaved, past, ...props }: Props) {
         {reached && (
           <span className="grid size-6 place-items-center rounded-md bg-highlight text-highlight-foreground">
             <Check aria-hidden="true" className="size-4" strokeWidth={3} />
-            <span className="sr-only">Target reached</span>
           </span>
         )}
-        <span role="status" className="text-base text-muted-foreground">
-          {unsaved?.state === "saving" && "Saving…"}
-        </span>
+        {/* Not there while loading, so it is only read out when it changes. */}
+        {saved && (
+          <span role="status" className="sr-only">
+            {reached && "Target reached"}
+          </span>
+        )}
+        {unsaved.some(({ state }) => state === "saving") && (
+          <span className="text-base text-muted-foreground">Saving…</span>
+        )}
         {saved && !past && (
           <Button
             ref={targetButton}
@@ -74,31 +95,25 @@ export function NumberCard({ kind, saved, unsaved, past, ...props }: Props) {
           kind={kind}
           amount={amount}
           unit={target === null ? "" : `of ${inWords(kind, target)}`}
-          onAmount={props.onAmount}
+          onAmount={(to) => props.onSave({ what: "amount", kind, date, to })}
           focusAfter={title}
         />
       )}
-      {failed && (
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <p role="alert" className="text-base font-bold text-destructive">
-            Couldn't save
-          </p>
-          <TemporaryButton
+      {unsaved
+        .filter(({ state }) => state === "failed")
+        .map((change) => (
+          <Problem
+            key={change.what}
+            {...problems[change.what](names[kind])}
             focusAfter={title}
-            variant="secondary"
-            aria-label={`Try again: ${names[kind]}`}
-            className="px-3"
-            onClick={() => props.onAmount(unsaved.to)}
-          >
-            Try again
-          </TemporaryButton>
-        </div>
-      )}
+            onRetry={() => props.onSave(change)}
+          />
+        ))}
       {targetOpen && saved && !past && (
         <TargetForm
           kind={kind}
           target={target}
-          onSave={props.onTarget}
+          onSave={(to) => props.onSave({ what: "target", kind, to })}
           onClose={() => {
             setTargetOpen(false);
             targetButton.current?.focus();
@@ -119,16 +134,16 @@ interface GlassesProps {
 function Glasses({ amount, target, onStep }: GlassesProps) {
   return (
     <div className="flex min-h-11 items-center gap-2">
-      <p role="status" className="mr-auto">
+      <div className="mr-auto">
         {amount !== undefined && (
-          <>
+          <p role="status">
             <span className="text-2xl font-bold">{amount}</span>{" "}
             {target === null
               ? inWords("water", amount).replace(/^\d+ /, "")
               : `of ${inWords("water", target)}`}
-          </>
+          </p>
         )}
-      </p>
+      </div>
       <Button
         variant="icon"
         aria-label="Take back a glass"

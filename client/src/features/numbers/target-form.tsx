@@ -7,35 +7,34 @@ import { NumberFields } from "./number-fields";
 interface Props {
   kind: Measure;
   target: number | null;
-  /** Says whether it was saved. */
-  onSave: (target: number | null) => Promise<boolean>;
+  onSave: (target: number | null) => void;
   onClose: () => void;
 }
 
 /** Sets, changes or removes a target. It counts from today on. */
 export function TargetForm({ kind, target, onSave, onClose }: Props) {
   const [values, setValues] = useState(toFields(kind, target));
-  const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string>();
   const problemId = useId();
   const form = useRef<HTMLFormElement>(null);
 
-  useEffect(() => form.current?.querySelector("input")?.focus(), []);
+  const hadFocus = useRef(false);
+  useEffect(() => {
+    // This also runs when the page is shown again after another one.
+    if (hadFocus.current) return;
+    hadFocus.current = true;
+    form.current?.querySelector("input")?.focus();
+  }, []);
 
-  async function save(to: number | null) {
-    if (saving) return;
+  function save(to: number | null) {
     const { data, error } = targetChange(kind).safeParse({ target: to });
     if (error) {
       setProblem(error.issues[0]?.message);
       form.current?.querySelector("input")?.focus();
       return;
     }
-    setProblem(undefined);
-    setSaving(true);
-    const saved = await onSave(data.target);
-    setSaving(false);
-    if (saved) onClose();
-    else setProblem("Couldn't save. Try again.");
+    onSave(data.target);
+    onClose();
   }
 
   return (
@@ -44,7 +43,7 @@ export function TargetForm({ kind, target, onSave, onClose }: Props) {
       noValidate
       onSubmit={(event: FormEvent) => {
         event.preventDefault();
-        void save(fromFields(kind, values));
+        save(fromFields(kind, values));
       }}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
       className="mt-2 border-t pt-3"
@@ -56,7 +55,6 @@ export function TargetForm({ kind, target, onSave, onClose }: Props) {
           values={values}
           invalid={problem !== undefined}
           describedBy={problemId}
-          readOnly={saving}
           onType={(typed) => {
             setValues(typed);
             setProblem(undefined);
@@ -68,7 +66,6 @@ export function TargetForm({ kind, target, onSave, onClose }: Props) {
               type="button"
               variant="ghost"
               aria-label={`Remove target: ${names[kind]}`}
-              aria-disabled={saving}
               className="px-3"
               onClick={() => save(null)}
             >
@@ -78,7 +75,6 @@ export function TargetForm({ kind, target, onSave, onClose }: Props) {
           <Button
             type="submit"
             aria-label={`Save target: ${names[kind]}`}
-            aria-disabled={saving}
             className="px-3"
           >
             Save

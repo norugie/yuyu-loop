@@ -67,7 +67,7 @@ The client and the server share the definition of each request and answer, in `s
 - **A day and its habits arrive in one answer,** and the page swaps both at once. Until then the old day stays, but can't be clicked. So a habit is never shown, or saved, under another day's date.
 - **A failed save keeps the page on its day,** so its message and "Try again" don't disappear.
 - **Every change is safe to repeat,** so a double click or a retry does no harm. A new habit carries a request id made by the page, and the same id is saved only once.
-- **A daily number is sent as the day's total,** never as "one more". So a retry can't count a glass twice, and after many quick taps only the newest total has to be sent. The price: if two devices change the same number at the same moment, the last one wins.
+- **A daily number is sent as the day's total,** never as "one more". So a retry can't count a glass twice, and after many quick taps only the newest total has to be sent. The price: a page that hasn't loaded the newest number yet, for example because it was changed on another device in the last 5 minutes, replaces it with its own.
 - **The daily numbers have their own requests and queue,** so the habits never wait for them. Each unsaved number remembers its day, so it can still be tried again after going to another day.
 - **A page is a plain address,** and `features/navigation` reads it with a few lines of our own. Four fixed addresses need no router package. If addresses get parts that vary, such as a day or a goal, use one: wouter 3.13 is the small, maintained choice (checked on npm on 2026-12-25).
 - **Each page keeps its own view of the day,** and loads it again when it is opened. That is how a change on one shows on the other. All pages share one queue of requests, so a page that opens waits for what is still being saved. A page that was opened stays in memory, hidden, so nothing typed in it is lost.
@@ -101,6 +101,7 @@ yuyu-loop/
       components/ui/      shadcn/ui components
       pages/              one thin file per page: puts features together, holds no rules
       dates.ts            the names of days and months
+      use-after-click.ts  lets a click land before leaving a field saves it
       use-queue.ts        sends requests one at a time
       App.tsx             puts the pages and the sidebar together
       index.css           the colors and the font

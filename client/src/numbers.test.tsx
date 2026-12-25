@@ -29,15 +29,23 @@ afterEach(async () => {
   window.history.replaceState(null, "", "/");
 });
 
-const button = (name: string) => screen.getByRole("button", { name });
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
 const field = (name: string) =>
   screen.getByRole<HTMLInputElement>("textbox", { name });
 const card = (name: string) =>
   screen.getByRole("heading", { level: 2, name }).closest("li") as HTMLElement;
-const glasses = () => within(card("Water")).getAllByRole("status")[1];
+const glasses = () =>
+  within(card("Water"))
+    .queryAllByRole("status")
+    .find((status) => /glass/.test(status.textContent));
 const type = (name: string, value: string) => {
   field(name).focus();
   fireEvent.change(field(name), { target: { value } });
+};
+const setTarget = (kind: string, name: string, value: string) => {
+  fireEvent.click(button(`Set target: ${kind}`));
+  type(name, value);
+  fireEvent.click(button(`Save target: ${kind}`));
 };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
 
@@ -203,6 +211,54 @@ describe("AC17.2, AC17.3: typing", () => {
     await waitFor(() => expect(field("Steps, this day").value).toBe("0"));
   });
 
+  it("saves only after the click that leaves the field has landed", async () => {
+    await open();
+    type("Steps, this day", "8.5");
+    fireEvent.pointerDown(button("Set target: Focus"));
+    act(() => field("Steps, this day").blur());
+    // An error or a button that goes away would move what is being clicked.
+    expect(screen.queryByText("Type a whole number.")).toBeNull();
+    expect(button("Save: Steps")).toBeTruthy();
+    fireEvent.pointerUp(button("Set target: Focus"));
+    await screen.findByText("Type a whole number.");
+  });
+
+  it("doesn't save when only the window loses the focus", async () => {
+    await open();
+    type("Steps, this day", "82");
+    fireEvent.blur(field("Steps, this day"));
+    await settle();
+    expect(server.numbers.requests).toEqual([]);
+    expect(field("Steps, this day").value).toBe("82");
+  });
+
+  it("saves what was typed before midnight on its own day", async () => {
+    await open();
+    type("Steps, this day", "8240");
+    server.startDay("2026-12-25");
+    fireEvent(document, new Event("visibilitychange"));
+    await screen.findByText("Friday 25 December");
+    await waitFor(() =>
+      expect(server.numbers.amounts).toEqual({ [today]: { steps: 8240 } }),
+    );
+    expect(field("Steps, this day").value).not.toBe("8240");
+  });
+
+  it("sends a failed number again when the same one is typed", async () => {
+    await open();
+    server.numbers.down = true;
+    type("Steps, this day", "500");
+    fireEvent.click(button("Save: Steps"));
+    await screen.findByText("Couldn't save");
+    server.numbers.down = false;
+    type("Steps, this day", "50");
+    type("Steps, this day", "500");
+    fireEvent.click(button("Save: Steps"));
+    await waitFor(() =>
+      expect(server.numbers.amounts[today]).toEqual({ steps: 500 }),
+    );
+  });
+
   it("says what is wrong, saves nothing, and Esc puts it back", async () => {
     server.numbers.amounts[today] = { steps: 100 };
     await open();
@@ -269,20 +325,75 @@ describe("AC17.4, AC17.6: a target", () => {
     expect(within(card("Water")).getByText("Target reached")).toBeTruthy();
   });
 
-  it("stays open with what was typed when it can't be saved", async () => {
+  it("says what is wrong with it, and stays open", async () => {
     await open();
     fireEvent.click(button("Set target: Water"));
     type("Glasses, target", "0");
     fireEvent.click(button("Save target: Water"));
     expect(screen.getByText("Use 1 or more.")).toBeTruthy();
-    type("Glasses, target", "8");
+    expect(server.numbers.requests).toEqual([]);
+  });
+
+  it("AC17.9: says so when it can't be saved, and tries again", async () => {
+    await open();
     server.numbers.down = true;
-    fireEvent.click(button("Save target: Water"));
-    await screen.findByText("Couldn't save. Try again.");
-    expect(field("Glasses, target").value).toBe("8");
+    setTarget("Water", "Glasses, target", "8");
+    await screen.findByText("Couldn't save the target");
+    // On a past day, whose card has no target to change
     server.numbers.down = false;
-    fireEvent.click(button("Save target: Water"));
+    fireEvent.click(button("Previous day"));
+    await screen.findByText("Wednesday 23 December");
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /^Try again: .*target for water$/,
+      }),
+    );
+    await waitFor(() => expect(server.numbers.targets).toEqual({ water: 8 }));
+    await waitFor(() => expect(screen.queryByText(/^Couldn't/)).toBeNull());
+  });
+
+  it("AC17.9: says so on another page when it can't be saved", async () => {
+    await open();
+    server.numbers.hold = true;
+    setTarget("Water", "Glasses, target", "8");
+    await waitFor(() => expect(server.numbers.waiting).toHaveLength(1));
+    fireEvent.click(screen.getByRole("link", { name: "Habits" }));
+    server.numbers.down = true;
+    server.numbers.letGo();
+    await screen.findByText(/^Couldn't save a change in/);
+  });
+
+  it("leaves the focus where it is once it is saved", async () => {
+    await open();
+    server.numbers.hold = true;
+    setTarget("Water", "Glasses, target", "8");
+    expect(document.activeElement).toBe(button("Set target: Water"));
+    await waitFor(() => expect(server.numbers.waiting).toHaveLength(1));
+    type("Steps, this day", "82");
+    server.numbers.letGo();
+    await screen.findByText("of 8 glasses", { exact: false });
+    await settle();
+    expect(document.activeElement).toBe(field("Steps, this day"));
+    expect(field("Steps, this day").value).toBe("82");
+    expect(server.numbers.requests).toHaveLength(1);
+  });
+
+  it("shows on the new day when it is set just after midnight", async () => {
+    await open();
+    server.numbers.targetsFrom = "2026-12-25";
+    server.startDay("2026-12-25");
+    setTarget("Water", "Glasses, target", "8");
+    await screen.findByText("Friday 25 December");
     await waitFor(() => expect(glasses()?.textContent).toBe("0 of 8 glasses"));
+  });
+
+  it("doesn't take the focus again when the page is opened again", async () => {
+    await open();
+    fireEvent.click(button("Set target: Water"));
+    fireEvent.click(screen.getByRole("link", { name: "Habits" }));
+    fireEvent.click(screen.getByRole("link", { name: "Overview" }));
+    await settle();
+    expect(document.activeElement).toBe(screen.getByRole("main"));
   });
 });
 
@@ -356,5 +467,96 @@ describe("AC17.9: when something fails", () => {
     fireEvent.click(within(alert).getByRole("link", { name: "Overview" }));
     await screen.findByText("Couldn't save");
     expect(screen.queryByText(/^Couldn't save a change in/)).toBeNull();
+  });
+
+  it("clears every message once a retry works", async () => {
+    await open();
+    server.numbers.down = true;
+    fireEvent.click(button("Add a glass"));
+    await screen.findByText("Couldn't save");
+    server.numbers.down = false;
+    fireEvent.click(button("Try again: Water"));
+    await waitFor(() => expect(screen.queryByText(/^Couldn't/)).toBeNull());
+  });
+
+  it("lists what isn't saved while the card is empty, and adds nothing to it", async () => {
+    await open();
+    server.numbers.down = true;
+    fireEvent.click(button("Add a glass"));
+    await screen.findByText("Couldn't save");
+    fireEvent.click(button("Previous day"));
+    await screen.findByText("Wednesday 23 December");
+    fireEvent.click(button("Today"));
+    await screen.findByText("Thursday 24 December");
+    await screen.findByText("Couldn't save water for Thursday 24 December");
+    await screen.findByText("Couldn't load these numbers");
+    server.numbers.requests = [];
+    fireEvent.click(button("Add a glass"));
+    await settle();
+    expect(server.numbers.requests).toEqual([]);
+  });
+
+  it("notices later that a number was saved after all, also in the graph", async () => {
+    server.numbers.targets = { water: 1 };
+    await open();
+    await screen.findByText("24 December, 0 of 3 done");
+    server.numbers.loseAnswers = true;
+    const { fetch } = server;
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
+      path.startsWith("/api/numbers/") && !init?.method
+        ? Promise.reject(new TypeError("connection lost"))
+        : fetch(path, init),
+    );
+    fireEvent.click(button("Add a glass"));
+    await screen.findByText("Couldn't save");
+    vi.stubGlobal("fetch", fetch);
+    fireEvent.click(button("Try again: Couldn't load these numbers"));
+    await screen.findByText("24 December, 1 of 3 done");
+    expect(screen.queryByText(/^Couldn't/)).toBeNull();
+  });
+
+  it("keeps showing the open day while another day's save fails again", async () => {
+    server.numbers.amounts = { "2026-12-23": { water: 6 } };
+    await open();
+    const { fetch } = server;
+    let tries = 0;
+    vi.stubGlobal("fetch", (path: string, init?: RequestInit) => {
+      if (!path.includes("/amounts/")) return fetch(path, init);
+      tries++;
+      return Promise.reject(new TypeError("no connection"));
+    });
+    fireEvent.click(button("Add a glass"));
+    await screen.findByText("Couldn't save");
+    fireEvent.click(button("Previous day"));
+    await waitFor(() => expect(glasses()?.textContent).toBe("6 glasses"));
+    fireEvent.click(button(/^Try again: Couldn't save water/));
+    await screen.findByText("Couldn't save water for Thursday 24 December");
+    expect(tries).toBe(2);
+    expect(glasses()?.textContent).toBe("6 glasses");
+  });
+
+  it("ignores an answer for a day that isn't shown any more", async () => {
+    server.numbers.amounts = {
+      [today]: { water: 2 },
+      "2026-12-23": { water: 6 },
+    };
+    const { fetch } = server;
+    let answerLate = () => {};
+    vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+      if (path === `/api/numbers/${today}`) {
+        await new Promise<void>((resolve) => {
+          answerLate = resolve;
+        });
+      }
+      return fetch(path, init);
+    });
+    render(<App />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Previous day" }),
+    );
+    await screen.findByText("Wednesday 23 December");
+    expect(glasses()).toBeUndefined();
+    answerLate();
+    await waitFor(() => expect(glasses()?.textContent).toBe("6 glasses"));
   });
 });

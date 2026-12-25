@@ -3,9 +3,12 @@ import {
   type FormEvent,
   type RefObject,
   useId,
+  useLayoutEffect,
+  useRef,
   useState,
 } from "react";
 import { TemporaryButton } from "@/components/temporary-button";
+import { useAfterClick } from "@/use-after-click";
 import { amountChange, type Measure } from "../../../../shared/numbers";
 import { fromFields, names, toFields } from "./amounts";
 import { NumberFields } from "./number-fields";
@@ -26,6 +29,7 @@ export function AmountForm({ kind, amount, unit, ...props }: Props) {
   const [typed, setTyped] = useState<string[]>();
   const [problem, setProblem] = useState<string>();
   const problemId = useId();
+  const afterClick = useAfterClick();
   const known = amount !== undefined;
 
   const type = (values?: string[]) => {
@@ -43,14 +47,22 @@ export function AmountForm({ kind, amount, unit, ...props }: Props) {
       return;
     }
     type(undefined);
-    if (data.amount !== amount) props.onAmount(data.amount);
+    props.onAmount(data.amount);
   }
 
-  function leave({ currentTarget, relatedTarget, target }: FocusEvent) {
-    const isInside =
-      relatedTarget instanceof Node && currentTarget.contains(relatedTarget);
-    // When only the window loses the focus, the field keeps its place.
-    if (!isInside && target !== document.activeElement) save();
+  // The card goes away when another day is shown, for example at midnight.
+  const saveNow = useRef(save);
+  useLayoutEffect(() => {
+    saveNow.current = save;
+  });
+  useLayoutEffect(() => () => saveNow.current(), []);
+
+  function leave({ currentTarget: form, relatedTarget }: FocusEvent) {
+    if (relatedTarget instanceof Node && form.contains(relatedTarget)) return;
+    afterClick(() => {
+      // It has the focus again, or only the window lost it.
+      if (!form.contains(document.activeElement)) saveNow.current();
+    });
   }
 
   return (

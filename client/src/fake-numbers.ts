@@ -9,8 +9,9 @@ export function fakeNumbers() {
   const state = {
     /** By day, then by kind */
     amounts: {} as Record<string, Partial<Record<Measure, number>>>,
-    /** The same on every day. The history is the server's. */
+    /** The same on every day from `targetsFrom` on. The history is the server's. */
     targets: {} as Partial<Record<Measure, number | null>>,
+    targetsFrom: "",
     down: false,
     /** Saves, but the answer never arrives. */
     loseAnswers: false,
@@ -22,7 +23,7 @@ export function fakeNumbers() {
   const showDay = (date: string): NumbersAnswer => {
     const number = (kind: Measure) => ({
       amount: state.amounts[date]?.[kind] ?? 0,
-      target: state.targets[kind] ?? null,
+      target: date >= state.targetsFrom ? (state.targets[kind] ?? null) : null,
     });
     return {
       date,

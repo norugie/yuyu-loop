@@ -112,7 +112,7 @@ Start from shadcn/ui, then restyle with the tokens above.
 - Contrast at least WCAG AA, every control reachable by keyboard, visible focus, labels on inputs.
 - Done, skipped and missed never rely on color alone. In the habit list, the icon in the box (tick, dash or empty) shows the state, and screen readers get it in words. A missed day is an empty box, as if it were still open: it is never red, crossed out or called a failure. A failed save is always in words.
 - A habit's streak is quiet text after its name, such as "6 days". Screen readers hear "6 days in a row". When a streak ends, the text is simply gone: no message and no color.
-- A target that is reached has a tick beside the card's name, and screen readers hear "Target reached". One that isn't reached looks like any other number.
+- A target that is reached has a tick beside the card's name, and screen readers announce "Target reached". One that isn't reached looks like any other number.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves its list, it moves to the page title.
 - Going to another page moves the focus to the new page.
 - Yuyu's lines are announced politely to screen readers and don't move focus.

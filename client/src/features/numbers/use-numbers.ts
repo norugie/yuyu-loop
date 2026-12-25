@@ -13,13 +13,14 @@ import {
 } from "../../../../shared/numbers";
 import { fetchNumbers, putAmount, putTarget } from "./api";
 
-/** An amount that isn't saved yet. It belongs to its day, whatever day is shown. */
-export interface Unsaved {
-  kind: Measure;
-  date: string;
-  to: number;
-  state: "saving" | "failed";
-}
+/** An amount belongs to its day. A target counts from the day it is saved. */
+export type Change = { kind: Measure } & (
+  | { what: "amount"; date: string; to: number }
+  | { what: "target"; to: number | null }
+);
+
+/** A change that isn't saved yet. It stays when another day is shown. */
+export type Unsaved = Change & { state: "saving" | "failed" };
 
 interface State {
   /** The day these are for. Nothing while its first load is still going on. */
@@ -32,59 +33,64 @@ interface State {
   unsaved: Unsaved[];
 }
 
-/** The day to show, and a number that goes up when it has to be loaded again */
-interface Shown {
+interface Options {
+  /** The day to show */
   date: string | undefined;
+  /** The numbers are loaded again when this goes up. */
   loads: number;
+  /** Whether the page with the numbers is open */
+  open: boolean;
+  /** Loads the day again, which can be a new one, and what follows from it. */
+  onSaved: () => void;
 }
+
+const replaces = (a: Change, b: Change) =>
+  a.kind === b.kind &&
+  (a.what === "amount"
+    ? b.what === "amount" && a.date === b.date
+    : b.what === "target");
 
 /**
  * Water, steps and focused time of the day that is shown. This has its own
- * queue, so the habits never wait for it. `open` says whether the page with
- * the numbers is open.
+ * queue, so the habits never wait for it.
  */
-export function useNumbers({ date, loads }: Shown, open: boolean) {
+export function useNumbers({ date, loads, open, onSaved }: Options) {
   const inTurn = useQueue();
   const [state, setState] = useState<State>({ unsaved: [] });
   /** The same, for requests that start or end between two renders */
   const latest = useRef(state);
   const wantedDate = useRef(date);
-  /** How often something was saved, for what is worked out from the numbers */
-  const [saves, setSaves] = useState(0);
-  const [failedUnseen, setFailedUnseen] = useState(false);
   const isOpen = useRef(open);
+  /** Something couldn't be saved after the page was left. */
+  const [failedUnseen, setFailedUnseen] = useState(false);
 
   const update = useCallback((change: (old: State) => State) => {
     latest.current = change(latest.current);
     setState(latest.current);
   }, []);
-  const reportFailure = () => {
-    if (!isOpen.current) setFailedUnseen(true);
-  };
 
   const load = useCallback(
     async (day: string) => {
       const answer = await fetchNumbers(day).catch(() => undefined);
       if (day !== wantedDate.current) return answer;
-      update(({ shown, unsaved }) => ({
-        shown: {
-          date: day,
-          numbers:
-            answer?.numbers ??
-            (shown?.date === day ? shown.numbers : undefined),
-          failed: !answer,
-        },
-        // A save that seemed to fail can have worked after all.
-        unsaved: unsaved.filter(
-          ({ kind, date, to, state }) =>
-            state === "saving" ||
-            date !== day ||
-            answer?.numbers[kind].amount !== to,
-        ),
+      const { shown, unsaved } = latest.current;
+      const old = shown?.date === day ? shown.numbers : undefined;
+      // A save that seemed to fail can have worked after all.
+      const left = unsaved.filter(
+        (change) =>
+          change.state === "saving" ||
+          change.what === "target" ||
+          change.date !== day ||
+          answer?.numbers[change.kind].amount !== change.to,
+      );
+      update(() => ({
+        shown: { date: day, numbers: answer?.numbers ?? old, failed: !answer },
+        unsaved: left,
       }));
+      if (left.length < unsaved.length) onSaved();
       return answer;
     },
-    [update],
+    [update, onSaved],
   );
 
   useLayoutEffect(() => {
@@ -101,63 +107,64 @@ export function useNumbers({ date, loads }: Shown, open: boolean) {
     void inTurn(() => load(date));
   }, [date, loads, inTurn, load]);
 
-  const find = (kind: Measure, day: string) =>
-    latest.current.unsaved.find((u) => u.kind === kind && u.date === day);
-  const replace = (kind: Measure, day: string, by?: Unsaved) =>
-    update((old) => ({
-      ...old,
+  const reload = async () => {
+    if (wantedDate.current) await load(wantedDate.current);
+  };
+
+  const find = (change: Change) =>
+    latest.current.unsaved.find((other) => replaces(change, other));
+  const put = (change: Change, by?: Unsaved) =>
+    update(({ shown, unsaved }) => ({
+      ...(shown && { shown }),
       unsaved: [
-        ...old.unsaved.filter((u) => u.kind !== kind || u.date !== day),
+        ...unsaved.filter((other) => !replaces(change, other)),
         ...(by ? [by] : []),
       ],
     }));
 
-  /** Sends the newest amount, so quick taps need only one or two requests. */
-  const send = async (kind: Measure, day: string) => {
-    const sending = find(kind, day);
+  /** Sends the newest one, so quick taps need only one or two requests. */
+  const send = async (change: Change) => {
+    const sending = find(change);
     // The turn of an earlier tap has sent this one already.
     if (sending?.state !== "saving") return;
-    const { to } = sending;
-    const saved =
-      (await putAmount(kind, day, to)) ||
-      // Perhaps only the answer got lost.
-      (await load(day))?.numbers[kind].amount === to;
-    if (saved) {
-      setSaves((count) => count + 1);
-      update((old) => withAmount(old, kind, day, to));
-    }
+    const saved = (await sendOnce(sending)) || (await wasSaved(sending));
+    // Only the server knows which day a new target counts from.
+    if (saved && sending.what === "target") await reload();
+    if (saved) update((old) => withAmount(old, sending));
     // After a later tap, its own turn sends the rest.
-    if (find(kind, day)?.to !== to) return;
-    replace(kind, day, saved ? undefined : { ...sending, state: "failed" });
-    if (!saved) reportFailure();
+    if (find(change) === sending) settle(sending, saved);
+    if (saved) onSaved();
   };
 
-  /** Saves a day's total. Shows it at once, as not saved yet. */
-  const setAmount = (kind: Measure, day: string, to: number) => {
-    replace(kind, day, { kind, date: day, to, state: "saving" });
-    void inTurn(() => send(kind, day));
+  const settle = (change: Change, saved: boolean) => {
+    put(change, saved ? undefined : { ...change, state: "failed" });
+    if (!saved && !isOpen.current) setFailedUnseen(true);
+  };
+
+  /** Perhaps only the answer got lost. */
+  const wasSaved = async ({ kind, ...change }: Change) => {
+    const day = change.what === "amount" ? change.date : wantedDate.current;
+    const answer = day && (await load(day));
+    if (!answer) return false;
+    const { amount, target } = answer.numbers[kind];
+    return change.to === (change.what === "amount" ? amount : target);
+  };
+
+  /** Shows it as not saved yet, and saves it. */
+  const save = (change: Change) => {
+    put(change, { ...change, state: "saving" });
+    void inTurn(() => send(change));
   };
 
   /** Counts from the newest amount, which can be newer than what is drawn. */
   const addGlasses = (day: string, by: number) => {
     const { shown } = latest.current;
     const saved = shown?.date === day ? shown.numbers?.water.amount : undefined;
-    const amount = find("water", day)?.to ?? saved;
-    if (amount === undefined) return;
-    const to = amount + by;
-    if (to >= 0 && to <= largest.water) setAmount("water", day, to);
+    if (saved === undefined) return;
+    const change = { what: "amount", kind: "water", date: day } as const;
+    const to = (find({ ...change, to: 0 })?.to ?? saved) + by;
+    if (to >= 0 && to <= largest.water) save({ ...change, to });
   };
-
-  /** Sets the target from today on. Says whether it was saved. */
-  const setTarget = (kind: Measure, day: string, target: number | null) =>
-    inTurn(async () => {
-      const confirmed = await putTarget(kind, target);
-      const answer = await load(day);
-      const saved = confirmed || answer?.numbers[kind].target === target;
-      if (saved) setSaves((count) => count + 1);
-      else reportFailure();
-      return saved;
-    });
 
   const { shown, unsaved } = state;
   return {
@@ -165,29 +172,27 @@ export function useNumbers({ date, loads }: Shown, open: boolean) {
     /** They couldn't be loaded, or not again */
     failed: shown?.date === date && shown?.failed === true,
     unsaved,
-    saves,
     failedUnseen,
-    reload: async () => {
-      if (date) await inTurn(() => load(date));
-    },
-    setAmount,
+    reload: () => inTurn(reload),
+    save,
     addGlasses,
-    setTarget,
   };
 }
 
 /** What the Overview gets to show the numbers */
 export type NumbersView = Omit<ReturnType<typeof useNumbers>, "failedUnseen">;
 
-function withAmount(
-  old: State,
-  kind: Measure,
-  day: string,
-  amount: number,
-): State {
+const sendOnce = (change: Change) =>
+  change.what === "amount"
+    ? putAmount(change.kind, change.date, change.to)
+    : putTarget(change.kind, change.to);
+
+function withAmount(old: State, change: Change): State {
   const { shown } = old;
-  if (shown?.date !== day || !shown.numbers) return old;
-  const number = { ...shown.numbers[kind], amount };
+  if (change.what === "target" || !shown?.numbers) return old;
+  if (shown.date !== change.date) return old;
+  const { kind, to } = change;
+  const number = { ...shown.numbers[kind], amount: to };
   const numbers = { ...shown.numbers, [kind]: number };
   return { ...old, shown: { ...shown, numbers } };
 }

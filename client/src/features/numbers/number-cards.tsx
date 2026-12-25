@@ -1,10 +1,10 @@
 import { useRef } from "react";
-import { TemporaryButton } from "@/components/temporary-button";
 import { formatDate } from "@/dates";
 import { measures } from "../../../../shared/numbers";
 import { names } from "./amounts";
 import { NumberCard } from "./number-card";
-import type { NumbersView } from "./use-numbers";
+import { Problem } from "./problem";
+import type { NumbersView, Unsaved } from "./use-numbers";
 
 interface Props extends NumbersView {
   date: string;
@@ -14,9 +14,10 @@ interface Props extends NumbersView {
 /** Water, steps and focused time of one day */
 export function NumberCards({ date, past, numbers, unsaved, ...props }: Props) {
   const section = useRef<HTMLElement>(null);
-  // They have no card here, so they are listed on their own.
+  const hasCard = (change: Unsaved) =>
+    numbers && (change.what === "target" ? !past : change.date === date);
   const elsewhere = unsaved.filter(
-    (change) => change.state === "failed" && (change.date !== date || !numbers),
+    (change) => change.state === "failed" && !hasCard(change),
   );
   return (
     <section
@@ -25,17 +26,19 @@ export function NumberCards({ date, past, numbers, unsaved, ...props }: Props) {
       aria-label="Numbers of the day"
       className="space-y-3 outline-none"
     >
-      {elsewhere.map(({ kind, date: day, to }) => (
+      {elsewhere.map((change) => (
         <Problem
-          key={`${kind} ${day}`}
-          text={`Couldn't save ${names[kind].toLowerCase()} for ${formatDate(day, { weekday: "long", day: "numeric", month: "long" })}`}
+          key={unsavedText(change)}
+          text={unsavedText(change)}
+          about={unsavedText(change)}
           focusAfter={section}
-          onRetry={() => props.setAmount(kind, day, to)}
+          onRetry={() => props.save(change)}
         />
       ))}
       {props.failed && (
         <Problem
           text="Couldn't load these numbers"
+          about="Couldn't load these numbers"
           focusAfter={section}
           onRetry={props.reload}
         />
@@ -47,13 +50,13 @@ export function NumberCards({ date, past, numbers, unsaved, ...props }: Props) {
             key={`${kind} ${date}`}
             kind={kind}
             saved={numbers?.[kind]}
-            unsaved={unsaved.find(
-              (change) => change.kind === kind && change.date === date,
+            unsaved={unsaved.filter(
+              (change) => change.kind === kind && hasCard(change),
             )}
             past={past}
-            onAmount={(to) => props.setAmount(kind, date, to)}
+            date={date}
+            onSave={props.save}
             onGlasses={(by) => props.addGlasses(date, by)}
-            onTarget={(target) => props.setTarget(kind, date, target)}
           />
         ))}
       </ul>
@@ -61,27 +64,13 @@ export function NumberCards({ date, past, numbers, unsaved, ...props }: Props) {
   );
 }
 
-interface ProblemProps {
-  text: string;
-  focusAfter: React.RefObject<HTMLElement | null>;
-  onRetry: () => void;
-}
-
-function Problem({ text, focusAfter, onRetry }: ProblemProps) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-      <p role="alert" className="text-base font-bold text-destructive">
-        {text}
-      </p>
-      <TemporaryButton
-        focusAfter={focusAfter}
-        variant="secondary"
-        aria-label={`Try again: ${text}`}
-        className="px-3"
-        onClick={onRetry}
-      >
-        Try again
-      </TemporaryButton>
-    </div>
-  );
+function unsavedText(change: Unsaved): string {
+  const name = names[change.kind].toLowerCase();
+  if (change.what === "target") return `Couldn't save the target for ${name}`;
+  const day = formatDate(change.date, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return `Couldn't save ${name} for ${day}`;
 }

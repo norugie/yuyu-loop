@@ -23,7 +23,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Decided:** A changed or removed target counts from today on, and past days keep theirs. The day's total is sent, never "one more", so nothing is counted twice. On a phone, the cards come after the habits and before the graph. The progress bar and Yuyu still count habits only. The graph is now there before the first habit too, because a target can count without one.
 - **Verified:** The week of 6 to 12 December in the app matches the one worked out by hand from the test database, with targets that start in the middle of it: 2 of 5, 4 of 6, 2 of 5, 3 of 6, 4 of 4, 6 of 6, 2 of 5. 20 taps in 0.2 seconds all counted. Looked at in light and dark at 360, 390, 1024 and 1440 px.
 - **Fixed:** The random "Query read timeout" in the database tests. Emptying the tables with `truncate` makes new files on disk, which sometimes took too long on Windows. They are now emptied with `delete`, which takes 0.2 ms instead of 9.
-- **Broke (and why):** Several taps before the page was drawn again counted as one, because each counted from the number on the page. They now count from the newest one.
+- **Broke (and why):** Several taps before the page was drawn again counted as one, because each counted from the number on the page. They now count from the newest one. The review found 12 smaller problems, all fixed: a target that couldn't be saved could go unmentioned, the first click after typing could miss its button because the card had just changed height, and at midnight typed steps were lost.
 - **Next:** Task 3.5.
 
 ### 2026-12-25 (task 3.11, the month graph)
