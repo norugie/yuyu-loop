@@ -135,7 +135,7 @@ Built in Phase 4:
 ### F18. Month graph (dashboard, part 2)
 Like GitHub's contribution graph, but for one month. It is only for looking at.
 
-- **AC18.1** THE Overview SHALL show one filled block for each day of the month of the day that is shown (proposal), under Yuyu and the progress bar. The more of that day's due habits were done, the stronger its color. Each week is a row, from Sunday to Saturday, and days to come are very faint. [int]
+- **AC18.1** THE Overview SHALL show one filled block for each day of the month of the day that is shown (proposal), under Yuyu and the progress bar, or after the habits on a smaller screen. The more of that day's due habits were done, the stronger its color. Each week is a row, from Sunday to Saturday, and days to come are very faint. [int]
 - **AC18.2** THE graph SHALL leave out skipped habits, and habits that weren't due. [int]
 - **AC18.3** WHEN a check-in changes, THE graph SHALL show it. [int]
 - **AC18.4** THE blocks SHALL NOT be buttons or links, and have no tick, dash, outline or anything else that looks like a checkbox. [int] [manual]

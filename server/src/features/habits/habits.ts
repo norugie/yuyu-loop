@@ -62,7 +62,7 @@ async function findOnDay(
   });
 }
 
-/** Every check-in up to a day, by habit and then by date */
+/** The check-ins up to a day, or between two, by habit and then by date */
 export async function findCheckIns(
   db: Database,
   until: string,

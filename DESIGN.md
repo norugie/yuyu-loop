@@ -120,8 +120,8 @@ Start from shadcn/ui, then restyle with the tokens above.
 - Going to another day never moves the arrows, so they can be clicked again and again. Yuyu's bubble and the progress bar keep their space when they have nothing to show.
 - Below 1024 px, the pages are a bar at the bottom. It has its own space at the end of the page, stays clear of the phone's bottom edge, and never covers what has the focus.
 - On a phone, the habit table shows the days under the name and leaves out the longest streak, which is under the form.
-- From 360 px: one column, with Yuyu and her speech bubble above today's habits.
-- From 1024 px: the sidebar on the left. From 1280 px, the Overview has two columns, with habits in the main one and Yuyu and progress beside them.
+- From 360 px: one column, with Yuyu and her speech bubble above today's habits, and the month graph below them.
+- From 1024 px: the sidebar on the left. From 1280 px, the Overview has two columns, with habits in the main one, and Yuyu, progress and the month graph beside them.
 
 ## 8. Open questions
 - D3. What will Yuyu's final art be: still images per mood, or animation? This sets the placeholder's size and shape.
