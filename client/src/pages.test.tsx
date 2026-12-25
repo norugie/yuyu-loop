@@ -258,6 +258,75 @@ describe("going to another page", () => {
     expect(nameField().value).toBe("Also half typed");
   });
 
+  it.each(["link", "back button"])(
+    "AC1.7: saves a name that is being typed when leaving by the %s",
+    async (how) => {
+      openAt("/");
+      fireEvent.click(await findButton("Rename: Stretch"));
+      const field = screen.getByLabelText("New name");
+      fireEvent.change(field, { target: { value: "Stretch well" } });
+      if (how === "link") {
+        fireEvent.pointerDown(link("Habits"));
+        link("Habits").focus();
+        fireEvent.pointerUp(link("Habits"));
+        fireEvent.click(link("Habits"));
+      } else {
+        act(() => {
+          window.history.replaceState(null, "", "/habits");
+          window.dispatchEvent(new PopStateEvent("popstate"));
+        });
+      }
+      await findButton("Edit: Stretch well");
+      expect(server.habits[0]?.name).toBe("Stretch well");
+    },
+  );
+
+  it("AC16.6: a form that is still open never undoes a change made elsewhere", async () => {
+    openAt("/");
+    fireEvent.click(await findButton("Edit: Stretch"));
+    const row = within(button("Edit: Stretch").closest("li") as HTMLElement);
+    fireEvent.click(row.getByLabelText("Monday"));
+
+    fireEvent.click(link("Habits"));
+    fireEvent.click(await findButton("Rename: Stretch"));
+    const field = screen.getByLabelText("New name");
+    fireEvent.change(field, { target: { value: "Stretch daily" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    await findButton("Edit: Stretch daily");
+
+    fireEvent.click(link("Overview"));
+    await findButton("Edit: Stretch daily");
+    // What wasn't touched follows, and what was stays.
+    const name = row.getByLabelText<HTMLInputElement>("Habit name");
+    expect(name.value).toBe("Stretch daily");
+    expect(row.getByLabelText<HTMLInputElement>("Monday").checked).toBe(false);
+    server.requests = [];
+    fireEvent.click(row.getByRole("button", { name: "Save" }));
+    await waitFor(() =>
+      expect(server.habits.find(({ id }) => id === 1)?.weekdays).toEqual([
+        0, 2, 3, 4, 5, 6,
+      ]),
+    );
+    expect(server.requests.filter((r) => r.startsWith("PUT"))).toEqual([
+      "PUT /api/habits/1/weekdays/2026-12-24",
+    ]);
+  });
+
+  it("AC16.6: days changed elsewhere show in a form that is still open", async () => {
+    openAt("/");
+    fireEvent.click(await findButton("Edit: Stretch"));
+    const row = within(button("Edit: Stretch").closest("li") as HTMLElement);
+    for (const habit of server.habits) habit.weekdays = [1, 4];
+    fireEvent.click(link("Goals"));
+    fireEvent.click(link("Overview"));
+    await waitFor(() =>
+      expect(row.getByLabelText<HTMLInputElement>("Sunday").checked).toBe(
+        false,
+      ),
+    );
+    expect(row.getByLabelText<HTMLInputElement>("Monday").checked).toBe(true);
+  });
+
   it("AC16.7: says when a change turns out not to be saved", async () => {
     openAt("/");
     await findButton("Stretch: done");

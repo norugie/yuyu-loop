@@ -1,4 +1,5 @@
 import {
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   useEffect,
@@ -64,10 +65,11 @@ export function NameField(props: Props) {
     else onSave(data);
   }
 
-  function leave() {
+  function leave({ currentTarget: element }: FocusEvent) {
     const finish = () => {
-      // The field is gone, has the focus again, or only the window lost it.
-      if (!field.current || field.current === document.activeElement) return;
+      // The field is gone, has the focus again, or only the window lost it. It
+      // isn't gone when the click opened another page: then it is only hidden.
+      if (!element.isConnected || element === document.activeElement) return;
       save(onClose);
     };
     // A click elsewhere first has to land. Closing the field while the button

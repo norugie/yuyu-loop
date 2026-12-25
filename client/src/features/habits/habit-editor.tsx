@@ -31,12 +31,13 @@ export function HabitEditor({ habit, edit }: Props) {
   return (
     <>
       <HabitForm
-        name={edit.draft}
+        name={habit.name}
+        typedName={edit.draft}
         weekdays={habit.weekdays}
         submitLabel="Save"
         locked={edit.saving}
         className="pt-2 pb-3"
-        onSave={edit.saveForm}
+        onSave={(_, typed) => edit.saveForm(typed)}
       >
         <Button
           variant="secondary"

@@ -32,7 +32,7 @@ export function HabitName({ name, edit, readOnly, ...props }: Props) {
         {renaming ? (
           <NameField
             name={name}
-            draft={edit.draft}
+            draft={edit.draft ?? name}
             afterName={props.afterName}
             className={`text-xl font-medium ${props.fieldStyle ?? ""}`}
             saving={saving}
@@ -58,7 +58,7 @@ export function HabitName({ name, edit, readOnly, ...props }: Props) {
             type="button"
             data-rename
             aria-label={`Rename: ${name}`}
-            onClick={() => edit.rename(name)}
+            onClick={() => edit.rename()}
             className="absolute inset-0 cursor-text rounded-lg"
           />
         )}

@@ -269,7 +269,7 @@ function edit(name: string) {
 }
 
 describe("the form of a habit", () => {
-  it("AC1.8: saves what it shows, and closes", async () => {
+  it("AC1.8: saves what was changed in it, and closes", async () => {
     await open();
     const form = edit("Stretch");
     expect(button("Edit: Stretch").getAttribute("aria-expanded")).toBe("true");
@@ -287,11 +287,11 @@ describe("the form of a habit", () => {
     expect(server.habits.find((h) => h.name === "Draw")?.weekdays).toEqual([
       0, 2, 3, 4, 5, 6,
     ]);
-    const both = [
+    // The rest can have changed on another page.
+    expect(changes()).toEqual([
       "PUT /api/habits/1/name",
       "PUT /api/habits/1/weekdays/2026-12-24",
-    ];
-    expect(changes()).toEqual([...both, ...both]);
+    ]);
   });
 
   it("keeps the days it shows, also when the page didn't know the saved ones", async () => {

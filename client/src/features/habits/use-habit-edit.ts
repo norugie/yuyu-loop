@@ -17,11 +17,11 @@ export interface RowActions {
 
 /** What is open in a habit's row, and the changes that are made there */
 export function useHabitEdit(
-  { id, name }: SavedHabit,
+  { id }: SavedHabit,
   { onChange, onLeave }: RowActions,
 ) {
-  /** What is open, and the name typed into it so far */
-  const [open, setOpen] = useState<{ is: "name" | "form"; draft: string }>();
+  /** What is open, and the name if one was typed there */
+  const [open, setOpen] = useState<{ is: "name" | "form"; draft?: string }>();
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState<HabitChange>();
   const toggle = useRef<HTMLButtonElement>(null);
@@ -45,14 +45,14 @@ export function useHabitEdit(
     setFailed((await send(change)) ? undefined : change);
   }
 
-  function saveForm(details: HabitDetails): Promise<boolean> {
+  function saveForm(typed: Partial<HabitDetails>): Promise<boolean> {
     setFailed(undefined);
-    return send(details);
+    return send(typed);
   }
 
   /** The row moves to another list, so a name still being typed goes along. */
   function restore() {
-    const typed = open && habitName.safeParse(open.draft).data;
+    const typed = habitName.safeParse(open?.draft).data;
     attempt({ archived: false, ...(typed && { name: typed }) });
   }
 
@@ -64,7 +64,7 @@ export function useHabitEdit(
 
   const formOpen = open?.is === "form";
   return {
-    draft: open?.draft ?? name,
+    draft: open?.draft,
     renaming: open?.is === "name",
     formOpen,
     saving,
@@ -84,10 +84,10 @@ export function useHabitEdit(
     attempt,
     saveForm,
     restore,
-    rename: (draft: string) => edit({ is: "name", draft }),
+    rename: (draft?: string) => edit({ is: "name", draft }),
     close: () => edit(undefined),
     toggleForm: () =>
-      edit(formOpen ? undefined : { is: "form", draft: open?.draft ?? name }),
+      edit(formOpen ? undefined : { is: "form", draft: open?.draft }),
   };
 }
 export type HabitEdit = ReturnType<typeof useHabitEdit>;

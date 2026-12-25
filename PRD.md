@@ -130,6 +130,7 @@ Built in Phase 4:
 - **AC16.6** WHEN something changes on one page, THE other pages SHALL show it when they are opened. [int]
 - **AC16.7** WHEN a change can't be saved after Youmu went to another page, THE app SHALL say so there, with the way back to it. [int]
 - **AC16.8** THE Goals and Journal pages SHALL show a line from Yuyu until they are planned. [int]
+- **AC16.9** WHEN Youmu saves a habit's form, THE app SHALL change only what they changed in it, so a form that was still open never undoes a change made on another page. [int]
 
 ### F18. Month graph (dashboard, part 2)
 Like GitHub's contribution graph, but for one month. It is only for looking at.

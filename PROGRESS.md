@@ -22,6 +22,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Decided:** The four addresses are read with a few lines of our own instead of a router package (see `ARCHITECTURE.md`). A page that was opened stays in memory, so nothing typed is lost by looking at another page. A change that fails after Youmu left the page is reported on whatever page is open, with a link back. Going to another page never waits for a save.
 - **Changed:** The month graph comes before the cards for water, steps and focused time, and is only for looking at (F18).
 - **Verified:** In a real browser on the test database: light and dark at 360, 390, 1024 and 1440 px, keyboard, back button, direct and unknown addresses.
+- **Broke (and why):** The review found two ways to lose a change without a word. Opening another page with the mouse while typing a name didn't save it, because the field thought it was gone when it was only hidden. And a form left open on one page put back the old name or days after a change on the other, because it always sent both. It now sends only what was changed in it. Each has tests that failed first.
 - **Next:** Task 3.11.
 
 ### 2026-12-25 (task 3.4, a habit's numbers)

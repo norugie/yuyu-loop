@@ -87,11 +87,14 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
     const onVisible = () => {
       if (document.visibilityState === "visible") void reload();
     };
-    void reload();
+    // The click that opened the page can save a name that was being typed on
+    // another one. That goes first, so this page shows it.
+    const opening = setTimeout(reload);
     document.addEventListener("visibilitychange", onVisible);
     const timer = setInterval(onVisible, 5 * 60 * 1000);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
+      clearTimeout(opening);
       clearInterval(timer);
     };
   }, [open, reload]);
