@@ -66,10 +66,17 @@ export function useToday() {
       const added = await saveHabit(habit)
         .catch(() => saveHabit(habit))
         .catch(() => undefined);
-      if (!(await load()) && added) {
-        setToday((now) => withFailedLoad(withAdded(now, added, habit.name)));
+      const answer = await load();
+      if (added && !answer) {
+        setToday((now) => withFailedLoad(withAdded(now, added, habit)));
       }
-      return added;
+      // Every answer can get lost while the list shows that it was saved.
+      const listed = answer?.habits.find(
+        ({ requestId }) => requestId === habit.requestId,
+      );
+      return (
+        added ?? (answer && listed && { id: listed.id, firstDay: answer.date })
+      );
     });
 
   const setStatus = (id: number, date: string, to: NewStatus) => {

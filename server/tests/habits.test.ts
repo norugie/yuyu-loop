@@ -74,9 +74,8 @@ const statuses = async () =>
 
 describe("adding a habit", () => {
   it("AC1.1, AC1.2: saves a habit that starts today, and lists it", async () => {
-    const res = await api()
-      .post("/api/habits")
-      .send(newHabit({ name: "  Read 📚 for 20 minutes " }));
+    const habit = newHabit({ name: "  Read 📚 for 20 minutes " });
+    const res = await api().post("/api/habits").send(habit);
     expect(res.status).toBe(201);
     expect(res.body).toEqual({ id: 1, firstDay: today });
 
@@ -86,7 +85,14 @@ describe("adding a habit", () => {
     const list = await api().get("/api/today").expect(200);
     expect(list.body).toEqual({
       date: today,
-      habits: [{ id: 1, name: "Read 📚 for 20 minutes", status: "open" }],
+      habits: [
+        {
+          id: 1,
+          requestId: habit.requestId,
+          name: "Read 📚 for 20 minutes",
+          status: "open",
+        },
+      ],
     });
   });
 
@@ -173,7 +179,7 @@ describe("today's list", () => {
       .where(eq(habitSchedules.habitId, future));
 
     const { body } = await api().get("/api/today");
-    expect(body.habits).toEqual([
+    expect(body.habits).toMatchObject([
       { id: 1, name: "Open", status: "open" },
       { id: 2, name: "Done", status: "done" },
       { id: 3, name: "Skipped", status: "skipped" },
@@ -207,7 +213,7 @@ describe("today's list", () => {
       .values({ habitId: ticked, date: today, status: "done" });
 
     const { body } = await api().get("/api/today");
-    expect(body.habits).toEqual([
+    expect(body.habits).toMatchObject([
       { id: ticked, name: "Ticked, then dropped", status: "done" },
       { id: later, name: "Changes tomorrow", status: "open" },
     ]);

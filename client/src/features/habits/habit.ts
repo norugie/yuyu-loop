@@ -1,6 +1,7 @@
 import type {
   AddedHabit,
   HabitStatus,
+  NewHabit,
   SavedHabit,
   TodayAnswer,
 } from "../../../../shared/habits";
@@ -60,9 +61,12 @@ export function withFailedLoad(old: Today): Today {
 export function withAdded(
   old: Today,
   { id, firstDay }: AddedHabit,
-  name: string,
+  { requestId, name }: NewHabit,
 ): Today {
   if (old.state !== "ready" || firstDay !== old.date) return old;
   if (old.habits.some((habit) => habit.id === id)) return old;
-  return { ...old, habits: [...old.habits, { id, name, status: "open" }] };
+  return {
+    ...old,
+    habits: [...old.habits, { id, requestId, name, status: "open" }],
+  };
 }

@@ -22,14 +22,11 @@ interface Props {
   onAdd: (habit: NewHabit) => Promise<AddedHabit | undefined>;
 }
 
-const isSame = (a: NewHabit, b: NewHabit) =>
-  a.name === b.name && a.weekdays.join() === b.weekdays.join();
-
 export function HabitForm({ today, onAdd }: Props) {
   const [state, setState] = useState<State>({ is: "ready" });
   const input = useRef<HTMLInputElement>(null);
-  /** What was sent but not confirmed. It may have been saved. */
-  const unconfirmed = useRef<NewHabit>(undefined);
+  /** The request ids of habits that were sent but not confirmed. They may have been saved. */
+  const unconfirmed = useRef(new Map<string, string>());
   const saving = state.is === "saving";
   const invalid = state.is === "invalid" ? state.field : undefined;
 
@@ -54,16 +51,16 @@ export function HabitForm({ today, onAdd }: Props) {
 
     input.current?.focus();
     // Sending the same habit again keeps its request id, so it is saved once.
-    const last = unconfirmed.current;
-    const habit = last && isSame(last, data) ? last : data;
-    unconfirmed.current = habit;
+    const same = `${data.weekdays} ${data.name}`;
+    const requestId = unconfirmed.current.get(same) ?? data.requestId;
+    unconfirmed.current.set(same, requestId);
     setState({ is: "saving" });
-    const added = await onAdd(habit);
+    const added = await onAdd({ ...data, requestId });
     if (!added) {
       setState({ is: "failed" });
       return;
     }
-    unconfirmed.current = undefined;
+    unconfirmed.current.delete(same);
     form.reset();
     setState({ is: "added", firstDay: added.firstDay });
   }

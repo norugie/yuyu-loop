@@ -54,6 +54,8 @@ export type HabitStatus = z.infer<typeof habitStatus>;
 
 const savedHabit = z.object({
   id: z.int(),
+  /** What it was added with. Habits from before this existed have none. */
+  requestId: z.uuid().nullable(),
   name: z.string(),
   /** The status on the day that was asked for */
   status: habitStatus,

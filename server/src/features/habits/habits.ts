@@ -1,17 +1,10 @@
 import { and, asc, eq } from "drizzle-orm";
-import type {
-  HabitStatus,
-  NewHabit,
-  SavedHabit,
-} from "../../../../shared/habits.ts";
+import type { NewHabit, SavedHabit } from "../../../../shared/habits.ts";
 import type { Database } from "../../db/connection.ts";
 import { checkIns, habitSchedules, habits } from "../../db/schema.ts";
 import { type Schedule, scheduleOn, weekdayOf } from "./schedule.ts";
 
-interface HabitOnDay {
-  id: number;
-  name: string;
-  status: HabitStatus;
+interface HabitOnDay extends SavedHabit {
   /** Whether it belongs in the list: it is due, or it already has a check-in. */
   listed: boolean;
 }
@@ -25,6 +18,7 @@ async function findActive(
   const rows = await db
     .select({
       id: habits.id,
+      requestId: habits.requestId,
       name: habits.name,
       checkIn: checkIns.status,
       schedule: {
@@ -51,6 +45,7 @@ async function findActive(
     const due = schedule.weekdays.includes(weekdayOf(date));
     return {
       id: habit.id,
+      requestId: habit.requestId,
       name: habit.name,
       status: habit.checkIn ?? "open",
       listed: due || habit.checkIn !== null,
@@ -65,7 +60,7 @@ export async function listToday(
   const active = await findActive(db, date);
   return active
     .filter((habit) => habit.listed)
-    .map(({ id, name, status }) => ({ id, name, status }));
+    .map(({ listed, ...habit }) => habit);
 }
 
 /** Nothing for a habit that is unknown, archived or not started. */

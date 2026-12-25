@@ -110,7 +110,7 @@ it("carries over every habit, check-in and goal", async () => {
   const app = createApp(createLogger("silent"), db, () => "2026-12-24");
   const list = await request(app).get("/api/today");
   expect(list.body.habits).toEqual([
-    { id: 1, name: "Every day", status: "done" },
+    { id: 1, requestId: null, name: "Every day", status: "done" },
   ]);
   const added = await request(app)
     .post("/api/habits")
