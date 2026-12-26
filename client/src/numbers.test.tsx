@@ -512,7 +512,7 @@ describe("AC17.9: when something fails", () => {
     fireEvent.click(button("Add a glass"));
     await screen.findByText("Couldn't save");
     vi.stubGlobal("fetch", fetch);
-    fireEvent.click(button("Try again"));
+    fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
     await screen.findByText("24 December, 1 of 3 done");
     expect(screen.queryByText(/^Couldn't/)).toBeNull();
   });
