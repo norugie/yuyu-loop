@@ -11,3 +11,8 @@ it.each([
 ])("AC4.1: Yuyu's line fits %s", (_, done, due, line) => {
   expect(chooseLine(yuyuLines, { done, due })).toMatch(line);
 });
+
+it("AC16.8: has a line of its own for each empty page", () => {
+  expect(chooseLine(yuyuLines, "goals")).toMatch(/scroll/);
+  expect(chooseLine(yuyuLines, "journal")).toMatch(/diary/);
+});

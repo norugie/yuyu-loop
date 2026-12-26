@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import type { useQueue } from "@/use-queue";
 import type {
   AddedHabit,
   DayAnswer,
@@ -20,7 +27,6 @@ import {
   withChange,
   withFailedLoad,
 } from "./habit";
-import { useQueue } from "./use-queue";
 
 const worked = (request: Promise<unknown>): Promise<boolean> =>
   request.then(
@@ -28,14 +34,23 @@ const worked = (request: Promise<unknown>): Promise<boolean> =>
     () => false,
   );
 
-/** The habits of the day that is shown, and the ways to change them. */
-export function useDay() {
+/**
+ * The habits of the day that a page shows, and the ways to change them. While
+ * the page isn't open, nothing is loaded, but what was started is finished.
+ */
+export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
   const [day, setDay] = useState<Day>({ state: "loading" });
   /** The same day, for requests that start or end between two renders */
   const latest = useRef(day);
   /** How many changes couldn't be saved so far */
   const failures = useRef(0);
-  const inTurn = useQueue();
+  /** Something couldn't be saved after the page was left. */
+  const [failedUnseen, setFailedUnseen] = useState(false);
+  const isOpen = useRef(open);
+  const countFailure = () => {
+    failures.current++;
+    if (!isOpen.current) setFailedUnseen(true);
+  };
 
   const update = useCallback((change: (old: Day) => Day) => {
     latest.current = change(latest.current);
@@ -61,19 +76,28 @@ export function useDay() {
     [inTurn, load, update],
   );
 
+  useLayoutEffect(() => {
+    isOpen.current = open;
+    if (open) setFailedUnseen(false);
+  }, [open]);
+
   useEffect(() => {
+    if (!open) return;
     // The day may have changed, in the background or on a page left open.
     const onVisible = () => {
       if (document.visibilityState === "visible") void reload();
     };
-    void reload();
+    // The click that opened the page can save a name that was being typed on
+    // another one. That goes first, so this page shows it.
+    const opening = setTimeout(reload);
     document.addEventListener("visibilitychange", onVisible);
     const timer = setInterval(onVisible, 5 * 60 * 1000);
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
+      clearTimeout(opening);
       clearInterval(timer);
     };
-  }, [reload]);
+  }, [open, reload]);
 
   /** Shows another day: a date, or "today". The old one stays until it is there. */
   const goTo = (to: string) => {
@@ -106,8 +130,10 @@ export function useDay() {
         .catch(() => saveHabit(habit))
         .catch(() => undefined);
       const answer = await load();
-      if (added && !answer) {
-        update((now) => withFailedLoad(withAdded(now, added, habit)));
+      if (!answer) {
+        update((now) =>
+          withFailedLoad(added ? withAdded(now, added, habit) : now),
+        );
       }
       // Every answer can get lost while the list shows that it was saved.
       const listed =
@@ -115,7 +141,7 @@ export function useDay() {
         [...answer.habits, ...answer.notDue].find(
           ({ requestId }) => requestId === habit.requestId,
         );
-      if (!added && !listed) failures.current++;
+      if (!added && !listed) countFailure();
       return (
         added ??
         (listed && {
@@ -146,9 +172,10 @@ export function useDay() {
     /** A tick that seemed to fail: shows whether it did, on its own day. */
     const checkFailure = async () => {
       const answer = await load(date);
+      if (!answer) update(withFailedLoad);
       const saved = answer?.habits.find((habit) => habit.id === id);
       if (saved?.status !== to) {
-        failures.current++;
+        countFailure();
         // The page may have moved on already, and is back on that day now.
         updateHabit(failed);
         return;
@@ -162,13 +189,30 @@ export function useDay() {
     void inTurn(async () => {
       const saved = await worked(saveStatus(id, date, to));
       updateHabit(saved ? { status: to, change: undefined } : failed);
-      // After a failed save, the message beside the habit is enough.
       if (!saved) await checkFailure();
       else if (!(await load())) {
-        // Only the server knows the new streak.
-        updateHabit({ streak: null });
+        // Only the server knows the new numbers.
+        updateHabit({ progress: null });
         update(withFailedLoad);
       }
+    });
+  };
+
+  /** Loads the day again, and then sends the ticks that couldn't be saved. */
+  const retry = async () => {
+    const { current: before } = latest;
+    await reload();
+    const { current: now } = latest;
+    if (now.state !== "ready" || now.outdated) return;
+    for (const { id, change } of now.habits) {
+      if (change?.state === "failed") setStatus(id, now.date, change.to);
+    }
+    if (before.state !== "ready" || isPast(before)) return;
+    // Only a failed tick kept the page on a day that is over by now.
+    await inTurn(async () => {
+      const { current: shown } = latest;
+      if (shown.state !== "ready" || shown.date !== before.date) return;
+      if (isPast(shown) && !hasFailed(shown)) await load("today");
     });
   };
 
@@ -187,14 +231,22 @@ export function useDay() {
         accepted = await worked(saveChange(id, answer.today, values));
         answer = await load();
       }
-      if (accepted && !answer) {
-        update((now) => withFailedLoad(withChange(now, id, values)));
+      if (!answer) {
+        update((now) =>
+          withFailedLoad(accepted ? withChange(now, id, values) : now),
+        );
       }
       const saved =
         accepted || (answer !== undefined && shows(answer, id, values));
-      if (!saved) failures.current++;
+      if (!saved) countFailure();
       return saved;
     });
 
-  return { day, reload, goTo, add, change, setStatus };
+  return { day, failedUnseen, reload, retry, goTo, add, change, setStatus };
 }
+
+/** What a page gets to show a day */
+export type DayView = Omit<
+  ReturnType<typeof useDay>,
+  "failedUnseen" | "reload"
+>;

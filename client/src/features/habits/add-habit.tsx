@@ -42,6 +42,7 @@ export function AddHabit({ day, onAdd }: Props) {
       <HabitForm
         name=""
         weekdays={everyDay}
+        showLabel={day.habits.length + day.notDue.length === 0}
         submitLabel="Add habit"
         className="border-t pt-5"
         onEdit={() => setFirstDay(undefined)}

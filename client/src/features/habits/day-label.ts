@@ -1,19 +1,13 @@
+import { formatDate, yearIfOther } from "@/dates";
 import { addDays } from "../../../../shared/weekdays";
-
-// Reading and writing the date in the same time zone keeps it on the same day,
-// wherever the browser is.
-const format = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-GB", { ...options, timeZone: "UTC" }).format(
-    new Date(`${date}T00:00:00Z`),
-  );
 
 /** "2026-12-24" becomes "Thursday 24 December", with the year if it isn't this year. */
 export const dayLabel = (date: string, today: string) =>
-  format(date, {
+  formatDate(date, {
     weekday: "long",
     day: "numeric",
     month: "long",
-    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric",
+    year: yearIfOther(date, today),
   });
 
 /** The heading of a day, such as "Today's menu" or "Monday's menu" */
@@ -24,4 +18,8 @@ export function dayTitle(date: string, today: string): string {
 }
 
 /** "2026-12-24" becomes "Thursday". */
-export const weekdayLabel = (date: string) => format(date, { weekday: "long" });
+export const weekdayLabel = (date: string) =>
+  formatDate(date, { weekday: "long" });
+
+export const dayCount = (days: number) =>
+  days === 1 ? "1 day" : `${days} days`;

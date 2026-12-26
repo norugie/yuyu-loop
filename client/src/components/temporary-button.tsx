@@ -19,7 +19,9 @@ export function TemporaryButton({ focusAfter, ...props }: Props) {
   useLayoutEffect(() => {
     const element = button.current;
     return () => {
-      if (element === document.activeElement) focusAfter.current?.focus();
+      if (element !== document.activeElement) return;
+      // The button can float over any part of the page, so that stays in view.
+      focusAfter.current?.focus({ preventScroll: true });
     };
   }, [focusAfter]);
 

@@ -15,6 +15,7 @@ export default defineConfig({
   },
   test: {
     include: ["{client,server,shared}/**/*.test.{ts,tsx}"],
+    setupFiles: "client/src/test-setup.ts",
     env: {
       TEST_DATABASE_URL:
         process.env.TEST_DATABASE_URL ?? local.TEST_DATABASE_URL ?? "",

@@ -2,8 +2,10 @@ import { Check, Minus } from "lucide-react";
 import { useRef } from "react";
 import { TemporaryButton } from "@/components/temporary-button";
 import type { HabitStatus } from "../../../../shared/habits";
+import { dayCount } from "./day-label";
 import type { Habit } from "./habit";
-import { HabitRow, type RowActions } from "./habit-row";
+import { HabitRow } from "./habit-row";
+import type { RowActions } from "./use-habit-edit";
 
 interface Props extends RowActions {
   habit: Habit;
@@ -30,7 +32,7 @@ const buttons: Record<
 
 /** A habit on the list of a day, with the box that ticks it off */
 export function CheckInRow({ habit, onStatus, ...actions }: Props) {
-  const { name, status, streak, change } = habit;
+  const { name, status, progress, change } = habit;
   const box = useRef<HTMLButtonElement>(null);
   const done = status === "done";
   const skipped = status === "skipped";
@@ -66,9 +68,9 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
         </button>
       }
       afterName={
-        !!streak && (
+        !!progress?.streak && (
           <span className="mr-1.5 whitespace-nowrap text-base leading-7 text-muted-foreground">
-            {streak === 1 ? "1 day" : `${streak} days`}
+            {dayCount(progress.streak)}
             <span className="sr-only"> in a row. </span>
           </span>
         )
@@ -78,17 +80,15 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
           {/* The box shows these two with an icon */}
           {done && <span className="sr-only">Done. </span>}
           {skipped && <span className="sr-only">Skipped. </span>}
-          {/* While renaming, "Saving…" would add a line and move the rows below. */}
+          {/* In the space under the name, so the rows below stay in place */}
           <span
             role="status"
-            className={`inline-block text-base ${
-              failed
-                ? "font-bold text-destructive"
-                : "text-muted-foreground in-data-renaming:sr-only"
+            className={`absolute top-full left-0 -mt-2 text-base leading-none whitespace-nowrap in-data-renaming:sr-only ${
+              failed ? "font-bold text-destructive" : "text-muted-foreground"
             }`}
           >
             {failed && "Couldn't save"}
-            {saving && "Saving…"}
+            {saving && <span className="late">Saving…</span>}
           </span>
         </>
       }

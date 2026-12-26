@@ -15,6 +15,13 @@
       "when": 1798173382046,
       "tag": "0001_schedule_history",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798195135108,
+      "tag": "0002_daily_numbers",
+      "breakpoints": true
     }
   ]
 }
