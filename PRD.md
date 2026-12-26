@@ -88,9 +88,10 @@ Each acceptance criterion (AC) has an id and says how it's checked: **[unit]** a
 ### F5. Dashboard (MVP)
 - **AC5.1** WHEN the app opens, THE dashboard SHALL show today's habits, today's progress and Yuyu. [manual]
 - **AC5.2** WHEN there are no habits, THE dashboard SHALL show how to add the first one. [manual]
-- **AC5.3** WHEN the server can't be reached, THE dashboard SHALL say so, offer a retry, and not show a failed check-in as saved. [int]
+- **AC5.3** WHEN the server can't be reached, THE dashboard SHALL say so in one place, keep what was typed, and not show a failed change as saved. One retry loads everything again and sends the ticks, numbers and targets that weren't saved. When only a part can't be loaded, the message names it. [int]
 - **AC5.4** THE dashboard SHALL be usable at phone width (360 px) and with a keyboard only. [manual]
 - **AC5.5** THE app SHALL have a light and a dark mode, follow the device's setting at first, and remember a choice made in the app. [manual]
+- **AC5.6** WHILE the dashboard is loading, it SHALL keep the space of what is still to come, so nothing moves when it arrives. [manual]
 
 ### F8. Goals (later)
 Youmu wants to plan the Goals page separately, so these criteria wait for that.
@@ -140,7 +141,7 @@ Like GitHub's contribution graph, but for one month. It is only for looking at.
 - **AC18.3** WHEN a check-in changes, THE graph SHALL show it. [int]
 - **AC18.4** THE blocks SHALL NOT be buttons or links, and have no tick, dash, outline or anything else that looks like a checkbox. [int] [manual]
 - **AC18.5** THE graph SHALL have a small scale from "Less" to "More", shades that can be told apart in both modes, and a text version for screen readers. [int] [manual]
-- **AC18.6** WHEN the month can't be loaded, THE graph SHALL say so in one quiet line, without moving the page or keeping Youmu from the habits. [int]
+- **AC18.6** WHEN the month can't be loaded, THE dashboard's one message SHALL say so (AC5.3), without moving the page or keeping Youmu from the habits. The graph shows no colors until then. [int]
 
 ### F17. Daily numbers (dashboard, part 3)
 Glasses of water, steps and focused hours, typed in by hand. Only these three, so there is no way to add others. There is no timer; one can come later.

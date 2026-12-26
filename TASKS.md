@@ -80,8 +80,8 @@ Each one is split further, if needed, when it's next. 3.10 to 3.12 are the dashb
 - [x] 3.10 Dashboard, part 1: a sidebar with Overview, Habits, Goals and Journal, and the table on the Habits page. Covers: AC1.10, AC1.12, AC16.1 to AC16.9. **Verify:** page tests, then use every page in the app at 360, 390, 1024 and 1440 px, with only a keyboard, the back button and a direct address.
 - [x] 3.11 Dashboard, part 2: the month graph under Yuyu and the progress bar, only for looking at, and for habits only so far. Covers: AC18.1 to AC18.6. **Verify:** work out one week by hand from the database and compare, and check it in grayscale.
 - [x] 3.12 Dashboard, part 3: cards for water, steps and focused time, with targets that join the month graph. Covers: AC17.1 to AC17.9. **Verify:** integration tests, then fill in today and a past day in the app.
-- [ ] 3.5 🧑‍🎓 Yuyu's lines and reactions. Covers: AC4.1 to AC4.4, E4. **Verify:** unit tests with a second made-up character, then Youmu rates the lines.
-- [ ] 3.7 Finished dashboard: empty, loading and error states, phone width, keyboard. Covers: AC5.1 to AC5.4. **Verify:** stop the server and try a check-in, then use the app at 360 px and with only a keyboard.
+- [ ] 3.5 🧑‍🎓 Yuyu's lines and reactions. Set aside: Youmu doesn't want lines written for now, so Yuyu keeps the ones she has. Covers: AC4.1 to AC4.4, E4. **Verify:** unit tests with a second made-up character, then Youmu rates the lines.
+- [x] 3.7 Finished dashboard: empty, loading and error states, phone width, keyboard. Covers: AC5.1 to AC5.4, AC5.6. **Verify:** stop the server and try a check-in, then use the app at 360 px and with only a keyboard.
 - [ ] 3.8 🧑‍🎓 Speed evals. Covers: E2, E3. **Verify:** the results are recorded in `PROGRESS.md`.
 - [ ] 3.9 Phase review, same as 2.6.
 

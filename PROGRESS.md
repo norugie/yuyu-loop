@@ -4,7 +4,7 @@ Update this at the end of every session so the next one can pick up cleanly. New
 
 ## Current state
 - **Phase 3 has started.** The app runs locally with four pages. The Overview has a graph of the month, cards for water, steps and focused time with optional targets, and the habits of a day: add, rename, change, archive, tick, skip and undo, today and on past days. The Habits page has a table of all habits with their numbers, and restores archived ones. Goals and Journal only have a line from Yuyu. A failed save can be tried again, and Yuyu reacts to the day.
-- **Next:** 3.5, Yuyu's lines and reactions.
+- **Next:** 3.8, the speed evals. 3.5, Yuyu's lines, is set aside.
 - **Not built yet:** goals, login.
 - **Known gaps:** a name or form that is open at midnight closes unsaved if the new day moves its habit to another list. Reloading the page goes back to today, because the day isn't in the address. It also closes what was open or typed. A habit archived on a day doesn't show on that day later, even if it was ticked first. The reason shown for a failed load can be old until "Try again" is pressed.
 
@@ -16,6 +16,14 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Broke (and why):**
 - **Next:**
 -->
+
+### 2026-12-26 (task 3.7, the finished dashboard)
+- **Done:** Went through 26 states of the Overview and Habits pages at four sizes in light and dark, and fixed what was unclear, missing or jumping.
+- **Fixed:** An outage used to give three messages and two retries. Now there is one message, and its retry loads everything and saves what wasn't. On a phone, the title moved by up to 110 px while loading; now nothing moves. The field for the first habit has a name. Long names no longer touch the next column. The progress bar is visible in high contrast. A tick on a slow server no longer moves the rows below it.
+- **Decided:** The message floats at the bottom, because on a phone the top of the page is often out of view. A habit's name or form that wasn't saved stays open and is sent with its own button, not by the retry, because it may still be changed. A failed tick now also shows the message about the server, if that is the reason.
+- **Verified:** The layout shift that the browser measures is 0 in every state. Everything was done once with only a keyboard at 360 px, also during an outage.
+- **Tests:** A request that is still on its way when a page test ends no longer looks for a real server. That was the "ECONNREFUSED" noise.
+- **Next:** Task 3.8.
 
 ### 2026-12-25 (task 3.12, water, steps and focused time)
 - **Done:** Three cards on the Overview. Water goes up with a tap, steps and focused time are typed in, also for past days. Each can have a daily target, which counts in the month graph like a habit. No new package was needed.

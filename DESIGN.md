@@ -100,8 +100,9 @@ Start from shadcn/ui, then restyle with the tokens above.
 | Goal card | with target number, without, achieved | default, saving, failed to save |
 | Goal form | add, edit | default, focus, field error, saving, failed to save |
 | Theme switch | one icon button that turns dark mode on and off; starts in the device's mode | default, hover, focus |
-| Server status | server unreachable, database not responding, other problem | shown only when the habits can't be loaded, checking again |
+| Server status | server unreachable, database not responding, or what is missing, such as "Couldn't load the month"; under the title while the page is empty, otherwise in a box that floats at the bottom | shown only when something can't be loaded, checking again |
 | Habit form | add, edit (under the row, with "Archive") | default, focus, field error, saving, failed to save, first due on another day |
+| Name of a new habit | without a visible label, or with "Habit name" above it while there are no habits | the same as the habit form |
 | Weekday buttons | Sunday first, all on for a new habit | on (filled, solid border), off (empty, dashed border), hover, focus |
 | Month graph (3.11) | the month's name as heading, one row per week from Sunday, with Su to Sa above, as wide as the card. Rounded filled blocks, stronger the more was done, with a small scale from "Less" to "More". Days to come are very faint. Below 1280 px it comes after the habits. For screen readers it is a table, with a text such as "24 December, 3 of 5 done" in each cell | not clickable, no hover. No outlines, ticks or dashes, nothing that looks like a checkbox |
 | Number card | water (one tap adds a glass, another takes one back), steps (the day's total), focus (hours and minutes); each with the day's target, if it has one, such as "5 of 8 glasses" | default, loading (empty), typing (with "Save"), wrong number, saving, failed to save, target reached (a tick beside the name), target form open; on a past day without changing the target |
@@ -116,13 +117,19 @@ Start from shadcn/ui, then restyle with the tokens above.
 - When a button disappears, the keyboard focus moves to a sensible place near it, such as the habit's box or name. When a habit leaves its list, it moves to the page title.
 - Going to another page moves the focus to the new page.
 - Yuyu's lines are announced politely to screen readers and don't move focus.
+- The first link on the page skips the links to the other pages.
+- What can't be used now is faded, but its focus ring isn't.
+- In a system's high-contrast mode, the progress bar has an outline and buttons have a border.
 - Animations respect the reduced motion setting.
 
 ## 7. Responsive behaviour
+- Nothing moves when something is loaded, saved or fails. Messages about a habit use the space under its name. The one about the server floats above the page, so it is in view wherever the page is scrolled.
+- "Loading…" and "Saving…" only appear after 0.3 seconds.
 - Going to another day never moves the arrows, so they can be clicked again and again. Yuyu's bubble and the progress bar keep their space when they have nothing to show.
 - Below 1024 px, the pages are a bar at the bottom. It has its own space at the end of the page, stays clear of the phone's bottom edge, and never covers what has the focus.
 - On a phone, the habit table shows the days under the name and leaves out the longest streak, which is under the form.
 - From 360 px: one column, with Yuyu and her speech bubble above today's habits, then the daily numbers, and the month graph last. The habits stay on the first screen, and what there is to fill in comes before what is only for looking at.
+- From 768 px: the daily numbers and the month graph are side by side, until they move beside the habits.
 - From 1024 px: the sidebar on the left. From 1280 px, the Overview has two columns, with habits in the main one, and Yuyu, progress, the month graph and the daily numbers beside them.
 
 ## 8. Open questions
