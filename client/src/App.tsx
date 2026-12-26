@@ -42,6 +42,12 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <div className="contents lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-4 lg:border-r lg:px-3 lg:py-4">
         <header className="flex items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-0 lg:py-0 lg:pl-3">
           <p className="text-2xl font-bold">YuyuLoop</p>
@@ -53,6 +59,7 @@ export function App() {
       {/* Takes focus only when the page changes, so it needs no focus ring. */}
       <main
         ref={main}
+        id="main"
         tabIndex={-1}
         aria-label={name}
         className="w-full max-w-6xl flex-1 px-4 pt-2 pb-10 outline-none sm:px-6 lg:pt-4"

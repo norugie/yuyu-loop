@@ -130,8 +130,10 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
         .catch(() => saveHabit(habit))
         .catch(() => undefined);
       const answer = await load();
-      if (added && !answer) {
-        update((now) => withFailedLoad(withAdded(now, added, habit)));
+      if (!answer) {
+        update((now) =>
+          withFailedLoad(added ? withAdded(now, added, habit) : now),
+        );
       }
       // Every answer can get lost while the list shows that it was saved.
       const listed =
@@ -170,6 +172,7 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
     /** A tick that seemed to fail: shows whether it did, on its own day. */
     const checkFailure = async () => {
       const answer = await load(date);
+      if (!answer) update(withFailedLoad);
       const saved = answer?.habits.find((habit) => habit.id === id);
       if (saved?.status !== to) {
         countFailure();
@@ -186,7 +189,6 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
     void inTurn(async () => {
       const saved = await worked(saveStatus(id, date, to));
       updateHabit(saved ? { status: to, change: undefined } : failed);
-      // After a failed save, the message beside the habit is enough.
       if (!saved) await checkFailure();
       else if (!(await load())) {
         // Only the server knows the new numbers.
@@ -194,6 +196,16 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
         update(withFailedLoad);
       }
     });
+  };
+
+  /** Loads the day again, and then sends the ticks that couldn't be saved. */
+  const retry = async () => {
+    await reload();
+    const { current: now } = latest;
+    if (now.state !== "ready" || now.outdated) return;
+    for (const { id, change } of now.habits) {
+      if (change?.state === "failed") setStatus(id, now.date, change.to);
+    }
   };
 
   /** Says whether the change was saved. */
@@ -211,8 +223,10 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
         accepted = await worked(saveChange(id, answer.today, values));
         answer = await load();
       }
-      if (accepted && !answer) {
-        update((now) => withFailedLoad(withChange(now, id, values)));
+      if (!answer) {
+        update((now) =>
+          withFailedLoad(accepted ? withChange(now, id, values) : now),
+        );
       }
       const saved =
         accepted || (answer !== undefined && shows(answer, id, values));
@@ -220,8 +234,11 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
       return saved;
     });
 
-  return { day, failedUnseen, reload, goTo, add, change, setStatus };
+  return { day, failedUnseen, reload, retry, goTo, add, change, setStatus };
 }
 
 /** What a page gets to show a day */
-export type DayView = Omit<ReturnType<typeof useDay>, "failedUnseen">;
+export type DayView = Omit<
+  ReturnType<typeof useDay>,
+  "failedUnseen" | "reload"
+>;

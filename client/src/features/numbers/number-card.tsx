@@ -73,7 +73,7 @@ export function NumberCard({
           </span>
         )}
         {unsaved.some(({ state }) => state === "saving") && (
-          <span className="text-base text-muted-foreground">Saving…</span>
+          <span className="late text-base text-muted-foreground">Saving…</span>
         )}
         {saved && !past && (
           <Button
@@ -130,6 +130,10 @@ interface GlassesProps {
   onStep: (by: 1 | -1) => void;
 }
 
+// Only after a moment, so a button doesn't blink while a day is loading.
+const fades =
+  "transition-colors aria-disabled:delay-300 [&_svg]:transition-opacity aria-disabled:[&_svg]:opacity-40 aria-disabled:[&_svg]:delay-300";
+
 /** One tap for each glass */
 function Glasses({ amount, target, onStep }: GlassesProps) {
   return (
@@ -147,6 +151,7 @@ function Glasses({ amount, target, onStep }: GlassesProps) {
       <Button
         variant="icon"
         aria-label="Take back a glass"
+        className={fades}
         aria-disabled={!amount}
         onClick={() => onStep(-1)}
       >
@@ -154,7 +159,7 @@ function Glasses({ amount, target, onStep }: GlassesProps) {
       </Button>
       <Button
         aria-label="Add a glass"
-        className="w-16 px-0"
+        className={`w-16 px-0 aria-disabled:bg-primary/40 ${fades}`}
         aria-disabled={amount === undefined || amount >= largest.water}
         onClick={() => onStep(1)}
       >

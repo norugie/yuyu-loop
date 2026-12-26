@@ -167,7 +167,10 @@ function Cells({ habit, edit, action, children }: CellsProps) {
   const last30 = habit.progress?.last30;
   return (
     <tr>
-      <th scope="row" className="py-3 text-left align-top font-normal">
+      <th
+        scope="row"
+        className="py-3 pr-3 text-left align-top font-normal md:pr-6"
+      >
         <HabitName name={habit.name} edit={edit} />
         <div
           aria-hidden="true"

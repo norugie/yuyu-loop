@@ -19,9 +19,9 @@ export function ProgressBar({ label, value, max }: Props) {
         aria-valuetext={text}
         className="flex-1 px-5 pt-6 pb-1.5"
       >
-        <div className="relative h-3 rounded-full bg-secondary">
+        <div className="relative h-3 rounded-full bg-secondary forced-colors:outline-1">
           <div
-            className="h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-300"
+            className="h-full rounded-full bg-primary forced-color-adjust-none forced-colors:bg-[Highlight] motion-safe:transition-[width] motion-safe:duration-300"
             style={{ width: `${percent}%` }}
           />
           <Dumpling

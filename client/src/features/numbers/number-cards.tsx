@@ -35,14 +35,6 @@ export function NumberCards({ date, past, numbers, unsaved, ...props }: Props) {
           onRetry={() => props.save(change)}
         />
       ))}
-      {props.failed && (
-        <Problem
-          text="Couldn't load these numbers"
-          about="Couldn't load these numbers"
-          focusAfter={section}
-          onRetry={props.reload}
-        />
-      )}
       <ul className="space-y-3">
         {measures.map((kind) => (
           <NumberCard

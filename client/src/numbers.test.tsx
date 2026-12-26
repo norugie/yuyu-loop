@@ -430,15 +430,17 @@ describe("AC17.9: when something fails", () => {
   it("keeps the habits working while the numbers can't be loaded", async () => {
     server.numbers.down = true;
     render(<App />);
-    await screen.findByText("Couldn't load these numbers");
+    await screen.findByText("Couldn't load water, steps and focus.");
     fireEvent.click(button("Add a glass"));
     expect(server.numbers.requests).toEqual([]);
     fireEvent.click(button("Stretch: done"));
     await waitFor(() => expect(server.habits[0]?.status).toBe("done"));
     server.numbers.down = false;
-    fireEvent.click(button("Try again: Couldn't load these numbers"));
+    fireEvent.click(button("Try again"));
     await waitFor(() => expect(glasses()?.textContent).toBe("0 glasses"));
-    expect(screen.queryByText("Couldn't load these numbers")).toBeNull();
+    expect(
+      screen.queryByText("Couldn't load water, steps and focus."),
+    ).toBeNull();
   });
 
   it("says so on another day, and saves it for its own", async () => {
@@ -489,7 +491,7 @@ describe("AC17.9: when something fails", () => {
     fireEvent.click(button("Today"));
     await screen.findByText("Thursday 24 December");
     await screen.findByText("Couldn't save water for Thursday 24 December");
-    await screen.findByText("Couldn't load these numbers");
+    await screen.findByText("Couldn't load water, steps and focus.");
     server.numbers.requests = [];
     fireEvent.click(button("Add a glass"));
     await settle();
@@ -510,7 +512,7 @@ describe("AC17.9: when something fails", () => {
     fireEvent.click(button("Add a glass"));
     await screen.findByText("Couldn't save");
     vi.stubGlobal("fetch", fetch);
-    fireEvent.click(button("Try again: Couldn't load these numbers"));
+    fireEvent.click(button("Try again"));
     await screen.findByText("24 December, 1 of 3 done");
     expect(screen.queryByText(/^Couldn't/)).toBeNull();
   });

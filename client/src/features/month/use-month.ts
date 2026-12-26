@@ -14,7 +14,7 @@ async function fetchMonth(month: string): Promise<MonthAnswer> {
 }
 
 /** Loads the month again whenever `loads` changes. Until it is there, there is no result. */
-export function useMonth(month: string, loads: number) {
+export function useMonth(month: string | undefined, loads: number) {
   const [result, setResult] = useState<{
     month: string;
     days: DayTotal[] | "failed";
@@ -24,7 +24,7 @@ export function useMonth(month: string, loads: number) {
   useEffect(() => {
     const request = `${month}, load ${loads}`;
     // React runs this again when a hidden page is shown.
-    if (asked.current === request) return;
+    if (!month || asked.current === request) return;
     asked.current = request;
     const show = (days: DayTotal[] | "failed") => {
       // Answers can arrive in another order than they were asked for.
@@ -36,5 +36,5 @@ export function useMonth(month: string, loads: number) {
     );
   }, [month, loads]);
 
-  return result?.month === month ? result.days : undefined;
+  return result && result.month === month ? result.days : undefined;
 }

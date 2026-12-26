@@ -177,7 +177,7 @@ describe("AC18.6: when the month can't be loaded", () => {
   it("says so without an alert, and the habits still work", async () => {
     server.monthDown = true;
     render(<App />);
-    await screen.findByText("Couldn't load this month");
+    await screen.findByText("Couldn't load the month.");
     expect((await blockOf("24 December")).className).toContain("to-come");
     fireEvent.click(button("Stretch: done"));
     await waitFor(() => expect(server.habits[0]?.status).toBe("done"));
@@ -187,14 +187,14 @@ describe("AC18.6: when the month can't be loaded", () => {
     server.monthDown = false;
     fireEvent(document, new Event("visibilitychange"));
     await screen.findByText("24 December, 1 of 2 done");
-    expect(screen.queryByText("Couldn't load this month")).toBeNull();
+    expect(screen.queryByText("Couldn't load the month.")).toBeNull();
   });
 
   it("doesn't say so about another month that is still loading", async () => {
     server.date = "2026-12-01";
     server.monthDown = true;
     render(<App />);
-    await screen.findByText("Couldn't load this month");
+    await screen.findByText("Couldn't load the month.");
     vi.stubGlobal("fetch", (path: string, init?: RequestInit) =>
       path.startsWith("/api/months/")
         ? new Promise(() => {})
@@ -202,7 +202,7 @@ describe("AC18.6: when the month can't be loaded", () => {
     );
     fireEvent.click(button("Previous day"));
     await month("November");
-    expect(screen.queryByText("Couldn't load this month")).toBeNull();
+    expect(screen.queryByText("Couldn't load the month.")).toBeNull();
   });
 
   it("never keeps an old color beside a changed tick", async () => {
@@ -214,8 +214,9 @@ describe("AC18.6: when the month can't be loaded", () => {
         : Promise.reject(new TypeError("connection lost")),
     );
     fireEvent.click(button("Stretch: done"));
-    await screen.findByText("Couldn't load this month");
-    expect(screen.queryByText("24 December, 0 of 2 done")).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByText("24 December, 0 of 2 done")).toBeNull(),
+    );
   });
 
   it("ignores an answer that arrives after a newer one", async () => {

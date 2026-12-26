@@ -32,7 +32,7 @@ export function DaySwitch({ day, onGo }: Props) {
         variant="icon"
         aria-label="Previous day"
         aria-disabled={!canGoBack}
-        className="-ml-3 aria-disabled:opacity-40"
+        className="-ml-3 aria-disabled:[&_svg]:opacity-40"
         onClick={() => canGoBack && onGo(addDays(from, -1))}
       >
         <ChevronLeft aria-hidden="true" />
@@ -41,7 +41,7 @@ export function DaySwitch({ day, onGo }: Props) {
         variant="icon"
         aria-label="Next day"
         aria-disabled={!canGoForward}
-        className="aria-disabled:opacity-40"
+        className="aria-disabled:[&_svg]:opacity-40"
         onClick={() => canGoForward && onGo(addDays(from, 1))}
       >
         <ChevronRight aria-hidden="true" />

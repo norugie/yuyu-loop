@@ -233,10 +233,10 @@ describe("a new day", () => {
     const stop = vi.fn(
       async (_path: string) => new Response("", { status: 500 }),
     );
-    // The month graph and the daily numbers ask for themselves.
+    // The month graph, the daily numbers and the message about it ask too.
     const requests = () =>
       stop.mock.calls.filter(
-        ([path]) => !/^\/api\/(months|numbers)\//.test(path),
+        ([path]) => !/^\/api\/(months\/|numbers\/|health)/.test(path),
       );
     vi.stubGlobal("fetch", stop);
     server.letGo();

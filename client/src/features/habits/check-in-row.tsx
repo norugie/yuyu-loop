@@ -80,17 +80,17 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
           {/* The box shows these two with an icon */}
           {done && <span className="sr-only">Done. </span>}
           {skipped && <span className="sr-only">Skipped. </span>}
-          {/* While renaming, "Saving…" would add a line and move the rows below. */}
+          {/* In the space under the name, so the rows below stay in place */}
           <span
             role="status"
-            className={`inline-block text-base ${
+            className={`absolute top-full left-0 -mt-2 text-base leading-none whitespace-nowrap ${
               failed
                 ? "font-bold text-destructive"
                 : "text-muted-foreground in-data-renaming:sr-only"
             }`}
           >
             {failed && "Couldn't save"}
-            {saving && "Saving…"}
+            {saving && <span className="late">Saving…</span>}
           </span>
         </>
       }

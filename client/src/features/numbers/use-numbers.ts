@@ -156,6 +156,15 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
     void inTurn(() => send(change));
   };
 
+  /** Loads the numbers again, and then sends what couldn't be saved. */
+  const retry = async () => {
+    await inTurn(reload);
+    if (latest.current.shown?.failed) return;
+    for (const change of latest.current.unsaved) {
+      if (change.state === "failed") save(change);
+    }
+  };
+
   /** Counts from the newest amount, which can be newer than what is drawn. */
   const addGlasses = (day: string, by: number) => {
     const { shown } = latest.current;
@@ -173,7 +182,7 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
     failed: shown?.date === date && shown?.failed === true,
     unsaved,
     failedUnseen,
-    reload: () => inTurn(reload),
+    retry,
     save,
     addGlasses,
   };

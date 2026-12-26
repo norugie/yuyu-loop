@@ -44,7 +44,7 @@ export function fakeServer() {
     habits: [listed(1, "Stretch"), listed(2, "Read")],
     notDue: [] as SavedHabit[],
     archived: [] as SavedHabit[],
-    firstDay: "2026-12-24",
+    firstDay: "2026-12-24" as string | null,
     /** The habits of days before `date` */
     past: {} as Record<string, ListedHabit[]>,
     /** What a month shows, instead of what follows from the habits above */

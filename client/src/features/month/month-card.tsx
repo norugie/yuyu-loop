@@ -2,7 +2,7 @@ import { formatDate, shortName, weekdayNames, yearIfOther } from "@/dates";
 import type { DayTotal } from "../../../../shared/month";
 import { daysOfMonth, weekdayOf } from "../../../../shared/weekdays";
 import { type Strength, strengthOf, strengths } from "./strength";
-import { useMonth } from "./use-month";
+import type { useMonth } from "./use-month";
 
 const colors: Record<Strength, string> = {
   0: "bg-month-0",
@@ -18,20 +18,18 @@ interface Props {
   /** The day that is shown beside it. Its month is the one in the card. */
   date: string;
   today: string;
-  /** Loads the month again when this changes */
-  loads: number;
+  /** Without them, no day has a color. */
+  days: ReturnType<typeof useMonth>;
 }
 
 /**
  * How much was done on each day of a month, to look at only. It is a table, so
  * screen readers can go through the days, or skip them all.
  */
-export function MonthCard({ date, today, loads }: Props) {
+export function MonthCard({ date, today, days }: Props) {
   const month = date.slice(0, 7);
-  const days = useMonth(month, loads);
-  const failed = days === "failed";
   const totals = new Map(
-    failed ? [] : days?.map((day) => [day.date, day] as const),
+    days === "failed" ? [] : days?.map((day) => [day.date, day] as const),
   );
   return (
     <div className="rounded-2xl bg-card p-4 text-card-foreground">
@@ -69,7 +67,7 @@ export function MonthCard({ date, today, loads }: Props) {
         </table>
       </div>
       <div className="mt-2 flex h-6 items-center justify-end gap-1 text-base text-muted-foreground">
-        {failed ? <p>Couldn't load this month</p> : <Scale />}
+        <Scale />
       </div>
     </div>
   );

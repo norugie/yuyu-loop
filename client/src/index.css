@@ -106,6 +106,8 @@
   html {
     /* What gets the focus never ends up under the bar with the pages. */
     @apply scroll-pb-24 lg:scroll-pb-0;
+    /* Nor under a message that floats above it */
+    @apply has-[[data-floating]]:scroll-pb-44 lg:has-[[data-floating]]:scroll-pb-24;
   }
 
   * {
@@ -120,6 +122,16 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+/* Appears only when it takes long, so a fast answer never makes it flash. */
+@utility late {
+  animation: appear 0s 300ms backwards;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 

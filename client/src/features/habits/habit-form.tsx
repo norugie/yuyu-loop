@@ -15,6 +15,8 @@ interface Props {
   weekdays: number[];
   /** A name that was already typed elsewhere */
   typedName?: string | undefined;
+  /** Shows what goes in the field, when nothing else on the page does */
+  showLabel?: boolean;
   submitLabel: string;
   className: string;
   /** While something else about the habit is being saved */
@@ -80,7 +82,10 @@ export function HabitForm(props: Props) {
       onSubmit={submit}
       className={`space-y-3 ${props.className}`}
     >
-      <Label htmlFor={`${id}-name`} className="sr-only">
+      <Label
+        htmlFor={`${id}-name`}
+        className={props.showLabel ? "block" : "sr-only"}
+      >
         Habit name
       </Label>
       <Input
