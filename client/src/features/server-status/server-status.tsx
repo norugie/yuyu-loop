@@ -1,4 +1,10 @@
-import { type RefObject, useCallback, useEffect, useState } from "react";
+import {
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { TemporaryButton } from "@/components/temporary-button";
 import { healthAnswer } from "../../../../shared/health";
 
@@ -28,35 +34,59 @@ async function findProblem(): Promise<Status> {
   }
 }
 
+function overlap(a: Element, b: Element): boolean {
+  const [one, other] = [a.getBoundingClientRect(), b.getBoundingClientRect()];
+  return one.bottom > other.top && one.top < other.bottom;
+}
+
 interface Props {
   onRetry: () => Promise<void>;
   /** Takes the focus over when this goes away */
   focusAfter: RefObject<HTMLElement | null>;
   /** What couldn't be loaded, if that isn't everything */
   missing?: string | undefined;
+  /** It is being loaded again, so what is wrong now isn't known yet. */
+  loading?: boolean;
   /** Stays in view while the page scrolls, without moving anything on it */
   floating?: boolean;
 }
 
 /**
  * Says why something couldn't be loaded. Show it only when that happens.
- * onRetry loads it again and sends what couldn't be saved, after which this either goes away or checks again.
+ * onRetry loads it again and sends what couldn't be saved, after which this
+ * either goes away or checks again.
  */
 export function ServerStatus(props: Props) {
-  const { onRetry, focusAfter, missing, floating } = props;
+  const { onRetry, focusAfter, missing, loading, floating } = props;
   const [status, setStatus] = useState<Status>("checking");
-  const check = useCallback(async () => setStatus(await findProblem()), []);
+  const [retrying, setRetrying] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  // This can appear over what was just used. Then the page moves a little.
+  useLayoutEffect(() => {
+    const used = document.activeElement;
+    if (!floating || !box.current || !(used instanceof HTMLElement)) return;
+    if (used.tabIndex >= 0 && overlap(used, box.current)) {
+      used.scrollIntoView({ block: "nearest" });
+    }
+  }, [floating]);
 
   // When something else goes missing, the reason can be another one.
   useEffect(() => {
-    void check();
-  }, [check, missing]);
+    if (loading || retrying) return;
+    let old = false;
+    void findProblem().then((found) => !old && setStatus(found));
+    return () => {
+      old = true;
+    };
+  }, [loading, retrying, missing]);
 
   const retry = async () => {
     if (status === "retrying") return;
     setStatus("retrying");
+    setRetrying(true);
     await onRetry();
-    await check();
+    setRetrying(false);
   };
 
   const checking = status === "checking";
@@ -66,6 +96,7 @@ export function ServerStatus(props: Props) {
       : messages[status];
   return (
     <div
+      ref={box}
       data-floating={floating || undefined}
       className={`flex min-h-11 items-center gap-x-2 ${
         floating

@@ -83,10 +83,8 @@ export function CheckInRow({ habit, onStatus, ...actions }: Props) {
           {/* In the space under the name, so the rows below stay in place */}
           <span
             role="status"
-            className={`absolute top-full left-0 -mt-2 text-base leading-none whitespace-nowrap ${
-              failed
-                ? "font-bold text-destructive"
-                : "text-muted-foreground in-data-renaming:sr-only"
+            className={`absolute top-full left-0 -mt-2 text-base leading-none whitespace-nowrap in-data-renaming:sr-only ${
+              failed ? "font-bold text-destructive" : "text-muted-foreground"
             }`}
           >
             {failed && "Couldn't save"}

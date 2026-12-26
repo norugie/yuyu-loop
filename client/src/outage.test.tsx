@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { fakeServer } from "./fake-server";
+import { fakeServer, listed } from "./fake-server";
 
 let server: ReturnType<typeof fakeServer>;
 const today = "2026-12-24";
@@ -39,7 +39,92 @@ async function open() {
   await waitFor(() => expect(field("Steps, this day").value).toBe("0"));
 }
 
+/** Keeps every text of the message, also one that is gone at once. */
+function recordMessages() {
+  const seen = new Set<string>();
+  const observer = new MutationObserver(() => {
+    const status = document.querySelector("[data-floating] [role=status]");
+    if (status?.textContent) seen.add(status.textContent);
+  });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+  return seen;
+}
+
+/** Answers for the numbers and the month come later than those for the day. */
+function slowParts() {
+  vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
+    if (/numbers|months/.test(path)) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, path.includes("months") ? 120 : 60),
+      );
+    }
+    return server.fetch(path, init);
+  });
+}
+
 describe("AC5.3: when the server can't be reached", () => {
+  it.each(["the retry", "coming back to the page"])(
+    "never says that something failed when %s works",
+    async (way) => {
+      await open();
+      server.down = true;
+      fireEvent(document, new Event("visibilitychange"));
+      await screen.findByText(unreachable);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      server.down = false;
+      slowParts();
+      const seen = recordMessages();
+      if (way === "the retry") retry();
+      else fireEvent(document, new Event("visibilitychange"));
+      await waitFor(() => expect(screen.queryByText("Try again")).toBeNull());
+      await screen.findByText("24 December, 0 of 2 done");
+      seen.delete("Checking…");
+      seen.delete(unreachable);
+      expect([...seen]).toEqual([]);
+    },
+  );
+
+  it("waits for the month before it says how the retry went", async () => {
+    server.monthDown = true;
+    render(<App />);
+    await screen.findByText("Couldn't load the month.");
+    slowParts();
+    server.monthDown = false;
+    const seen = recordMessages();
+    retry();
+    await screen.findByText("24 December, 0 of 2 done");
+    expect([...seen]).toEqual(["Checking…"]);
+  });
+
+  it("AC2.12: saves a failed tick after midnight, then shows the new day", async () => {
+    await open();
+    server.down = true;
+    fireEvent.click(button("Stretch: done"));
+    await screen.findByText(unreachable);
+    server.down = false;
+    server.startDay("2026-12-25");
+    retry();
+    await screen.findByText("Friday 25 December");
+    expect(server.past[today]?.[0]?.status).toBe("done");
+    expect(button("Stretch: done").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("AC2.12: shows the new day when a failed tick was saved after all", async () => {
+    await open();
+    server.down = true;
+    fireEvent.click(button("Stretch: done"));
+    await screen.findByText(unreachable);
+    server.down = false;
+    server.habits = [listed(1, "Stretch", "done"), listed(2, "Read")];
+    server.startDay("2026-12-25");
+    retry();
+    await screen.findByText("Friday 25 December");
+  });
+
   it("says so once at opening, and one retry loads every part", async () => {
     server.down = true;
     render(<App />);

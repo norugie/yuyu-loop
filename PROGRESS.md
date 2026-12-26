@@ -21,7 +21,8 @@ Update this at the end of every session so the next one can pick up cleanly. New
 - **Done:** Went through 26 states of the Overview and Habits pages at four sizes in light and dark, and fixed what was unclear, missing or jumping.
 - **Fixed:** An outage used to give three messages and two retries. Now there is one message, and its retry loads everything and saves what wasn't. On a phone, the title moved by up to 110 px while loading; now nothing moves. The field for the first habit has a name. Long names no longer touch the next column. The progress bar is visible in high contrast. A tick on a slow server no longer moves the rows below it.
 - **Decided:** The message floats at the bottom, because on a phone the top of the page is often out of view. A habit's name or form that wasn't saved stays open and is sent with its own button, not by the retry, because it may still be changed. A failed tick now also shows the message about the server, if that is the reason.
-- **Verified:** The layout shift that the browser measures is 0 in every state. Everything was done once with only a keyboard at 360 px, also during an outage.
+- **Review:** Found six smaller problems, all fixed. The floating message could cover the box that was just ticked. A retry that worked could say "Couldn't load…" for a moment. A retry after midnight stayed on the day before.
+- **Verified:** While loading, the layout shift that the browser measures is 0 in every state. Everything was done once with only a keyboard at 360 px, also during an outage.
 - **Tests:** A request that is still on its way when a page test ends no longer looks for a real server. That was the "ECONNREFUSED" noise.
 - **Next:** Task 3.8.
 

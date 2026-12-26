@@ -200,12 +200,20 @@ export function useDay(inTurn: ReturnType<typeof useQueue>, open: boolean) {
 
   /** Loads the day again, and then sends the ticks that couldn't be saved. */
   const retry = async () => {
+    const { current: before } = latest;
     await reload();
     const { current: now } = latest;
     if (now.state !== "ready" || now.outdated) return;
     for (const { id, change } of now.habits) {
       if (change?.state === "failed") setStatus(id, now.date, change.to);
     }
+    if (before.state !== "ready" || isPast(before)) return;
+    // Only a failed tick kept the page on a day that is over by now.
+    await inTurn(async () => {
+      const { current: shown } = latest;
+      if (shown.state !== "ready" || shown.date !== before.date) return;
+      if (isPast(shown) && !hasFailed(shown)) await load("today");
+    });
   };
 
   /** Says whether the change was saved. */

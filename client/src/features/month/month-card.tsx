@@ -19,7 +19,7 @@ interface Props {
   date: string;
   today: string;
   /** Without them, no day has a color. */
-  days: ReturnType<typeof useMonth>;
+  days: ReturnType<typeof useMonth>["days"];
 }
 
 /**

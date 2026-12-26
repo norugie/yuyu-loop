@@ -13,10 +13,14 @@ async function fetchMonth(month: string): Promise<MonthAnswer> {
   return monthAnswer.parse(await res.json());
 }
 
-/** Loads the month again whenever `loads` changes. Until it is there, there is no result. */
+/**
+ * Loads the month again whenever `loads` changes. Until it is there, there are
+ * no days, and what is shown is the result of the load before.
+ */
 export function useMonth(month: string | undefined, loads: number) {
   const [result, setResult] = useState<{
     month: string;
+    loads: number;
     days: DayTotal[] | "failed";
   }>();
   const asked = useRef("");
@@ -28,7 +32,7 @@ export function useMonth(month: string | undefined, loads: number) {
     asked.current = request;
     const show = (days: DayTotal[] | "failed") => {
       // Answers can arrive in another order than they were asked for.
-      if (asked.current === request) setResult({ month, days });
+      if (asked.current === request) setResult({ month, loads, days });
     };
     fetchMonth(month).then(
       ({ days }) => show(days),
@@ -36,5 +40,6 @@ export function useMonth(month: string | undefined, loads: number) {
     );
   }, [month, loads]);
 
-  return result && result.month === month ? result.days : undefined;
+  const shown = result?.month === month ? result : undefined;
+  return { days: shown?.days, loading: shown?.loads !== loads };
 }

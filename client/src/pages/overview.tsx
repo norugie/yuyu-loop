@@ -27,7 +27,7 @@ export function Overview({ day, retry, goTo, numbers, ...changes }: Props) {
   );
   const missing =
     day.state === "ready" && !day.outdated
-      ? missingParts(numbers.failed, month === "failed")
+      ? missingParts(numbers.failed, month.days === "failed")
       : undefined;
   const retryAll = async () => {
     await retry();
@@ -76,7 +76,7 @@ export function Overview({ day, retry, goTo, numbers, ...changes }: Props) {
               <NumberCards {...numbers} date={day.date} past={isPast(day)} />
             </div>
             <div className="max-md:max-w-96 xl:col-start-2 xl:row-start-2">
-              <MonthCard date={day.date} today={day.today} days={month} />
+              <MonthCard date={day.date} today={day.today} days={month.days} />
             </div>
           </>
         )}
@@ -86,6 +86,7 @@ export function Overview({ day, retry, goTo, numbers, ...changes }: Props) {
         <ServerStatus
           floating
           missing={missing}
+          loading={!day.outdated && (numbers.loading || month.loading)}
           onRetry={retryAll}
           focusAfter={title}
         />

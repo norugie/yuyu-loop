@@ -104,6 +104,8 @@
 
 @layer base {
   html {
+    /* Keeps the scrollbar's space, so nothing moves when it appears. */
+    scrollbar-gutter: stable;
     /* What gets the focus never ends up under the bar with the pages. */
     @apply scroll-pb-24 lg:scroll-pb-0;
     /* Nor under a message that floats above it */

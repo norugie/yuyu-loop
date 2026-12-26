@@ -29,6 +29,8 @@ interface State {
     /** What the server has saved, never what we hope it will save */
     numbers: NumbersAnswer["numbers"] | undefined;
     failed: boolean;
+    /** The value of `loads` that this was loaded for */
+    loads: number;
   };
   unsaved: Unsaved[];
 }
@@ -60,6 +62,7 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
   /** The same, for requests that start or end between two renders */
   const latest = useRef(state);
   const wantedDate = useRef(date);
+  const wantedLoads = useRef(loads);
   const isOpen = useRef(open);
   /** Something couldn't be saved after the page was left. */
   const [failedUnseen, setFailedUnseen] = useState(false);
@@ -71,6 +74,7 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
 
   const load = useCallback(
     async (day: string) => {
+      const { current: loadsThen } = wantedLoads;
       const answer = await fetchNumbers(day).catch(() => undefined);
       if (day !== wantedDate.current) return answer;
       const { shown, unsaved } = latest.current;
@@ -84,7 +88,12 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
           answer?.numbers[change.kind].amount !== change.to,
       );
       update(() => ({
-        shown: { date: day, numbers: answer?.numbers ?? old, failed: !answer },
+        shown: {
+          date: day,
+          numbers: answer?.numbers ?? old,
+          failed: !answer,
+          loads: loadsThen,
+        },
         unsaved: left,
       }));
       if (left.length < unsaved.length) onSaved();
@@ -95,9 +104,10 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
 
   useLayoutEffect(() => {
     wantedDate.current = date;
+    wantedLoads.current = loads;
     isOpen.current = open;
     if (open) setFailedUnseen(false);
-  }, [date, open]);
+  }, [date, loads, open]);
 
   const asked = useRef("");
   useEffect(() => {
@@ -180,6 +190,8 @@ export function useNumbers({ date, loads, open, onSaved }: Options) {
     numbers: shown?.date === date ? shown?.numbers : undefined,
     /** They couldn't be loaded, or not again */
     failed: shown?.date === date && shown?.failed === true,
+    /** Newer ones are on their way. */
+    loading: shown?.date !== date || shown?.loads !== loads,
     unsaved,
     failedUnseen,
     retry,

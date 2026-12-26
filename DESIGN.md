@@ -123,7 +123,8 @@ Start from shadcn/ui, then restyle with the tokens above.
 - Animations respect the reduced motion setting.
 
 ## 7. Responsive behaviour
-- Nothing moves when something is loaded, saved or fails. Messages about a habit use the space under its name. The one about the server floats above the page, so it is in view wherever the page is scrolled.
+- Nothing moves while a page loads or a change is being saved. A tick that failed uses the space under the name. A number, a target or a new name that failed gets a line of its own, right where it was typed.
+- The message about the server floats above the page, so it is in view wherever the page is scrolled. When it would cover what was just used, the page scrolls that into view.
 - "Loading…" and "Saving…" only appear after 0.3 seconds.
 - Going to another day never moves the arrows, so they can be clicked again and again. Yuyu's bubble and the progress bar keep their space when they have nothing to show.
 - Below 1024 px, the pages are a bar at the bottom. It has its own space at the end of the page, stays clear of the phone's bottom edge, and never covers what has the focus.
